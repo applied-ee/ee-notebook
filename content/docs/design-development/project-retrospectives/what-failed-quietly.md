@@ -2,10 +2,10 @@
 title: "What Failed Quietly"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # What Failed Quietly
@@ -79,7 +79,7 @@ The retrospective is the last line of defense. If quiet failures slipped through
 ## Caveats
 
 - **"It passed testing" does not mean "it works."** Testing coverage is always incomplete. A design that passes every defined test can still fail in conditions that were not tested
-- **Quiet failures are most dangerous in safety-critical systems.** A marginal shutdown circuit that works 99% of the time is far worse than one that never works — because the 99% rate creates false confidence
+- **Quiet failures are most dangerous in safety-critical systems.** A marginal shutdown circuit that works 99% of the time can be more dangerous than one known to be broken — because the 99% rate creates false confidence, and nobody takes the machine out of service
 - **The most common quiet failure is insufficient margin.** Designs that meet spec with no room to spare are ticking clocks. Temperature, aging, and manufacturing variation will eventually consume whatever margin exists
 - **Process failures compound.** Skipping one review is minor. Skipping reviews, documentation updates, and testing creates a Swiss cheese model of defenses — and eventually the holes align
 - **Quiet failures are the ones that go unlearned — unless deliberately examined.** Loud failures force investigation. Quiet failures allow moving on without understanding what went wrong. The retrospective is the mechanism that forces the investigation

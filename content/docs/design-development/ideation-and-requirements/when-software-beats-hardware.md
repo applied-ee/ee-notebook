@@ -2,10 +2,10 @@
 title: "When Software Beats Hardware"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # When Software Beats Hardware
@@ -20,11 +20,11 @@ Each of these has a software alternative that may be simpler, cheaper, and more 
 
 ## Signal Processing: Analog Filters vs Digital Filters
 
-One of the clearest examples of software replacing hardware is signal filtering. Consider a low-pass filter at 100 Hz to remove power-line noise from a sensor signal.
+One of the clearest examples of software replacing hardware is signal filtering. Consider a low-pass filter at 10 Hz to reduce 50/60 Hz power-line noise on a slow sensor signal.
 
 **Hardware approach:** Design a second-order active filter using an op-amp, two resistors, and two capacitors. The cutoff frequency is set by component values, so it shifts with component tolerances (typically 5-10% for standard capacitors) and temperature. Changing the cutoff frequency requires changing components.
 
-**Software approach:** Sample the signal with an ADC at a sufficient rate (say, 1 kHz), and apply a digital filter in firmware. The cutoff frequency is set by coefficients that can be changed without hardware modifications. The filter response is perfectly repeatable and immune to component drift.
+**Software approach:** Sample the signal with an ADC at a sufficient rate (say, 1 kHz), and apply a digital filter in firmware. The cutoff frequency is set by coefficients that can be changed without hardware modifications. The filter response is perfectly repeatable and immune to component drift. A simple analog low-pass filter is still needed ahead of the ADC to prevent aliasing, but it can be a loose-tolerance RC, because the digital filter sets the precise cutoff.
 
 | Characteristic | Hardware filter | Software filter |
 |---|---|---|
@@ -51,11 +51,14 @@ This approach transforms a precision analog design problem into a data managemen
 
 ## Software-Configurable Behavior vs Hardware Variants
 
-Imagine a product that needs to be configured for different regions — one version for 120V mains, another for 240V. Or a sensor interface that needs to support multiple sensor types with different signal conditioning.
+Imagine a product that needs to be configured for different regions — different languages, radio channels, or 50 Hz versus 60 Hz filtering. Or a sensor interface that needs to support multiple sensor types with different signal conditioning.
 
 **Hardware variants:** Design separate boards or use jumpers and switches to configure the hardware. Each variant needs its own BOM, assembly instructions, and testing procedure. Inventory management becomes a headache.
 
 **Software configuration:** Design the hardware to accommodate the full range, and select behavior through firmware configuration. A single hardware platform serves multiple applications, reducing inventory complexity and manufacturing overhead.
+
+> [!WARNING]
+> **Never let a firmware setting decide whether the hardware survives mains voltage.** A wrong setting, a blank chip, or a crash would put 240 V on a circuit expecting 120 V. Use a wide-range power supply (typically 100–240 V) that is safe across the whole range with no configuration at all.
 
 This pattern shows up everywhere in modern electronics. Programmable gain amplifiers, software-selectable input ranges, firmware-defined communication protocols — these all replace hardware variants with software flexibility.
 
@@ -66,9 +69,9 @@ Software and hardware have fundamentally different cost structures:
 - **Software:** High NRE (non-recurring engineering) cost to develop and debug, but zero marginal cost per unit. Once the firmware works, every unit benefits at no additional cost.
 - **Hardware:** Lower NRE (a circuit is often faster to design than software), but every added component increases the marginal cost per unit.
 
-At low volumes (prototypes, hobby projects, small-run products), software solutions are almost always cheaper because the NRE cost is spread across few units and the marginal cost savings from removing components are small.
+At low volumes (prototypes, hobby projects, small-run products), software is often cheaper when the MCU is already on the board and the firmware is quick to write, because a change needs no board revision. The NRE works the other way: 40 hours of firmware spread across ten units costs far more than the few components it replaces.
 
-At high volumes, the calculus can shift. If a $0.02 passive component eliminates the need for a firmware feature that took 40 hours to develop, the hardware solution might be economical at large volumes. But the flexibility advantage of software usually tips the balance back.
+At high volumes, the NRE nearly disappears per unit and every component removed saves money on every board, so software gets more attractive. A $0.02 passive that avoids 40 hours of firmware is the better deal at low volume; at a million units, that same passive costs $20,000. The flexibility advantage of software applies at any volume.
 
 ## When Hardware Is the Right Answer
 

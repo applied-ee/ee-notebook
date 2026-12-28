@@ -2,10 +2,10 @@
 title: "When to Spin vs Patch"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # When to Spin vs Patch
@@ -90,7 +90,7 @@ For a board with a $30 fab cost, spending more than a few hours nursing bodge wi
 ## Caveats
 
 - **Untested fixes do not belong in a board spin.** Always validate a fix on the existing board before incorporating it into the next revision — a board spin based on an untested change is a gamble with money and time
-- **Bodge wires are antennas.** A 3 cm bodge wire has significant inductance at frequencies above a few MHz, and for high-frequency signals, bodge wires can introduce problems that do not exist in a properly routed board — test results from bodged high-speed circuits should be interpreted with caution
+- **Bodge wires are antennas.** A 3 cm bodge wire has about 30 nH of inductance, which is only 1 ohm at 5 MHz but 20 ohms at 100 MHz. For fast edges and high-frequency signals, bodge wires can introduce problems that do not exist in a properly routed board — test results from bodged high-speed circuits should be interpreted with caution
 - **The rework that looks fine today breaks tomorrow.** Bodge wires fatigue, cold solder joints develop, and components shift when the board is handled — prototype rework is temporary by nature and should not be treated as permanent
 - **Sunk cost thinking delays necessary respins.** "So much work has already gone into this board" is not a reason to keep patching — the question is always forward-looking: is the next hour better spent patching or spinning?
 - **Respinning without reviewing all accumulated changes misses fixes.** Before spinning, review every bodge, every change log entry, and every known issue — a new board that incorporates nine of ten fixes but misses the tenth is a preventable failure

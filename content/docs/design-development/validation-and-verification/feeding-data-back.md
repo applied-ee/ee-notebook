@@ -2,10 +2,10 @@
 title: "Feeding Data Back into Design"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Feeding Data Back into Design
@@ -20,7 +20,7 @@ The test finding must be specific enough to act on. "The system sometimes fails"
 
 Root cause analysis requires going beyond the symptom. The brown-out is the symptom. The root cause might be insufficient output capacitance, excessive trace resistance in the power path, or an inadequately decoupled load. Jumping to a fix without identifying the root cause risks treating the symptom while leaving the underlying problem in place.
 
-The design change should address the root cause, not just mask the symptom. Adding a larger brown-out threshold to the MCU firmware might prevent the reset, but the power supply is still drooping — and the next component in the chain might not tolerate it. Fix the supply.
+The design change should address the root cause, not just mask the symptom. Lowering the MCU's brown-out threshold might prevent the reset, but the power supply is still drooping — and the next component in the chain might not tolerate it. Fix the supply.
 
 The re-test must confirm that the fix works and that it hasn't introduced new problems. This is where the regression test suite from [Regression Testing Across Revisions]({{< relref "/docs/design-development/validation-and-verification/regression-testing" >}}) earns its keep: run the fix-specific test to confirm the improvement, then run the regression suite to confirm nothing else broke.
 
@@ -44,7 +44,7 @@ When simulation doesn't match measurement, the model needs attention. This might
 
 For component models, the best source of truth is the manufacturer's model, validated against bench measurements. If the manufacturer's model doesn't match, it may be necessary to extract parameters from direct measurements — a process that's tedious but produces models that are accurate for the specific application.
 
-For parasitic models, PCB layout extraction tools can generate parasitic networks from the physical layout. Even rough estimates are better than nothing — adding 1 nH per via and 10 pF per cm of trace to critical nets often explains discrepancies that disappear when parasitics are included.
+For parasitic models, PCB layout extraction tools can generate parasitic networks from the physical layout. Even rough estimates are better than nothing — adding 1 nH per via and 1 pF per cm of trace to critical nets often explains discrepancies that disappear when parasitics are included.
 
 The investment in model accuracy compounds over time. Accurate models lead to simulations that predict real behavior, which means fewer surprises during testing, which means fewer design spins. Every hour spent improving a model saves multiple hours in future iterations.
 

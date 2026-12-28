@@ -2,10 +2,10 @@
 title: "Functional vs Non-Functional Requirements"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Functional vs Non-Functional Requirements
@@ -51,7 +51,7 @@ I've noticed a pattern: the circuit "works on the bench" but fails in deployment
 
 Common non-functional failures:
 
-- **Power consumption too high.** The prototype runs from a USB port, so nobody notices it draws 15 mA continuously. In the field, that kills a CR2032 in days instead of months.
+- **Power consumption too high.** The prototype runs from a USB port, so nobody notices it draws 15 mA continuously. In the field, that would drain a CR2032 in about 15 hours (225 mAh / 15 mA), and the cell's voltage would sag badly long before that.
 - **Noise sensitivity.** The ADC reads clean values on the bench, but in an enclosure near a motor driver, the readings jump around by 20 counts.
 - **Temperature drift.** The voltage reference is stable at 25 C but drifts 50 ppm/C, which at 60 C puts the measurement outside its accuracy spec.
 - **Startup behavior.** The system works after a clean power-on, but brown-outs in the field cause the MCU to hang in an undefined state.

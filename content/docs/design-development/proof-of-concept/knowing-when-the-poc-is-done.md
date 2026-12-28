@@ -2,10 +2,10 @@
 title: "Knowing When the POC Is Done"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Knowing When the POC Is Done
@@ -18,7 +18,7 @@ The clearest signal that a POC is done is that the question defined in the [expe
 
 - **Pass:** "The sensor achieves 3 mg RMS noise at 10 Hz, well within the 5 mg requirement." Move to architecture. The sensor is viable.
 - **Fail:** "The sensor achieves 12 mg RMS noise at 10 Hz, above the 10 mg fail threshold." Move to evaluating an alternative sensor or relaxing the requirement.
-- **Marginal:** "The sensor achieves 6 mg RMS noise at 10 Hz — within spec but without much margin." Document the result and flag it as a risk item for the architecture phase.
+- **Marginal:** "The sensor achieves 4.8 mg RMS noise at 10 Hz — within the 5 mg requirement but without much margin." Document the result and flag it as a risk item for the architecture phase.
 
 All three are valid outcomes. A "fail" result is just as valuable as a "pass" — it prevents spending weeks designing around a component that cannot do the job.
 

@@ -2,10 +2,10 @@
 title: "BOM Drift"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # BOM Drift
@@ -101,5 +101,5 @@ The effort invested in tracking individual boards is small but prevents the all-
 - **"Compatible" substitutions aren't always compatible** — a ceramic capacitor substituted for another ceramic of the same value might have different voltage derating, different temperature coefficient, or different ESR; check the datasheet, not just the value
 - **DNP is not the same as "not in BOM"** — Do Not Populate components should remain in the BOM with a DNP flag; removing them entirely makes it unclear whether the component was deliberately omitted or accidentally forgotten
 - **Hand modifications are invisible to the BOM** — every bodge wire, every swapped resistor, every added capacitor creates a gap between the BOM and reality; document rework immediately, not "later"
-- **Prototype BOM cost is not production BOM cost** — single-piece pricing from distributors is 5-20x the volume price; don't use prototype costs to estimate production economics
+- **Prototype BOM cost is not production BOM cost** — single-piece pricing from distributors is often 5-25x the volume price; don't use prototype costs to estimate production economics
 - **BOM drift is cumulative and silent** — each small undocumented change is forgettable; fifty of them create a board that nobody fully understands; the antidote is consistent, immediate documentation of every deviation

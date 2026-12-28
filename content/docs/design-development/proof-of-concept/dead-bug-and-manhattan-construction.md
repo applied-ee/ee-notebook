@@ -2,15 +2,15 @@
 title: "Dead-Bug & Manhattan Construction"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Dead-Bug & Manhattan Construction
 
-When a [breadboard's parasitics]({{< relref "breadboarding-strategies" >}}) make results unreliable — switching regulators, RF circuits, sensitive analog front ends — but an answer is needed faster than a PCB run allows, dead-bug and Manhattan construction fill the gap. These techniques provide a real ground plane, short signal paths, and controlled-impedance connections while still allowing same-day iteration.
+When a [breadboard's parasitics]({{< relref "breadboarding-strategies" >}}) make results unreliable — switching regulators, RF circuits, sensitive analog front ends — but an answer is needed faster than a PCB run allows, dead-bug and Manhattan construction fill the gap. These techniques provide a real ground plane, short signal paths, and low-inductance connections while still allowing same-day iteration.
 
 ## Dead-Bug Construction
 
@@ -18,7 +18,7 @@ Dead-bug construction means soldering components directly to a copper ground pla
 
 **What it provides:**
 - A solid ground plane with low-impedance return paths
-- Short, controlled-length connections (low parasitic inductance)
+- Short connections close to the ground plane (low parasitic inductance, though not a controlled impedance)
 - Fast build and modification — rewiring a connection takes seconds
 - Usable performance into the hundreds of megahertz range for simple circuits
 
@@ -65,7 +65,7 @@ Manhattan construction extends the dead-bug idea by adding small pads — typica
 The materials list is short:
 
 - **Copper-clad board** — single-sided FR4, available from electronics suppliers or eBay in bulk. Double-sided works too (use the bottom as ground, the top for construction).
-- **Shears or saw** — for cutting board and pads. A bandsaw works but makes a mess. Metal shears are cleaner.
+- **Shears or saw** — for cutting board and pads. Metal shears are the better choice because they make little dust. Sawing, sanding, or drilling FR4 releases fine glass dust that irritates the lungs, skin, and eyes: wear a dust mask rated for fine particles (N95/FFP2 or better) and eye protection, cut wet or with extraction, and wipe up with a damp cloth instead of blowing the dust away.
 - **Soldering iron** — needs more thermal mass than fine-pitch PCB work. A larger tip (2–3 mm chisel) and slightly higher temperature (370–400°C) help when soldering to the copper plane, which acts as a heat sink.
 - **Superglue** — for attaching Manhattan pads. Gel formula is easier to control than liquid.
 - **Enameled wire** — 26–30 AWG for signal connections.
@@ -102,6 +102,6 @@ A dead-bug or Manhattan circuit is temporary, but the knowledge it produces isn'
 
 - **The ground plane is a heat sink** -- soldering to a large copper surface requires more heat than soldering to a PCB pad; if joints look cold or lumpy, increase the temperature and use a larger tip
 - **Superglue fumes fog nearby surfaces** -- glue Manhattan pads in a ventilated area, away from optics (microscopes, cameras); the fumes deposit a white film on cold surfaces
-- **Enameled wire insulation must be removed at solder points** -- either burn it off with the soldering iron (works but produces fumes) or scrape it off with a blade; some enameled wire is "solderable" (the insulation melts at soldering temperature) which is much more convenient
+- **Enameled wire insulation must be removed at solder points** -- scrape it off with a blade, or burn it off with the soldering iron only under fume extraction, because polyurethane enamel gives off isocyanates that can cause asthma; some enameled wire is "solderable" (the insulation breaks down at soldering temperature), which is more convenient but gives off the same fumes
 - **Component values may need adjusting for PCB** -- a circuit tuned on a dead-bug build includes the parasitics of that specific construction; when moving to a PCB, expect to re-tune because the parasitics will be different, usually lower
-- **RF circuits need SMA connectors** -- for any RF measurement above a few megahertz, solder an SMA edge-launch connector to the copper ground plane for a clean connection to test equipment; clip leads and scope probes are useless at RF
+- **RF circuits need SMA connectors** -- for any RF measurement above a few megahertz, solder an SMA edge-launch connector to the copper ground plane for a clean connection to test equipment; clip leads and a probe's long ground lead are unusable there; a 10x probe with a short ground spring works up to its rated bandwidth, but its roughly 10 pF still loads the circuit

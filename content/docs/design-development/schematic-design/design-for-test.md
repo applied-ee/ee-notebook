@@ -2,10 +2,10 @@
 title: "Design for Test"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Design for Test
@@ -30,9 +30,9 @@ A practical guideline: when in doubt, add a test point. It can always be left un
 
 LEDs are the simplest, cheapest, and most immediately useful debug tools available for a board. During bring-up, before any software is running, before any communication interface is established, an LED indicates whether power is present.
 
-**Power-good LEDs.** One LED per major power rail, driven through an appropriate current-limiting resistor. When powering up a new board, the first thing to look for is all power LEDs lit. A missing LED immediately indicates which rail has a problem. The cost is a few cents per rail. On a board with 3.3V, 5V, and 1.8V rails, that's three LEDs and three resistors — trivial cost for enormous bring-up value.
+**Power-good LEDs.** One LED per major power rail, driven through an appropriate current-limiting resistor. When powering up a new board, the first thing to look for is all power LEDs lit. A missing LED immediately indicates which rail has a problem. A lit LED only shows that some voltage is present, not that it is correct, so still measure each rail. The cost is a few cents per rail. On a board with 3.3V, 5V, and 1.8V rails, that's three LEDs and three resistors, plus one transistor: 1.8V is too low to light an LED reliably (even red needs about 1.6-2.0V), so let the 1.8V rail or the regulator's power-good output switch an LED fed from 3.3V. Trivial cost for enormous bring-up value.
 
-**Status LEDs.** Connected to microcontroller GPIO pins, these give immediate visual feedback that firmware is running. The classic "heartbeat" LED — toggling at 1 Hz — is the single most useful firmware debug indicator. If the heartbeat is running, the processor is alive, the clock is working, and the main loop is executing. If it stops, something has crashed.
+**Status LEDs.** Connected to microcontroller GPIO pins, these give immediate visual feedback that firmware is running. The classic "heartbeat" LED — toggling at 1 Hz — is the single most useful firmware debug indicator. If the heartbeat is running, the processor is alive and the clock is working. Toggle it from the main loop rather than from a timer interrupt or a PWM output, which can keep blinking long after the main loop has hung. If it stops, something has crashed.
 
 **Communication activity LEDs.** TX and RX LEDs on serial ports, activity LEDs on Ethernet or CAN interfaces. These indicate at a glance whether data is flowing, even before a protocol analyzer is connected.
 
@@ -52,7 +52,7 @@ Debug interfaces need physical connectors. It's tempting to leave out the JTAG h
 
 Understanding power consumption per rail is critical during development and production test. A small sense resistor (10-100 milliohms) in series with each power rail enables current measurement by measuring the voltage drop across it.
 
-During development, placing meter probes across the sense resistor allows monitoring current in real time. This reveals firmware power states (sleep vs active), identifies unexpected current draw, and helps optimize power consumption.
+During development, placing meter probes across the sense resistor allows monitoring current in real time. This reveals firmware power states (sleep vs active), identifies unexpected current draw, and helps optimize power consumption. Sleep currents need a larger resistor or a dedicated instrument: 10 uA through 100 milliohms is only 1 uV.
 
 For production test, the same sense resistors enable automated current measurement as part of a functional test. If the board draws 150 mA when it should draw 100 mA, something is wrong — and the test catches it before the product ships.
 
@@ -85,7 +85,7 @@ The schematic decision: include the test infrastructure in the design and manage
 
 - Add a test point to every power rail, every clock output, and every reset/enable line — the cost is near zero at schematic time and the bring-up value is enormous
 - Place a ground test point adjacent to every signal test point so scope probes have a nearby, low-inductance return reference
-- Include at least one heartbeat LED driven by firmware — it is the single fastest way to confirm that the processor is running, the clock is correct, and the main loop is executing
+- Include at least one heartbeat LED driven by firmware from the main loop — it is the single fastest way to confirm that the processor is running, the clock is correct, and the main loop is executing
 - Route a UART debug port to a header or test pads even if the final product does not use serial communication — printf-style debugging is often the first interface available during bring-up
 
 ## Caveats

@@ -2,10 +2,10 @@
 title: "Revision Discipline"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Revision Discipline
@@ -85,13 +85,13 @@ Iteration is not failure. It's the expected, healthy progression of a design fro
 
 A minimal release checklist:
 
-1. Run design rule check (DRC) on the layout — no violations.
+1. Update the revision history in the schematic and the revision marking on the silkscreen.
 2. Run electrical rules check (ERC) on the schematic — no errors, all warnings reviewed.
-3. Verify that the BOM matches the schematic — every component accounted for.
-4. Generate fabrication outputs (gerbers, drill files) from the final layout.
-5. Review gerbers in a viewer — compare against the layout for obvious errors.
-6. Tag the repository (if using version control) with the revision identifier.
-7. Update the revision history in the schematic.
+3. Run design rule check (DRC) on the layout — no violations.
+4. Verify that the BOM matches the schematic — every component accounted for.
+5. Generate fabrication outputs (gerbers, drill files) from the final layout.
+6. Review gerbers in a viewer — compare against the layout for obvious errors.
+7. Tag the repository (if using version control) with the revision identifier.
 8. Archive the complete file set (schematic, layout, BOM, gerbers, assembly drawings) as a single, immutable package.
 
 After release, changes require a new revision. The released files are not modified — they represent the historical record of what was fabricated. This discipline prevents the confusion of having gerbers that don't match the schematic, or a BOM that describes a different board than the one in hand.

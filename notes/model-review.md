@@ -241,6 +241,26 @@ Run on 2026-12-28. The two pages checked in the pilot are not repeated. 16 of th
 
 Run on 2026-12-28. The two pages checked in the pilot are not repeated. 31 of the 45 pages had at least one finding.
 
+### Design & Development
+
+| Subsection | Pages checked | Unsafe | Wrong | Misleading | Imprecise | Per page |
+|---------|---------------|--------|-------|------------|-----------|----------|
+| Ideation & Requirements | 8 | 1 | 3 | 2 | 0 | 0.8 |
+| Proof of Concept | 7 | 2 | 2 | 6 | 1 | 1.6 |
+| System Architecture | 7 | 0 | 2 | 7 | 1 | 1.4 |
+| Schematic Design | 9 | 1 | 6 | 7 | 1 | 1.7 |
+| Part Selection & Sourcing | 7 | 0 | 3 | 2 | 2 | 1.0 |
+| PCB Layout & Physical Integration | 7 | 0 | 6 | 3 | 2 | 1.6 |
+| Prototyping & Bring-Up | 7 | 5 | 3 | 6 | 3 | 2.4 |
+| Validation & Verification | 7 | 1 | 4 | 1 | 0 | 0.9 |
+| Iteration & Revision Control | 7 | 0 | 2 | 0 | 2 | 0.6 |
+| Design for Manufacturing & Longevity | 7 | 1 | 4 | 1 | 0 | 0.9 |
+| Project Retrospectives | 6 | 0 | 0 | 3 | 0 | 0.5 |
+| Section index | 1 | 0 | 0 | 0 | 0 | 0.0 |
+| **Total** | **80** | **11** | **35** | **38** | **12** | **1.2** |
+
+Run on 2026-12-28. The one page checked in the pilot is not repeated. 48 of the 80 pages had at least one finding.
+
 ### Before and After
 
 Every change, old text and new, with the reason and a box to tick:
@@ -254,6 +274,7 @@ Every change, old text and new, with the reason and a box to tick:
 - [Radio & RF](changes/2026-12-28-radio.md)
 - [Digital Electronics](changes/2026-12-28-digital.md)
 - [Embedded Systems](changes/2026-12-28-embedded.md)
+- [Design & Development](changes/2026-12-28-design.md)
 
 ## Findings
 
@@ -1038,6 +1059,107 @@ The order table asks for the 2 appendix files with Fundamentals. That session mi
 | 2026-12-28 | *Observability* | 0x40021800 is the RCC register, probably with its clock off | On the STM32F4 it is GPIOG. The RCC needs no clock enable, and STM32 does not fault for this | [ST RM0090](https://www.st.com/resource/en/reference_manual/dm00031020.pdf) | Wrong | Fixed |
 | 2026-12-28 | *Observability* | Cortex-M includes the ITM | It is optional on M3, and M0 and M0+ have none. SWO carries no ETM trace, though the glossary says so | [Arm Cortex-M3 reference manual](https://documentation-service.arm.com/static/5e8e107f88295d1e18d34714); Reasoning | Misleading | Fixed |
 
+### Design & Development Findings
+
+| Date | Page | Claim | What is wrong | Evidence | Severity | Status |
+|------|------|-------|---------------|----------|----------|--------|
+| 2026-12-28 | *Functional vs Non-Functional Requirements* | 15 mA continuous kills a CR2032 in days | In about 15 hours at best: 225 mAh / 15 mA. A coin cell cannot really supply 15 mA either | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Constraints: Size, Power, Cost & Environment* | An 85 °C capacitor is rated for part of its voltage at higher temperatures | Above its rated temperature it has no rating at all, unless the datasheet gives a derating curve | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *When Software Beats Hardware* | Firmware configuration offered as the way to cover 120 V and 240 V mains | A wrong setting puts 240 V on a circuit set for 120 V. The power input must survive the full range in hardware, whatever the firmware does | Reasoning | Unsafe | Fixed |
+| 2026-12-28 | *When Software Beats Hardware* | A 100 Hz low-pass filter removes power-line noise | 50 and 60 Hz are below 100 Hz and pass straight through | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *When Software Beats Hardware* | A digital filter replaces the analog filter outright | An anti-aliasing filter is still needed before the ADC, as the same page says further down | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *When Software Beats Hardware* | Software is cheaper at low volume because its NRE is spread across few units | Spreading a one-time cost over few units makes it more expensive per unit. Software wins at low volume only when it saves a board revision or takes little time | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Breadboarding Strategies* | Lists the limits of breadboards without voltage or current | Exposed wire ends and loose contacts make mains on a breadboard a shock and fire hazard. Contacts are thin springs that overheat at a few amps | Reasoning | Unsafe | Fixed |
+| 2026-12-28 | *Breadboarding Strategies* | Separate analog and digital ground buses mirror good PCB practice | For PCBs, TI advises one low-impedance ground plane with the sections kept apart. Separate buses help on a breadboard because it has no plane | [TI SLYT499](https://www.ti.com/lit/pdf/slyt499) | Misleading | Fixed |
+| 2026-12-28 | *Dead-Bug & Manhattan Construction* | Burning off enamel "works but produces fumes"; a bandsaw "makes a mess" | Polyurethane enamel gives off isocyanates, which can cause asthma. Sawn FR4 gives off glass dust. Neither has a precaution | Search summary only, pages not opened: supplier safety data sheet for solderable enamelled wire, and a review of soldering health risks | Unsafe | Fixed |
+| 2026-12-28 | *Dead-Bug & Manhattan Construction* | Provides controlled-impedance connections | Point-to-point wires over a plane have no controlled impedance. They are only short and close to ground | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Dead-Bug & Manhattan Construction* | Scope probes are useless at RF, above a few MHz | A 10x probe with a ground spring is useful to its rated bandwidth. Its long ground lead and roughly 10 pF of loading are the problem | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Dev Boards & Modules as POC Tools* | A failed test on an evaluation board is conclusive | It can also come from a wrong setting, a damaged part or a board error, as the page itself says later | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Dev Boards & Modules as POC Tools* | A module provides the FCC and CE certification | The module grant covers its transmitter. The finished product still needs its own authorization as an unintentional radiator | [FCC TCB Workshop, October 2020](https://transition.fcc.gov/oet/ea/presentations/files/oct20/44-Modules.pdf) | Misleading | Fixed |
+| 2026-12-28 | *Knowing When the POC Is Done* | 6 mg is "within spec but without much margin" | The requirement two lines above is 5 mg, so 6 mg fails | Same page | Wrong | Fixed |
+| 2026-12-28 | *Simulation as Proof of Concept* | Fix convergence with tighter tolerances | Tighter tolerances make convergence harder. Loosen RELTOL, or add series resistance or shunt capacitance | [ngspice manual](https://ngspice.sourceforge.io/docs/ngspice-html-manual/manual.xhtml) for what RELTOL does; the direction is reasoning | Wrong | Fixed |
+| 2026-12-28 | *Structuring Experiments to Get Answers* | The question is THD at 20 kHz, the pass criterion is THD at 1 kHz | The page itself says a test at another frequency is not a valid POC | Same page | Misleading | Fixed |
+| 2026-12-28 | *Structuring Experiments to Get Answers* | Use potentiometers for feedback dividers | If the wiper lifts, the regulator output can rise to its input voltage. Fixed resistors should bound the range | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Architecture Documentation* | "1.7 V dropout" for a TLV1117-33 fed from 5 V USB | 1.7 V is the input-output difference. Dropout is about 1.1 V on the older chip, which leaves little when USB sags toward 4.4 V | [TI TLV1117 datasheet](https://www.ti.com/lit/ds/symlink/tlv1117.pdf) | Misleading | Fixed |
+| 2026-12-28 | *Avoiding Accidental Complexity* | Termination and careful routing are needless on a 1 MHz SPI bus | Edge rate decides, not clock rate. True for a few centimeters of trace, not for a cable or a fast driver | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Interfaces & Boundaries* | Sending on the rising edge and sampling on the falling edge is a timing mismatch | That is the correct arrangement, and how SPI works. The mismatch is both ends using the same edge | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Interfaces & Boundaries* | TXB0108 as the general 3.3 V to 5 V translator | It handles push-pull signals only. TI sends open-drain buses to its TXS parts | [TI TXB0108 datasheet](https://www.ti.com/lit/ds/symlink/txb0108.pdf) | Misleading | Fixed |
+| 2026-12-28 | *Interfaces & Boundaries* | Mixed-voltage I2C needs a translator "with voltage isolation" | A level translator does not isolate. Isolation is a separate function and a separate part | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Interfaces & Boundaries* | ADC analog and digital grounds connect at a single point, as a bridge between two domains | Both pins go to the same low-impedance ground plane, with short leads. The names describe the inside of the chip | [TI SLYT499](https://www.ti.com/lit/pdf/slyt499) | Misleading | Fixed |
+| 2026-12-28 | *Partitioning Analog, Digital, Power & RF* | A 50 ohm line that varies by 10% creates reflections that degrade the signal | 10% gives about 26 dB return loss, good enough for most uses, as *Controlled-Impedance Traces* says | Calculated: reflection 0.048 | Misleading | Fixed |
+| 2026-12-28 | *Partitioning Analog, Digital, Power & RF* | Routing a 2.4 GHz signal across the board will not work | A 50 ohm line over solid ground works. It costs some loss and invites coupling, so shorter is better | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Upgrade Paths & Extensibility* | Adding an I2C sensor later needs a footprint and a pull-up resistor | The bus already has its pull-ups. A second pair lowers the resistance and may exceed what the devices can sink | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Upgrade Paths & Extensibility* | Pull-up or pull-down resistors cure radiation from expansion headers | They stop unconnected inputs from floating. A driven fast signal still radiates; a series resistor at the source, or an unpopulated link, helps | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Grounding Strategy in Schematics* | Offers a ferrite bead, zero-ohm resistor or inductor as a ground connection without limits | Protective earth must never run through any of them. A fault current would open the part and leave the case live | Reasoning | Unsafe | Fixed |
+| 2026-12-28 | *Grounding Strategy in Schematics* | A solid ground plane on layer 2, with the domains connected at one point | Both cannot be true. On a solid plane the domains are joined everywhere, and separation comes from placement | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Grounding Strategy in Schematics* | A ferrite bead between AGND and DGND isolates mixed signals | It adds impedance exactly where return current needs a low one. TI says to join both pins to one low-impedance plane | [TI SLYT499](https://www.ti.com/lit/pdf/slyt499), [TI SLYT512](https://www.ti.com/lit/pdf/slyt512) | Misleading | Fixed |
+| 2026-12-28 | *Designing for Tolerance & Variation* | A half-voltage divider of 1% resistors varies by 2% (1.617 to 1.683 V) | By 1%: 1.634 to 1.667 V. The two errors only partly add when the resistors are equal | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Designing for Tolerance & Variation* | UART listed with USB as needing crystal accuracy in ppm | UART tolerates a few percent in total. USB and clocks are the ppm cases | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Design for Test* | One LED and one resistor per rail, including 1.8 V | A red LED needs about 1.6 to 2.0 V, so a 1.8 V rail cannot drive it reliably. It needs a transistor or a power-good output | [Wikipedia, LED](https://en.wikipedia.org/wiki/Light-emitting_diode) | Wrong | Fixed |
+| 2026-12-28 | *Design for Test* | A lit power LED tells whether the rail is good | It lights at the wrong voltage too. *Early Design Reviews* makes the same point | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Design for Test* | A heartbeat LED proves that the main loop is running | Only if the main loop toggles it. A timer interrupt keeps blinking after the main loop hangs | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Design for Test* | A meter on the 100 milliohm sense resistor shows sleep current | 10 µA gives 1 µV, too small for a multimeter | Calculated | Misleading | Fixed |
+| 2026-12-28 | *Signal Naming & Documentation Discipline* | KiCad, Altium and Eagle store schematics as text | Altium's native files are binary by default. Eagle support ended on 7 June 2026 | [Wikipedia, Altium Designer](https://en.wikipedia.org/wiki/Altium_Designer), [Wikipedia, EAGLE](https://en.wikipedia.org/wiki/EAGLE_(program)) | Wrong | Fixed |
+| 2026-12-28 | *Simulation Before Commitment* | LTspice runs natively only on Windows | There is a native macOS version | [Wikipedia, LTspice](https://en.wikipedia.org/wiki/LTspice) | Wrong | Fixed |
+| 2026-12-28 | *Simulation Before Commitment* | AC analysis shows whether a regulator loop has enough phase margin | Not on a switching model, which has no steady operating point. It needs an averaged model or a transient-based loop analysis | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Simulation Before Commitment* | FPGA vendor tools include analog simulation | They simulate logic. Mixed-signal work needs a tool with a SPICE engine | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Simulation Before Commitment* | "Stable with 20 degrees of phase margin" as a good result | 20 degrees rings badly. The usual target is 45 degrees or more | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Simulation Before Commitment* | Convergence failures often mean real design issues | More often the cause is numerical, such as ideal switches, as *Simulation as Proof of Concept* says | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Availability vs Ideal Specs* | Bandwidth can be compromised if the design operates "well below the signal frequency" | Reversed: if the signal is well below the part's bandwidth | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Designing for Substitution* | Any adjustable regulator in the same package can be swapped in | Pinout and reference voltage must match too. A different reference changes the output with the same resistors | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Distributor Realities* | 7-inch reels hold 5,000 0402 resistors | 10,000 is usual for 0402. 5,000 is an 0603 resistor reel | Search summary only, pages not opened: distributor listings for 0402 capacitors; the 0603 figure is general knowledge | Wrong | Fixed |
+| 2026-12-28 | *Distributor Realities* | GIDEP is an association that brokers belong to | It is a US government and industry data exchange, which issues counterfeit alerts | Its name; [Wikipedia entry](https://en.wikipedia.org/wiki/Government-Industry_Data_Exchange_Program) opened but nearly empty | Imprecise | Fixed |
+| 2026-12-28 | *Parametric Search Pitfalls* | A regulator handles less current because of "the higher dropout voltage" | Because of the larger input-output difference. Dropout is a property of the part | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Second-Source Strategies* | TLV1117 and NCV1117 are 1.117 V LDOs | 1117 is a part number. The reference is 1.25 V, and fixed versions go from 1.5 V up | [TI TLV1117 datasheet](https://www.ti.com/lit/ds/symlink/tlv1117.pdf) | Wrong | Fixed |
+| 2026-12-28 | *Second-Source Strategies* | MCP6001 as a stand-in for OPAx340 or AD8601 | It has 1 MHz of bandwidth, several times less than the others, so it suits only slow signals | [Microchip MCP6001 datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf); the others from memory | Misleading | Fixed |
+| 2026-12-28 | *Stackups & Materials* | Four layers give effective decoupling between the ground and power planes | A 1 mm core gives only about 25 pF per square inch. Planes 0.1 mm apart are needed; capacitors do the work otherwise | Calculated | Misleading | Fixed |
+| 2026-12-28 | *Stackups & Materials* | Inner copper is thinner because it is cooler and needs less cross-section | Outer layers gain copper when the vias are plated. Inner layers have no direct path to air | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Stackups & Materials* | Back-drilling helps when a via is too deep for its diameter | Back-drilling removes unused stubs. Larger holes or blind and buried vias solve the depth | The notebook's own glossary; reasoning | Wrong | Fixed |
+| 2026-12-28 | *Thermal Considerations* | Bolting or clipping a heatsink to a TO-220, with no mention of the tab | The tab is usually connected to a pin. The heatsink becomes live or shorts to the case without an insulator | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Thermal Considerations* | Electrolytic life halves for every 10 °C above rated temperature | The rule is that life doubles for every 10 °C below rating. Running above the rating is not allowed | *Thermal Reality* | Misleading | Fixed |
+| 2026-12-28 | *Thermal Considerations* | A board can dissipate 5 to 10 mW per square centimeter in still air | That is for a rise of about 5 to 10 °C. A 40 °C rise allows roughly 40 mW | Calculated at 10 W/m²K | Imprecise | Fixed |
+| 2026-12-28 | *Thermal Considerations* | An IR camera finds hot spots on inner layers | It sees only the surface. Inner layers need a thermocouple, a sense diode or a resistance measurement | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Thermal Considerations* | Redesign if the junction exceeds its maximum "with comfortable margin" | Redesign if it is not below the maximum with comfortable margin | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Mechanical Constraints* | A 100 mm board grows 0.14 mm over 10 °C | 0.014 mm: 100 mm × 14 ppm × 10. It takes 100 °C to reach 0.14 mm | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Design-for-Assembly Awareness* | Passives parallel to the direction of travel tombstone less | More. Perpendicular parts had 8,600 ppm defects against 15,046 ppm, because both ends reflow together. The page says so itself further down | [Circuits Assembly, 0201 tombstoning study](https://circuitsassembly.com/ca/editorial/menu-features/371-magazine-articles/2007-articles/14319-a-study-of-0201s-and-tombstoning-in-pb-free-systems.html?start=3) | Wrong | Fixed |
+| 2026-12-28 | *Layout as Part of Design, Not Cleanup* | Radiated heat from a regulator shifts the ADC | Between parts on a board, most heat is conducted through the copper | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Power-First Validation* | Finger test for heat whenever voltages are below 50 V | A shorted part burns skin at once. A low rail is no protection if any part of the board is tied to mains, and the "below 50 V" must hold for every node | *Can I Probe This Safely?*; *Failure Modes & Patterns* | Unsafe | Fixed |
+| 2026-12-28 | *Power-First Validation* | A thermal camera shows at once which parts are hot | Shiny metal reads far too cold, so tabs, cans and bare copper look cool | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Power-First Validation* | Put a function generator in series with the supply | Its output is usually earthed and has 50 ohm in series. Supply current through it can damage it. An injection transformer or line injector is needed | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Power-First Validation* | The probe ground lead rings at the switching frequency | It rings at tens to hundreds of MHz, set off by each switching edge | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Safe Smoke Testing* | Leave the board running for 8 to 24 hours and glance at it now and then | An unproven board can catch fire. It needs a current limit, a clear bench and someone nearby, and never a lithium battery left alone | Reasoning | Unsafe | Fixed |
+| 2026-12-28 | *Safe Smoke Testing* | No protection for the person doing the test | Reversed electrolytic and tantalum capacitors burst or burn. Eye protection, distance and ventilation are missing, and so is what to do with a lithium cell | Reasoning | Unsafe | Fixed |
+| 2026-12-28 | *Safe Smoke Testing* | A jump in current during ramp-up often means a breakdown voltage was reached | Usually it is a regulator starting, as the page says three lines later. Buck converters also draw more current at low input voltage | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Safe Smoke Testing* | 1.5 to 2 times idle current leaves margin for inrush | The page itself puts inrush at 5 to 10 times idle. The supply will limit briefly, or the board will not start | Same page | Misleading | Fixed |
+| 2026-12-28 | *Safe Smoke Testing* | A fuse limits fault current to its rating | A fuse does not limit to its rating, and may need twice that current to open within a second | [Wikipedia, Fuse](https://en.wikipedia.org/wiki/Fuse_(electrical)) | Wrong | Fixed |
+| 2026-12-28 | *Safe Smoke Testing* | 2 A is enough to vaporize a thin trace | It heats a 6 mil outer trace by roughly 150 °C and a 10 mil one by 64 °C: damage, but not vapor | Calculated with IPC-2221 | Imprecise | Fixed |
+| 2026-12-28 | *Bring-Up Checklists* | Feel every component by hand | Same hazard as the finger test on *Power-First Validation* | *Can I Probe This Safely?* | Unsafe | Fixed |
+| 2026-12-28 | *Bring-Up Checklists* | Probe the oscillator to see whether it runs | A 10 pF probe on a crystal pin can stop or shift it. Measure a clock output instead. A crystal pin shows a rough sine, not a clean square wave | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Bring-Up Checklists* | Under 10 ohms on a rail deserves investigation | Core rails of large processors and FPGAs can read a few ohms or less when healthy. Compare with a known good board | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Bring-Up Checklists* | LED strings and MOSFET gate charge read as low resistance | An LED string does not conduct at meter voltage, and a gate is an open circuit. Large capacitors and processor cores do read low | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Assembly Options* | Recommends toaster ovens and skillets with no precautions | Never use one for food again. Ventilate, keep it attended and clear of anything flammable. Adding a controller means mains wiring | Search summary only, pages not opened: Georgia Tech ProtoLab, Protohaven and Make pages | Unsafe | Fixed |
+| 2026-12-28 | *Assembly Options* | Tempo Automation as an assembly service | It laid off all but 7 of its staff in July 2023 and was delisted that October | [Evertiq](https://evertiq.com/news/54167), [Wikipedia](https://en.wikipedia.org/wiki/Tempo_Automation) | Wrong | Fixed |
+| 2026-12-28 | *Assembly Options* | Brushing no-clean flux with isopropyl alcohol is adequate | Leave no-clean residue alone or remove it completely. Partial cleaning spreads it | [Circuitnet, expert answer](https://www.circuitnet.com/experts/40058.html) | Misleading | Fixed |
+| 2026-12-28 | *Environmental Testing* | Heat gun, oven and freezer tests with no precautions | Heating a lithium battery can start a fire, and charging one below freezing damages it. An oven used for this should not cook food | Reasoning | Unsafe | Fixed |
+| 2026-12-28 | *Environmental Testing* | IEC 61000-4-2 level 2 is 4 kV contact and 8 kV air | Level 2 is 4 kV for both. 8 kV air is level 3 | [Wikipedia, IEC 61000-4-2](https://en.wikipedia.org/wiki/IEC_61000-4-2) | Wrong | Fixed |
+| 2026-12-28 | *Feeding Data Back into Design* | A larger brown-out threshold might prevent the reset | A lower one would. Raising it makes the reset come sooner | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Feeding Data Back into Design* | Add 10 pF per cm of trace | About 1 pF per cm, as *Layout & Parasitics* says | Calculated: 1.2 pF/cm for a 50 ohm line | Wrong | Fixed |
+| 2026-12-28 | *Margin Testing* | Running the clock slower reveals hold violations | Hold does not depend on clock frequency. Voltage and temperature reveal it | *Timing Constraints* | Wrong | Fixed |
+| 2026-12-28 | *Margin Testing* | At 50 °C ambient and 70 °C internal, the margin to an 85 °C rating is 15 degrees | Only if 85 °C is a case or junction rating. Industrial 85 °C is usually ambient, and the junction limit is separate and higher | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *BOM Drift* | $0.10 in volume and $2.50 for one, but single prices are 5 to 20 times higher | The example is 25 times | Same page | Imprecise | Fixed |
+| 2026-12-28 | *Change Tracking & Rationale* | KiCad has a built-in schematic comparison | The KiCad 10 manual describes only comparing a symbol with its library. Whole-schematic diffs need add-on tools | [KiCad 10 schematic editor manual](https://docs.kicad.org/10.0/en/eeschema/eeschema.html) | Wrong | Fixed |
+| 2026-12-28 | *Revision Discipline* | Release checklist: generate outputs, tag, then update the revision history in the schematic | The edit comes after the freeze, so the tag and the outputs miss it. It belongs first | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *When to Spin vs Patch* | A 3 cm bodge wire has significant inductance above a few MHz | About 30 nH: 1 ohm at 5 MHz, 20 ohm at 100 MHz. It matters above tens of MHz, or for fast edges and high currents | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Manufacturability Basics* | Acid traps under-etch the copper | They over-etch it: trapped etchant keeps eating and can open a trace | [Siemens](https://blogs.sw.siemens.com/pcbflow/2020/03/16/4-less-obvious-pcb-dfm-violations/) | Wrong | Fixed |
+| 2026-12-28 | *Assembly Yield* | Use the largest IPC-7351 pads by default | Nominal is the usual starting point. Oversized pads raise the risk of bridging at fine pitch and of small parts moving | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Cost-Reduction Passes* | Drop I2C pull-ups when the chip has internal ones | Internal pull-ups are about 40 kΩ (25 to 55), too weak for I2C at normal speeds | ST datasheets opened in the Embedded session | Wrong | Fixed |
+| 2026-12-28 | *Cost-Reduction Passes* | A TVS is redundant on a rail clamped by a regulator | A linear or buck regulator does not clamp. It cannot absorb a surge pushed into its output | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Documentation Handoff* | A drill origin mismatch offsets every component by 2 mm and stays invisible until assembly | It offsets the holes, not the parts, as the page says earlier. It shows on the bare board | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Serviceability* | Every battery should be user-accessible, coin cells included | Coin cells kill children who swallow them. The compartment must need a tool or two separate actions to open | *Power Source Selection*, with its CPSC source | Unsafe | Fixed |
+| 2026-12-28 | *Turning Mistakes into Patterns* | Use X7R or X5R in timing and filter circuits instead of Y5V | They also lose capacitance with DC bias and vary by 15% with temperature. Timing and precision filters need C0G or film | *Capacitors* | Misleading | Fixed |
+| 2026-12-28 | *What to Do Differently Next Time* | Derate components by at least 50% | A useful habit for the voltage of tantalum and ceramic capacitors, not a rule for all parts. The right factor depends on the type | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *What Failed Quietly* | A shutdown that works 99% of the time is far worse than one that never works | Only if nobody knows it is unreliable. A shutdown known not to work stops the machine from being used | Reasoning | Misleading | Fixed |
+
 ### Outside the Pilot Pages
 
 Found while searching for repeats or settling a lead. Not counted in the pilot rate.
@@ -1068,6 +1190,9 @@ Found while searching for repeats or settling a lead. Not counted in the pilot r
 | *Grounding and Shielding* (Retro) | Says to connect audio shields at the source end only. AES48 bonds both ends to the chassis; see *Balanced vs Unbalanced* | Misleading | Open: settle in the Retro & Legacy session |
 | *Voltage Dividers & Loading* | Gives 100 pF as a typical ADC input. A microcontroller's is about 4 pF ([STM32F407](https://www.st.com/resource/en/datasheet/stm32f407vg.pdf)) to 15 pF; 100 pF is a cable | Wrong | Fixed |
 | Glossary: *BusFault*, *Bus-off*, *Context switching*, *Cortex-A*, *PREEMPT_RT*, *PRU*, *SWO* | Repeated errors found on the Embedded pages | Wrong | Fixed |
+| *Power Source Selection* | Says USB-C without negotiation gives 5 V only. A USB-C source gives nothing until it sees a 5.1 kΩ resistor on each CC pin, and the CC voltage sets the allowed current ([DigiKey forum](https://forum.digikey.com/t/simple-way-to-use-usb-type-c-to-get-5v-at-up-to-3a-15w/7016)) | Misleading | Fixed |
+| *Bench Tooling* | Toaster oven and hot plate reflow with no precautions, as on *Assembly Options* | Unsafe | Fixed |
+| Glossary: *Acid trap* | Says trapped etchant under-etches the copper. It over-etches, as on *Manufacturability Basics* | Wrong | Fixed |
 
 ### Open
 
@@ -1103,7 +1228,6 @@ Added by the Fundamentals session:
 Added by the Analog session:
 
 - **Op-amp capacitive load limit of about 100 pF** (*Op-Amps*) — a common figure; no datasheet opened.
-- **"Finger test" below 50 V** (*Power-First Validation*) — does not mention burns or mains-referenced parts. Settle in the Design session.
 
 Added by the Audio session:
 
@@ -1132,6 +1256,15 @@ Added by the Embedded session:
 - **BLE supervision timeout** (*Bluetooth*) — the factor of two comes from the specification as quoted in a search result. The specification itself would not load.
 - **Extra cost of an MPU board, $5–15** (*Where MPUs Fit*) — no source, and memory prices move.
 - **Master and slave wording** (*CAN & LIN*, *Bluetooth*, *I2S*) — current standards use other terms, such as commander and responder. A style choice, left alone.
+
+Added by the Design session:
+
+- **USB-C receptacle "extends about 3.3 mm from the board edge"** (*Connector Placement & Panel Design*) — looks like the shell height, not an overhang. No drawing opened.
+- **Ceramic chip parts at 5–7 ppm/°C** (*Thermal Considerations*) — right for alumina resistors. Ceramic capacitors are probably nearer 10. No source found.
+- **C0G "up to a few nanofarads"** (*Designing for Tolerance & Variation*) — 100 nF parts exist in larger packages. No source opened.
+- **Oscillators failing in the cold** (*What Failed Quietly*) — "reduced transistor gain" may be the wrong reason for a CMOS oscillator.
+- **Custom enclosure mold for $500** (*Constraints*) and other prices in the section — no source, and they move.
+- **Breadboard contact current of about 1 A** (*Breadboarding Strategies*) — added in this session as a cautious general figure, without a datasheet.
 
 ## Starting a Session
 

@@ -2,10 +2,10 @@
 title: "Architecture Documentation"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Architecture Documentation
@@ -67,7 +67,7 @@ A design decision record doesn't need a formal template. A simple entry works:
 - Switching regulator: higher efficiency but introduces switching ripple (10-50 mV typical) that would require additional filtering.
 - Ferrite bead + capacitor filter from the 3.3V digital supply: simpler but couples digital noise to the analog section.
 
-**Rationale:** The 1.7V dropout at 30 mA dissipates 51 mW, which is thermally insignificant. The LDO provides inherently low output noise (< 1 mV) without additional filtering. The efficiency penalty is acceptable given the USB power source.
+**Rationale:** The 1.7V input-to-output difference at 30 mA dissipates 51 mW, which is thermally insignificant. The LDO needs about 1.1V of headroom, so it stays in regulation down to roughly 4.4V in — just enough for a sagging USB supply. The LDO provides inherently low output noise (< 1 mV) without additional filtering. The efficiency penalty is acceptable given the USB power source.
 
 This takes five minutes to write and saves hours of "why was this done?" questioning later. It also prevents the next revision from "improving" the power supply by replacing the LDO with a switching regulator, not realizing the LDO was chosen specifically for its noise performance.
 

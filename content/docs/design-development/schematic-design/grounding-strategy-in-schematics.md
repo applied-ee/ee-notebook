@@ -2,10 +2,10 @@
 title: "Grounding Strategy in Schematics"
 weight: 25
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Grounding Strategy in Schematics
@@ -90,9 +90,9 @@ On a four-layer PCB, this often looks like:
 - A solid ground plane on layer 2
 - Analog and digital sections physically separated on the board
 - Each section's components viaed to the ground plane locally
-- The domains connected at one point near the power supply input
+- Digital and power return currents kept out of the analog area by placement, not by cutting the plane
 
-The schematic captures this intent by using separate ground net names and showing the explicit connection point.
+With a solid plane, the domains are joined everywhere, and that is usually the better choice. Only a deliberately split plane has a single connection point, and then no trace may cross the split except at that bridge. The schematic can still use separate ground net names to record the intent, with a net tie showing where they join.
 
 ## Handling Multiple Subsystems
 
@@ -102,14 +102,17 @@ When a design has several subsystems — say a sensor front-end, a microcontroll
 
 2. **Where domains connect.** Draw the connection point explicitly. A zero-ohm resistor, ferrite bead, or direct wire between AGND and DGND is a design decision — show it on the schematic with a note explaining why.
 
-3. **What the connection component does.** A zero-ohm resistor connects grounds at DC but is easy to cut for debugging. A ferrite bead provides high-frequency isolation while connecting at DC. A direct short is lowest impedance. The choice depends on the system:
+3. **What the connection component does.** A zero-ohm resistor connects grounds at DC but is easy to cut for debugging. A ferrite bead connects at DC but blocks high frequencies, which is usually a drawback in a ground path: signals that cross between the domains lose their return, and the two grounds bounce against each other. A direct short is lowest impedance, and for the AGND and DGND pins of one chip TI recommends joining both to the same low-impedance plane. The choice depends on the system:
 
    | Connection | DC resistance | HF impedance | Use case |
    |-----------|--------------|-------------|----------|
    | Direct short | Lowest | Lowest | Single-domain designs, high-speed digital |
    | Zero-ohm resistor | Low | Low | Debug flexibility, easy to cut and measure |
-   | Ferrite bead | Low | High (frequency-dependent) | Mixed-signal isolation, noise filtering |
+   | Ferrite bead | Low | High (frequency-dependent) | Rarely a good idea between AGND and DGND; better placed in the supply line |
    | Inductor | Low | Moderate (resonant) | Specific filtering needs (less common) |
+
+   > [!WARNING]
+   > **Never put any of these parts in a protective earth connection.** In mains equipment, the earth bond to the case must be a direct, heavy conductor. A fault current would burn open a bead, inductor, or zero-ohm resistor and leave the case live.
 
 4. **Current flow direction.** Annotate which way the heavy current flows. If the power supply return current all flows through one ground connection, that connection must be low impedance and sized for the current.
 
@@ -117,7 +120,7 @@ When a design has several subsystems — say a sensor front-end, a microcontroll
 
 **One GND symbol for everything.** The schematic shows a single GND net, and the designer assumes the layout person will "figure out" the separation. They won't — or they'll do it differently than intended.
 
-**Connecting grounds at multiple points.** If AGND and DGND are separate nets, they should connect at exactly one point. Multiple connections defeat the purpose of separation by creating ground loops between the domains. If multiple connections are needed, one domain is probably more appropriate than two.
+**Connecting grounds at multiple points.** If AGND and DGND are separate copper areas, they should connect at exactly one point. Multiple connections defeat the purpose of separation by creating ground loops between the domains. If multiple connections are needed, one domain is probably more appropriate than two.
 
 **Running sensitive signals over power ground.** A trace carrying a millivolt sensor signal that crosses the power ground pour picks up the voltage drops from the power return current. The schematic doesn't show this, but the netlist and placement do — if the ground domains are properly labeled.
 
@@ -150,7 +153,7 @@ When in doubt, start with one ground and a solid ground plane. Add domain separa
 ## Tips
 
 - Use distinct net names (`AGND`, `DGND`, `PGND`) in the schematic rather than a single `GND` symbol with layout notes -- explicit naming prevents misinterpretation
-- Draw the ground domain connection point on the schematic as a real component (zero-ohm resistor, ferrite bead, or wire) with an annotation explaining the choice
+- Draw the ground domain connection point on the schematic as a real component (net tie, zero-ohm resistor, or wire) with an annotation explaining the choice
 - Add a simple block diagram on the first schematic sheet showing ground domains and their connection topology to give immediate context to anyone reading the design
 - Start with a single solid ground plane and only split into domains when a specific, identified noise coupling problem demands it
 
@@ -159,5 +162,5 @@ When in doubt, start with one ground and a solid ground plane. Add domain separa
 - **A single GND symbol hides design intent** — relying on a layout note to communicate ground separation almost guarantees it will be done differently than intended or missed entirely
 - **Unnecessary ground splits create more problems than they solve** — a signal trace crossing a ground plane split loses its return path, creating a slot antenna that radiates; split only when a specific coupling problem demands it
 - **Star grounding fails at high frequencies** — long ground runs to a single point add inductance that degrades performance above a few MHz; star topology is for audio and DC precision, not for fast digital or RF
-- **Multiple connections between separated ground domains defeat the separation** — if AGND and DGND connect at more than one point, a ground loop forms and return current flows through both paths unpredictably
+- **Multiple connections between separated ground domains defeat the separation** — if AGND and DGND are separate copper areas that connect at more than one point, a ground loop forms and return current flows through both paths unpredictably
 - **Ground is a return path, not a dumping ground** — every milliamp flowing out of a supply pin returns through ground; failing to trace where high-current return paths actually flow leads to noise coupling that no amount of layout optimization can fix

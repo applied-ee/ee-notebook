@@ -2,10 +2,10 @@
 title: "Turning Mistakes into Patterns"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Turning Mistakes into Patterns
@@ -61,7 +61,7 @@ Templates are more than reference designs from datasheets. They're reference des
 Just as patterns describe things to do, anti-patterns describe things to avoid. An anti-pattern is a recurring mistake that's tempting, looks reasonable, but reliably leads to problems:
 
 - **"Never route high-speed signals over split planes."** The return current path discontinuity causes impedance mismatches and radiation. This is a well-known rule, but it becomes a personal anti-pattern once it has actually caused a problem on a real board.
-- **"Never use Y5V dielectric capacitors in timing or filtering circuits."** The capacitance variation with temperature and DC bias is too large. Use X7R or X5R instead.
+- **"Never use Y5V dielectric capacitors in timing or filtering circuits."** The capacitance variation with temperature and DC bias is too large. Use C0G or film where the value matters, as in timing and precision filters. X7R or X5R is fine for supply filtering, but check how much capacitance is left at the actual DC voltage.
 - **"Never connect a decoupling capacitor with long traces."** The trace inductance negates the capacitor's effectiveness at high frequencies. Place decoupling caps as close to the IC power pins as physically possible.
 - **"Never trust an unverified footprint."** Library footprints — even from manufacturers — contain errors. Always check against the datasheet.
 

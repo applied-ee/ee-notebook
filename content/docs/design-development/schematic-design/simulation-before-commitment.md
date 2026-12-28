@@ -2,10 +2,10 @@
 title: "Simulation Before Commitment"
 weight: 35
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Simulation Before Commitment
@@ -18,7 +18,7 @@ SPICE (Simulation Program with Integrated Circuit Emphasis) is the workhorse of 
 
 **DC operating point analysis** answers the most basic question: with the specified supply voltages, what are the voltages and currents at every node? This is where biasing errors get caught — a transistor in saturation when it should be in the active region, an op-amp output railed because the input offset drives it into the supply, or a regulator that can't achieve its target output voltage with the given load.
 
-**AC analysis** sweeps frequency and shows gain and phase response. This is essential for filter design (is the cutoff frequency where expected?), amplifier characterization (what's the bandwidth and phase margin?), and feedback loop stability (does the regulator loop have adequate phase margin under all load conditions?).
+**AC analysis** sweeps frequency and shows gain and phase response. This is essential for filter design (is the cutoff frequency where expected?), amplifier characterization (what's the bandwidth and phase margin?), and feedback loop stability (does the regulator loop have adequate phase margin under all load conditions?). For a switching regulator, AC analysis works only on an averaged model. A switching model has no steady operating point to linearize, so its loop response has to come from a transient-based method or a load step.
 
 **Transient analysis** simulates the circuit's time-domain behavior: startup sequencing, response to step changes, oscillation behavior, switching waveforms. For power supplies, transient analysis reveals output voltage ripple, load step response, and startup overshoot. For analog circuits, it shows settling time, slew rate limiting, and nonlinear behavior that AC analysis misses.
 
@@ -42,7 +42,7 @@ For digital circuits, the simulation landscape is different. Logic simulation ve
 
 For FPGA and complex digital designs, hardware description language (HDL) simulation in tools like ModelSim, Icarus Verilog, or Verilator is the standard approach. For simpler logic with discrete components (gates, flip-flops, counters), schematic-level simulation with timing models may suffice.
 
-Mixed-signal simulation — digital and analog together — is the most demanding but also the most realistic for systems that combine both domains. Most free SPICE tools handle this poorly; commercial tools like Cadence or the analog simulation features within FPGA vendor tools are better but expensive.
+Mixed-signal simulation — digital and analog together — is the most demanding but also the most realistic for systems that combine both domains. Most free SPICE tools handle this poorly; commercial mixed-signal tools from Cadence, Siemens, and others are better but expensive. The simulators in FPGA vendor tools handle logic only.
 
 ## When to Simulate vs When to Just Build
 
@@ -62,7 +62,7 @@ Simulation takes time, and not every circuit justifies the investment. Some guid
 
 The barrier to entry for circuit simulation has never been lower:
 
-**LTspice** (from Analog Devices, formerly Linear Technology) is the most widely used free SPICE simulator. It has an excellent library of Analog Devices components, a capable schematic editor, and fast simulation engine. Its limitations: the user interface is dated, it runs natively only on Windows (though it works under Wine on Linux and macOS), and models for non-ADI components must be imported manually.
+**LTspice** (from Analog Devices, formerly Linear Technology) is the most widely used free SPICE simulator. It has an excellent library of Analog Devices components, a capable schematic editor, and fast simulation engine. Its limitations: the user interface is dated, it runs natively on Windows and macOS but not on Linux (where it works under Wine), and models for non-ADI components must be imported manually.
 
 **ngspice** is the open-source successor to Berkeley SPICE. It's purely a simulation engine (no built-in schematic editor), which makes it powerful for automated or scripted simulations but less convenient for interactive use. It integrates with KiCad for schematic-driven simulation.
 
@@ -76,7 +76,7 @@ Every simulation is a model, and every model is an approximation. The gap betwee
 
 Bridging this gap is a skill that develops with experience: simulate, build, measure, then compare the simulation to the measurement. Where they disagree, investigate why. Often the discrepancy reveals a parasitic effect, a model inaccuracy, or a layout issue that improves both simulation technique and design practice.
 
-The goal isn't perfect simulation — it's useful simulation. A simulation that correctly predicts "the regulator is stable with 20 degrees of phase margin" or "the amplifier gain is 20 dB plus or minus 1 dB" is valuable even if it doesn't capture every detail of the real circuit's behavior.
+The goal isn't perfect simulation — it's useful simulation. A simulation that correctly predicts "the regulator has 55 degrees of phase margin" or "the amplifier gain is 20 dB plus or minus 1 dB" is valuable even if it doesn't capture every detail of the real circuit's behavior. (As a yardstick, 45 degrees or more is the usual target. At 20 degrees, a loop is technically stable but rings badly.)
 
 ## Tips
 
@@ -89,7 +89,7 @@ The goal isn't perfect simulation — it's useful simulation. A simulation that 
 ## Caveats
 
 - **Default SPICE models are often ideal.** Without assigning a specific model, many SPICE tools use an ideal component (zero ESR capacitors, perfect op-amps). The simulation "works" but reveals nothing about real behavior. Always use manufacturer models for critical components
-- **Convergence failures aren't bugs -- they're information.** When SPICE fails to converge, it often means the circuit has numerical problems that correspond to real design issues: startup sequencing problems, latch-up conditions, or bistable states. Investigate before adjusting simulator tolerances
+- **Convergence failures aren't bugs -- they're information.** The cause is usually numerical: ideal switches, zero-ohm loops, floating nodes, or infinitely fast edges in the model. Sometimes it points to something real, such as a bistable state or a startup problem. Look at where it fails before adjusting simulator tolerances
 - **Simulation can create false confidence.** A beautiful Bode plot that shows 45 degrees of phase margin means nothing if the model doesn't include the output capacitor's ESR, the PCB trace inductance, or the load capacitance. Always ask "what is this simulation NOT modeling?"
 - **Vendor models optimize for typical behavior.** Most SPICE models represent the "typical" device, not the worst case. A design that's marginal in simulation may fail with worst-case parts. Run simulations with min/max parameter values for critical components
 - **Simulation setup takes longer than expected.** Finding models, building the testbench, defining stimulus waveforms, and interpreting results all take time. Budget for this in the project schedule -- it's not a five-minute task for any meaningful circuit

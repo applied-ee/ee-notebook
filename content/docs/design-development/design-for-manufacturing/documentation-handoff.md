@@ -2,10 +2,10 @@
 title: "Documentation Handoff"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Documentation Handoff
@@ -115,7 +115,7 @@ What to leave out:
 ## Caveats
 
 - **The handoff package is never done until it's been used.** The first person who tries to build from the documentation will find gaps. Plan for a review cycle where someone other than the designer attempts to use the package and reports what's missing
-- **Gerber and drill file origin mismatches are invisible until assembly.** The board looks fine, but every component is offset by 2mm. Always verify that gerbers and drill files share the same origin by loading them in a gerber viewer
+- **Gerber and drill file origin mismatches ruin the whole batch.** Every hole lands off its pad. A good fabricator will notice and stop the order, but not every one checks. Always verify that gerbers and drill files share the same origin by loading them in a gerber viewer
 - **BOM alternates need to be validated, not assumed.** Just because a part has the same value and package doesn't mean it's a drop-in replacement. Verify that alternates meet all requirements — tolerance, voltage rating, temperature range, footprint compatibility
 - **Design rationale has a half-life.** If it isn't written down within a week of making the decision, the reasoning probably won't be remembered. Capture rationale in real time, not at the end of the project
 - **Documentation stored only on a local machine is one disk failure from oblivion.** Use version control, cloud storage, or both. The design files and documentation should be backed up independently of any single computer

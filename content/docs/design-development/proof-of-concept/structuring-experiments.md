@@ -2,10 +2,10 @@
 title: "Structuring Experiments to Get Answers"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Structuring Experiments to Get Answers
@@ -32,7 +32,7 @@ Before applying power, write down the expected results and what would constitute
 | Sensor noise floor | < 5 mg RMS | > 10 mg RMS | Log 1000 samples, compute RMS |
 | Regulator ripple | < 50 mV pk-pk | > 100 mV pk-pk | Scope with AC coupling, tip-and-barrel probe |
 | Link range | > 500 m at -120 dBm | < 300 m | Walk test with RSSI logging |
-| THD | < 1% at 1 kHz | > 2% at 1 kHz | Audio analyzer or FFT |
+| THD | < 1% at 20 kHz | > 2% at 20 kHz | Analyzer or FFT with bandwidth of 60 kHz or more, to capture the harmonics |
 
 This table is the experiment design. It specifies what to measure, how to measure it, and what the result means. Write it before building anything.
 
@@ -67,7 +67,7 @@ A lab notebook (physical or digital) is the traditional tool. A markdown file in
 A well-structured POC makes the next iteration easy:
 
 - **Use sockets for ICs** so components can be swapped without desoldering.
-- **Use potentiometers** for resistor values expected to need tuning (bias points, gain setting resistors, feedback dividers). Replace with fixed resistors once the right value is found.
+- **Use potentiometers** for resistor values expected to need tuning (bias points, gain setting resistors, feedback dividers). In a regulator's feedback divider, put fixed resistors around the potentiometer, so that a lifted wiper or an end position cannot drive the output far too high. Replace with fixed resistors once the right value is found.
 - **Break the circuit into testable stages.** Build and verify the power supply before connecting the analog front end. Verify the analog front end before connecting it to the ADC. Stage-by-stage testing isolates problems.
 - **Include test points.** Even on a breadboard, leaving accessible points for scope probes on critical signals (power rails, clock lines, signal nodes) makes measurement faster.
 

@@ -2,10 +2,10 @@
 title: "Signal Naming & Documentation Discipline"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Signal Naming & Documentation Discipline
@@ -72,7 +72,7 @@ The Bill of Materials is more than a list of parts — it's a manufacturing docu
 
 Schematics are design files, and they benefit from the same version control discipline as source code. Meaningful commit messages, tagged releases, and a reviewable history make it possible to understand how and why the design evolved.
 
-Most modern EDA tools (KiCad, Altium, Eagle) store schematics in text-based formats that work with git, though the diffs are hard to read. Some tools (KiCad in particular) generate relatively clean text diffs. For binary-format tools, at minimum export PDF snapshots with each committed revision so that visual diffs are possible.
+KiCad stores schematics in a text format that works well with git, though the diffs are hard to read. Altium's native files are binary by default. Eagle used XML from version 6 on, but Autodesk ended support for it in June 2026, so old Eagle designs should be moved to another tool. For binary-format tools, at minimum export PDF snapshots with each committed revision so that visual diffs are possible.
 
 **Meaningful commit messages** describe what changed and why: "Increased R7 from 4.7k to 10k to reduce quiescent current on VBAT rail" is useful. "Updated schematic" is not. The commit message serves as a design journal, recording the stream of decisions that shaped the final design.
 

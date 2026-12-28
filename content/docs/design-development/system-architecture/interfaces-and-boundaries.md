@@ -2,10 +2,10 @@
 title: "Interfaces & Boundaries"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Interfaces & Boundaries
@@ -20,7 +20,7 @@ Common interface problems:
 
 - **Voltage level mismatch.** One block outputs 5V logic, the other expects 3.3V inputs. Without level translation, inputs are overstressed or outputs can't drive the load.
 - **Impedance mismatch.** A high-impedance sensor output connected to a low-impedance load loses signal level. An RF line with a mismatched termination creates reflections.
-- **Timing mismatch.** Block A sends data on the rising edge; block B samples on the falling edge. The interface "works" with short traces but fails with longer ones where propagation delay matters.
+- **Timing mismatch.** Block A changes its data on the rising edge, and block B samples on that same edge instead of the opposite one. The interface "works" by luck while the delays happen to favor it, then fails with a different trace length, temperature, or chip batch.
 - **Ground reference mismatch.** Two blocks with different ground potentials see each other's signals shifted by the ground difference. In severe cases, this can damage input protection diodes or cause logic errors.
 
 Each of these is invisible within a single block and only appears at the boundary. This is why interface definition is an architectural activity, not a schematic detail.
@@ -54,7 +54,7 @@ The analog-to-digital boundary is the most sensitive interface in many designs. 
 
 **Reference voltage.** The ADC's reference determines its full-scale range and accuracy. The reference must be clean — noise on the reference appears as noise in the conversion. Reference routing should stay in the analog domain, away from digital switching.
 
-**Ground connection.** Most ADCs have separate analog and digital ground pins. These should connect at a single point, usually directly at the ADC. This is the bridge between analog and digital ground domains discussed in [Partitioning Analog, Digital, Power & RF]({{< relref "/docs/design-development/system-architecture/partitioning" >}}).
+**Ground connection.** Most ADCs have separate analog and digital ground pins. The names describe the inside of the chip, not two separate grounds on the board. Both pins should connect to the same low-impedance ground plane, with leads as short as possible. How to keep digital return current away from the analog side is discussed in [Partitioning Analog, Digital, Power & RF]({{< relref "/docs/design-development/system-architecture/partitioning" >}}).
 
 ## Power Domain Crossings
 
@@ -62,10 +62,10 @@ When signals cross between different power domains, level translation is necessa
 
 | Situation | Solution | Notes |
 |---|---|---|
-| 3.3V to 5V digital | Level translator IC (e.g., TXB0108) | Bidirectional translators available but can have drive strength issues |
+| 3.3V to 5V digital | Level translator IC (e.g., TXB0108) | Auto-direction parts like the TXB0108 suit push-pull signals only, and their weak outputs struggle with cables and pull-ups |
 | 5V to 3.3V digital | Resistor divider or level translator | Simple divider works for slow signals; translator for fast ones |
 | Galvanic isolation | Optocoupler or digital isolator | Required when ground references are not shared |
-| Mixed-voltage I2C | I2C level translator with voltage isolation | I2C is open-drain; requires specific translator topology |
+| Mixed-voltage I2C | I2C level translator (MOSFET pair, PCA9306, TXS type) | I2C is open-drain; requires specific translator topology. A level translator does not isolate: that takes a separate I2C isolator |
 
 Power domain crossings also involve sequencing considerations. If block A runs at 3.3V and block B at 1.8V, and block A powers up before block B, block A's outputs may drive block B's inputs before B's supply has reached its operating voltage. Clamping diodes in block B may try to power the chip through the I/O pins, which can cause latch-up or damage.
 

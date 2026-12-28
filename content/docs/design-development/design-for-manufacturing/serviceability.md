@@ -2,10 +2,10 @@
 title: "Serviceability"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Serviceability
@@ -38,7 +38,7 @@ Board-to-board and board-to-wire connectors are the joints of a modular design. 
 
 Some components are designed to be replaced during the product's lifetime, and the design should accommodate this:
 
-- **Batteries.** Every battery-powered device should have a user-accessible battery. Soldered batteries (particularly lithium coin cells) turn a battery replacement into a soldering job, which most end users can't perform.
+- **Batteries.** Every battery-powered device should have a replaceable battery. Soldered batteries (particularly lithium coin cells) turn a battery replacement into a soldering job, which most end users can't perform. Replaceable must not mean easy for a child to open: swallowed coin cells kill, so a coin cell compartment needs a tool (a captive screw, for example) or two separate actions to open. See the warning on [Power Source Selection]({{< relref "/docs/design-development/ideation-and-requirements/power-source-selection" >}}).
 - **Fuses.** If the design includes a fuse for protection, it should be replaceable. A soldered-in fuse that requires board-level rework to replace defeats the purpose of having a fuse.
 - **User-configurable elements.** DIP switches, jumpers, or removable modules that allow configuration changes without reprogramming.
 - **Socketed ICs.** For prototyping, socketing the main IC allows easy replacement during development. For production, socketing is rarely justified unless the IC is expected to be upgraded in the field (firmware ROM replacement, for instance).

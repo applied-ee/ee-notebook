@@ -2,10 +2,10 @@
 title: "Cost-Reduction Passes"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Cost-Reduction Passes
@@ -19,10 +19,10 @@ The most effective cost reduction is subtraction. Every component that isn't on 
 Components that frequently survive the first scrutiny:
 
 - **Indicator LEDs.** They're useful during development, but does the final product need a power LED? A status LED? If the product has no user-facing surface, probably not.
-- **Unused I/O pull-ups/pull-downs.** Resistors on MCU pins that are configured as outputs, or pull-ups on I2C lines where the chip has internal pull-ups enabled.
+- **Unused I/O pull-ups/pull-downs.** Resistors on MCU pins that are configured as outputs, or pull-ups that duplicate an internal one on a slow signal such as a button. Keep the external pull-ups on I2C lines: internal ones are around 40K, too weak for the bus to rise in time.
 - **Over-specified decoupling.** A 100nF cap on every power pin is standard practice, but some ICs don't need them all. Check the datasheet — some pins share internal power planes, and the recommended decoupling is fewer caps than there are pins.
 - **Test points used only during development.** If a test point served its purpose during bring-up and won't be needed in production testing, it can be removed. But be careful here — the line between "development only" and "field diagnostic" is easy to misjudge.
-- **Protection components for conditions that can't occur.** An ESD protection diode on an internal signal that never reaches a connector is wasted. A TVS on a power rail that's already clamped by an upstream regulator is redundant.
+- **Protection components for conditions that can't occur.** An ESD protection diode on an internal signal that never reaches a connector is wasted. The same goes for a TVS on an internal rail that no connector, cable, or inductive load can reach. An upstream regulator is not a reason to remove one: a regulator doesn't clamp, and can't absorb a surge that enters at its output.
 
 This first pass often saves 5-15% of the BOM line count, and every removed component simplifies assembly and improves yield.
 

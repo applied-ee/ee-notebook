@@ -122,7 +122,7 @@ Reflow soldering melts solder paste to attach components. It's how production bo
 - Increase to reflow temperature; watch for solder to melt and parts to settle
 - Remove heat and let cool
 
-**Toaster oven / hot plate reflow:** Hobbyist approach for small boards. Works but requires temperature monitoring (thermocouple) and practice. Not recommended for boards with temperature-sensitive components (electrolytic capacitors, connectors, LEDs).
+**Toaster oven / hot plate reflow:** Hobbyist approach for small boards. Works but requires temperature monitoring (thermocouple) and practice. Not recommended for boards with temperature-sensitive components (electrolytic capacitors, connectors, LEDs). Never cook food again in an oven or on a plate used for soldering. Ventilate, keep flammable things away, and stay with it until it has cooled.
 
 **Lead-free vs leaded:** Lead-free solder melts ~30–40°C higher than leaded. Most commercial boards are lead-free; hobby boards often use leaded for easier rework. Avoid mixing where reliability matters: a small amount of lead (around 2–5%) in a lead-free joint can shorten its fatigue life. For bench repairs, leaded solder on a lead-free joint is common and probably no worse than an ordinary leaded joint. Wick off the old solder first. BGAs are the exception, because the balls and the paste may not mix fully.
 

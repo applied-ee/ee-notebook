@@ -2,10 +2,10 @@
 title: "Bring-Up Checklists"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Bring-Up Checklists
@@ -34,7 +34,7 @@ Before applying any power to the board:
 - Check for shorts between power and ground on each supply rail. A short here means either a solder bridge, a reversed component, or a design error. Finding it now costs nothing; finding it after power-up costs a component (or the whole board).
 - Check for expected connections: do all ground pins connect to ground? Do all VCC pins connect to VCC? A missing connection here means a bad solder joint or a fabrication defect.
 
-**Short-circuit checks on power rails.** This deserves special emphasis. Every power rail should be checked for shorts to ground before power is applied. The expected resistance between a power rail and ground is typically a few hundred ohms to a few kilohms (from the load). A reading of zero ohms is a dead short — do not apply power. A very low reading (under 10 ohms) deserves investigation before proceeding.
+**Short-circuit checks on power rails.** This deserves special emphasis. Every power rail should be checked for shorts to ground before power is applied. The expected resistance between a power rail and ground is typically a few hundred ohms to a few kilohms (from the load). A reading of zero ohms is a dead short — do not apply power. A very low reading (under 10 ohms) deserves investigation before proceeding, although the core rail of a large processor or FPGA can read a few ohms or less when nothing is wrong. Comparing with a known good board is the best check.
 
 Note: some components (tantalum capacitors, power MOSFETs) can show very low resistance in one direction during a continuity check. If a rail reads low, disconnecting suspicious components and testing again narrows down the cause.
 
@@ -45,7 +45,7 @@ The moment of first power is where [Safe Smoke Testing]({{< relref "/docs/design
 1. **Apply power with current limiting.** Use a bench supply with the current limit set to slightly above the expected idle current. Watch the current reading.
 2. **Bring up one rail at a time, if possible.** If the design has multiple power domains with independent enables, bring them up sequentially. This isolates problems to specific rails.
 3. **Check voltage at the output of each regulator.** Not the input — the output. If the output is missing or wrong, stop and investigate before powering anything downstream.
-4. **Check for unexpected heat.** After power is stable, feel every component by hand (if voltages are safe) or use a thermal camera. Anything warm that should not be warm indicates a problem — excess current, a short, or a reversed component.
+4. **Check for unexpected heat.** After power is stable, check every component with a thermal camera or IR thermometer. Touch is a last resort, only for boards where every voltage is low and nothing connects to mains: a shorted part can burn a finger instantly. Anything warm that should not be warm indicates a problem — excess current, a short, or a reversed component.
 
 ## First Measurements
 
@@ -54,9 +54,9 @@ Once power is confirmed:
 **Supply voltages.** Measure every supply rail at the IC power pins, not at the regulator output. Voltage drop along traces and through vias can cause the actual voltage at the IC to be lower than the regulator output. Record the values — they are useful for comparison on future revisions.
 
 **Clock verification.** If the design includes a crystal oscillator or external clock:
-- Is it running? Use an oscilloscope to check the output. A non-running oscillator is one of the most common bring-up failures.
+- Is it running? Use an oscilloscope to check the output. For a crystal connected to a chip, measure a clock output pin instead of the crystal pins: the probe's roughly 10 pF can shift the frequency or stop the oscillator. A non-running oscillator is one of the most common bring-up failures.
 - Is it at the right frequency? A frequency counter or the scope's measurement function confirms this.
-- Is the waveform clean? Excessive overshoot, slow rise times, or amplitude that does not reach the expected level all indicate problems with load capacitors, trace layout, or component values.
+- Is the waveform clean? An oscillator module should give a square wave, while a crystal pin shows something close to a sine. Excessive overshoot, slow rise times, or amplitude that does not reach the expected level all indicate problems with load capacitors, trace layout, or component values.
 
 **Communication check.** Can the MCU or FPGA be reached?
 - Does JTAG or SWD connect? If the programmer cannot see the chip, check the debug connector wiring, the power supply to the chip, and whether the chip is held in reset.
@@ -131,6 +131,6 @@ Customize this for each design. Add checks specific to the board's function — 
 
 - **Skipping visual inspection is the most expensive shortcut.** A reversed tantalum capacitor caught during visual inspection costs 5 minutes to fix — the same capacitor caught after power-up costs a replacement cap, possible trace damage, and an hour of investigation
 - **"It worked on the last board" is not a checklist.** Each board is a new physical artifact with its own potential defects — run the checklist every time, even on boards from the same batch
-- **Low-resistance readings on power rails are not always shorts.** Large capacitor banks, LED strings, and MOSFET gate charge can all show low resistance when measured with a multimeter — understanding the circuit before declaring a fault is essential
+- **Low-resistance readings on power rails are not always shorts.** Large capacitor banks read low at first and climb as the meter charges them, and the cores of large processors read low all the time — understanding the circuit before declaring a fault is essential
 - **Non-running oscillators are extremely common.** Wrong load capacitors, excessive trace length, moisture absorption, or simply a defective crystal can all prevent startup — if the clock is not running, check the crystal circuit first
 - **Communication failures are often power failures.** If JTAG will not connect, the most common cause is that the MCU does not have power — not that the JTAG wiring is wrong — check power first, always

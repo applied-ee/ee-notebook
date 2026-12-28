@@ -2,10 +2,10 @@
 title: "Assembly Yield"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Assembly Yield
@@ -26,7 +26,7 @@ Most assembly defects fall into a few well-known categories. Understanding them 
 
 Many yield problems can be designed out before the first board is ever assembled:
 
-- **Use larger pads than the minimum.** IPC-7351 defines three density levels: most (largest pads), nominal, and least (smallest pads). Designing at the "most" level gives the assembly process more margin for placement accuracy and solder volume. Unless board space is constrained, prefer larger pads.
+- **Use larger pads than the minimum.** IPC-7351 defines three density levels: most (largest pads), nominal, and least (smallest pads). Nominal is the usual starting point. The "most" level leaves more room for hand soldering, rework, and larger solder joints, but oversized pads raise the risk of bridging at fine pitch and let small passives shift or tombstone.
 - **Minimize fine-pitch components.** Every 0.5 mm pitch QFP or 0.4 mm pitch BGA on the board is a potential yield problem. If a 0.8 mm pitch QFP is available with the same functionality, it's almost always worth the extra board space for the improved assembly margin.
 - **Balanced pad connections.** For small passive components, ensure both pads connect to copper features of similar thermal mass. If one pad connects to a ground plane and the other connects to a thin trace, add thermal relief to the ground pad or increase the trace width on the other side. Balanced thermal paths prevent tombstoning.
 - **Clear polarity markings.** Every polarized component should have unambiguous silkscreen markings — and those markings should be visible after assembly, not hidden under the component. A cathode bar on a diode footprint, a pin-1 dot on an IC, a "+" mark on a capacitor. These help both automated and manual inspection.
@@ -76,7 +76,7 @@ For a prototype, this means carefully checking the first board before powering i
 ## Tips
 
 - Balance thermal connections on both pads of small passives (0402, 0603) to prevent tombstoning -- if one pad ties to a ground plane, add thermal relief or widen the trace on the opposite pad
-- Use IPC-7351 "most" density level pad sizes as the default starting point, stepping down to "nominal" only where board space demands it
+- Use IPC-7351 "nominal" density level pad sizes as the default starting point, going up to "most" for hand-soldered or high-reliability boards and down to "least" only where board space demands it
 - Always perform a first-article inspection under magnification before powering up the initial board from a new assembly run
 - Include at least one global fiducial pair and local fiducials near any fine-pitch components to improve pick-and-place alignment accuracy
 

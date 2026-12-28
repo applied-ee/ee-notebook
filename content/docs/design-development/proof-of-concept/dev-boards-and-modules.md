@@ -2,10 +2,10 @@
 title: "Dev Boards & Modules as POC Tools"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Dev Boards & Modules as POC Tools
@@ -44,7 +44,7 @@ Useful for:
 
 Using a module instead of designing a custom RF front end:
 - Saves months of design time and thousands of dollars in test equipment
-- Provides FCC/CE certification in many cases (the module is pre-certified)
+- Provides FCC/CE certification for the radio in many cases (the module is pre-certified). The finished product still needs its own testing for unintentional emissions
 - Limits flexibility (fixed frequency, fixed power, module's antenna characteristics)
 - Costs more per unit than a custom design at volume
 
@@ -64,7 +64,7 @@ The point of a POC is to get honest answers, which means understanding the gap b
 
 When a sensor or IC works on the eval board, it means the component is *capable* of meeting the requirement. It does not guarantee that the final implementation will achieve the same performance. The eval board sets an upper bound.
 
-When a sensor or IC *doesn't* work on the eval board, the answer is much clearer — if it cannot meet the requirement under ideal conditions, it will not meet it under real-world conditions either. Failed eval board tests are more conclusive than successful ones.
+When a sensor or IC *doesn't* work on the eval board, the answer is often clearer — if it cannot meet the requirement under ideal conditions, it is unlikely to meet it under real-world conditions either. But rule out the setup first: a wrong register setting, jumper, supply, or a damaged part can all fail a good component.
 
 ## Module vs Custom: The Production Decision
 
@@ -73,7 +73,7 @@ Using modules in a POC does not commit the project to using them in production. 
 **Favor modules when:**
 - Production volume is low (under 1,000 units)
 - Time-to-market matters more than per-unit cost
-- The module provides certification (FCC, CE) that custom design would require
+- The module provides radio certification (FCC, CE) that custom design would require
 - The design team lacks domain expertise (RF design, power supply design)
 
 **Favor custom design when:**
@@ -98,7 +98,7 @@ A dev board plugged into a breadboard with a sensor breakout wired to it is a le
 - Always read the eval board or breakout board schematic before drawing conclusions — the support circuitry (LDOs, decoupling, ground planes) may be doing more work than the component itself
 - Instrument the POC setup with scope probes and data logging from the start; captured data is far more useful than remembered impressions
 - Test at boundary conditions (minimum voltage, maximum load, temperature extremes) rather than just nominal — edge cases reveal design margins
-- Treat failed eval board tests as conclusive negative results; if a component cannot meet the spec under ideal conditions, it will not meet it on a custom board
+- Take failed eval board tests seriously, but check the configuration and the board before rejecting the part; once those are ruled out, a component that cannot meet the spec under ideal conditions will not meet it on a custom board
 
 ## Caveats
 

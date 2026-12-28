@@ -2,10 +2,10 @@
 title: "Upgrade Paths & Extensibility"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Upgrade Paths & Extensibility
@@ -18,7 +18,7 @@ Extensibility doesn't mean predicting the future. It means leaving doors open th
 
 Examples of cheap extensibility:
 
-- **An extra I2C address on the bus.** If the I2C bus is already routed, adding another sensor later requires only an unpopulated footprint and a pullup resistor. The bus is already there.
+- **An extra I2C address on the bus.** If the I2C bus is already routed, adding another sensor later requires only an unpopulated footprint. The bus and its pullups are already there; a second set of pullups would only lower the resistance.
 - **Unpopulated footprint for an optional filter.** A placeholder for a series inductor or RC filter costs nothing if unpopulated but saves a board revision if filtering turns out to be needed.
 - **Test points on key signals.** A via or pad on a signal line costs zero board area (the via might already be needed for routing) and provides invaluable access for debugging and validation.
 - **A few spare GPIO pins broken out to a header.** If the MCU has unused GPIO pins, routing them to a header costs a few millimeters of board space and provides expansion capability.
@@ -110,7 +110,7 @@ The decision framework is: does the cost of including this extensibility feature
 ## Caveats
 
 - **Unpopulated footprints need documentation.** If the board has 10 optional footprints and no documentation about what they are for, the next person (or a future debugging session) will offer no clue about which ones to populate or why — label them in the silkscreen or the schematic
-- **Expansion headers can create EMC problems.** Long header pins act as antennas. If expansion headers carry high-speed signals and are left unconnected (floating), they can radiate interference or pick up noise. Consider pullup/pulldown resistors on critical signals
+- **Expansion headers can create EMC problems.** Long header pins act as antennas. If expansion headers carry high-speed signals and are left unconnected (floating), they can radiate interference or pick up noise. Use pullup/pulldown resistors so that inputs don't float. For fast outputs, those don't help: put a series resistor near the driver, or an unpopulated link that disconnects the header
 - **Software configurability requires testing each configuration.** A system that can be configured in 10 different ways has not been validated unless each configuration has been tested. Untested configurations are features in name only
 - **Modularity adds connector resistance and inductance.** Every board-to-board connection adds contact resistance and inductance. For high-current power paths and high-speed signals, this matters. A modular design may perform differently than a monolithic one
 - **Do not design for flexibility that will never be used.** It is satisfying to build in expansion capability, but if the project has a well-defined scope that will not change, the expansion features are wasted effort. Design for what is needed, not what might hypothetically be wanted

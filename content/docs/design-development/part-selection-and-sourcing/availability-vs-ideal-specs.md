@@ -2,10 +2,10 @@
 title: "Availability vs Ideal Specs"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Availability vs Ideal Specs
@@ -38,7 +38,7 @@ Stock levels at major distributors reveal more than just whether a part can be b
 
 Not every specification is equally important. Understanding which parameters are critical and which have margin allows for intelligent compromises when availability is limited.
 
-**Compromise candidates:** power dissipation (if there is thermal margin), package size (if the board has space), quiescent current (if power budget has margin), bandwidth (if the design operates well below the signal frequency), input offset voltage (if the signal is large relative to the offset).
+**Compromise candidates:** power dissipation (if there is thermal margin), package size (if the board has space), quiescent current (if power budget has margin), bandwidth (if the signal frequency is well below what the part can handle), input offset voltage (if the signal is large relative to the offset).
 
 **Non-negotiable specifications:** supply voltage range (the part must work with the rail), output current capability (must supply the load), logic level compatibility (must interface with other ICs), operating temperature range (must survive the environment), safety-critical ratings (insulation voltage, current limits for protection devices).
 
