@@ -2,10 +2,10 @@
 title: "What to Do Differently Next Time"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # What to Do Differently Next Time
@@ -30,7 +30,7 @@ Technical changes modify what gets designed — specific design practices that i
 - **"Always simulate the power supply."** Not just the steady-state output, but the transient response, the start-up behavior, and the loop stability. A 30-minute simulation catches problems that would take days to debug on hardware.
 - **"Add test points on every debug bus."** I2C, SPI, UART, and JTAG lines should all have accessible test points. The cost is trivial, and the diagnostic value when something doesn't communicate is enormous.
 - **"Use a ground plane on every board."** Even two-layer boards benefit from dedicating one layer primarily to ground. Signal integrity, noise performance, and thermal management all improve.
-- **"Derate components by at least 50%."** A capacitor rated for 16V on a 12V rail has almost no margin for transients. Using a 25V capacitor costs a fraction more and eliminates a class of field failures.
+- **"Derate components deliberately."** The right factor depends on the part: 50% on voltage is a common habit for tantalum and ceramic capacitors and 50% on power for resistors, while aluminum electrolytics need less. A capacitor rated for 16V on a 12V rail has almost no margin for transients. Using a 25V capacitor costs a fraction more and eliminates a class of field failures.
 - **"Verify every custom footprint against the datasheet."** Before ordering the first board, print the PCB at 1:1 scale and physically check component fit. A wrong footprint is the most common reason for a board respin.
 
 Technical changes accumulate into what amounts to a personal design standard — a set of practices that reflect accumulated experience.
