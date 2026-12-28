@@ -3,10 +3,10 @@ title: "Design Constraints of Earlier Eras"
 weight: 20
 bookCollapseSection: true
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Design Constraints of Earlier Eras
@@ -19,7 +19,7 @@ Every circuit is a product of what was available and what it cost at the time. D
 
 **Precision passive components** — 1% resistors were specialty items through the 1970s. Standard tolerance was 5% (gold band) or 10% (silver band). Circuits that needed precision used trimmer potentiometers or selected components from a bin. This is why so many vintage circuits have trimpots — they weren't adjustable because the designer wanted flexibility, they were adjustable because buying a precise fixed resistor wasn't economical.
 
-**Op-amps** — The uA741, introduced in 1968, was a revelation because it was cheap enough to use casually. Before that, operational amplifiers were either discrete (expensive, bulky) or modular (very expensive). Early designs used op-amps sparingly and pushed discrete transistor circuits harder than a modern designer would consider.
+**Op-amps** — The uA741, introduced in 1968, was a revelation because it was easy to use: it needed no external compensation, and its price soon fell far enough to use casually. Monolithic op-amps already existed (the uA702 in 1963, the uA709 in 1965, the LM101 in 1967), but they were expensive or awkward to keep stable. Before those, operational amplifiers were discrete or modular. Early designs used op-amps sparingly and pushed discrete transistor circuits harder than a modern designer would consider.
 
 **Memory and computation** — Before cheap microcontrollers, any function that required logic, sequencing, or state had to be built from discrete gates, flip-flops, counters, and shift registers. A simple sequencing function that a modern $0.50 microcontroller handles trivially might have required a board full of 7400-series logic. This explains the physical size of vintage digital equipment — it's not that the functions are complex, it's that each function required multiple ICs.
 
@@ -50,7 +50,7 @@ Every circuit is a product of what was available and what it cost at the time. D
 
 - **Older does not mean worse** -- Many vintage designs were carefully optimized by experienced engineers working within their constraints. A 1975 audio amplifier designed by a competent engineer may have better distortion performance than a hastily designed modern equivalent, because the designer put thought into every component choice
 - **Cost constraints were not uniform** -- Military and aerospace designs had very different cost profiles from consumer electronics. A military circuit from 1970 might use expensive precision parts that a consumer design of the same era could not afford. The era alone does not reveal the design philosophy -- the application context matters too
-- **Discrete does not mean simple** -- A discrete circuit with 40 components can be harder to analyze than a modern circuit with 5 ICs, because every component interacts with its neighbors. The parts count is lower, but the analysis complexity per part is higher
+- **Discrete does not mean simple** -- A discrete circuit with 40 components can be harder to analyze than a modern circuit with 5 ICs, because every component interacts with its neighbors. It contains far fewer transistors than the ICs do, but all of them are exposed and have to be analyzed one by one
 
 ## In Practice
 

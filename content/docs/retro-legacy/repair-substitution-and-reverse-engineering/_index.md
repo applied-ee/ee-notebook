@@ -3,10 +3,10 @@ title: "Repair, Substitution, and Reverse Engineering"
 weight: 70
 bookCollapseSection: true
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Repair, Substitution, and Reverse Engineering
@@ -50,7 +50,7 @@ Not every datasheet parameter is equally important for a given application. A re
 
 ### Sourcing Discontinued Parts
 
-**New-old-stock (NOS)** — Original parts that were manufactured but never used. Available from surplus dealers, eBay, and specialty vintage electronics suppliers. Quality varies -- electrolytic caps from NOS stock have the same aging issues as caps in equipment. Semiconductors from NOS are generally fine if stored properly.
+**New-old-stock (NOS)** — Original parts that were manufactured but never used. Available from surplus dealers, eBay, and specialty vintage electronics suppliers. Quality varies -- electrolytic caps from NOS stock have the same aging issues as caps in equipment. Genuine NOS semiconductors are generally fine if stored properly, but obsolete power transistors and ICs are widely counterfeited. Buy from a dealer who can say where the parts came from, and test before relying on them.
 
 **Pulls from donor equipment** — Desoldering a part from a less valuable piece of equipment to repair a more valuable one. This is common practice for rare ICs, custom parts, and discontinued connectors. Test the pulled part before installing it -- it may have the same age-related issues as the one being replaced.
 
@@ -62,11 +62,14 @@ When no schematic exists, the approach is to build one from the physical board. 
 
 ### Power Rails First
 
+> [!WARNING]
+> **Trace boards unplugged and discharged.** In mains-powered equipment the power input leads straight to live parts. Unplug it, discharge the large capacitors, and confirm with a meter before tracing by hand. Mark the mains side before taking any powered readings, and keep an earthed scope off it.
+
 Always start by identifying the power supply. Trace the power input to the voltage regulators or the point where DC enters the board. Identify every voltage rail and mark them on the board (or in notes). Common patterns:
 
 - Follow the largest traces and the widest copper pours -- these are usually power or ground
 - Electrolytic capacitors indicate filter points on power rails (check polarity to determine which rail is positive)
-- Voltage regulator ICs (78xx, 79xx, LM317, etc.) are easy to identify and immediately reveal the rail voltages
+- Fixed voltage regulator ICs (78xx, 79xx) are easy to identify and immediately reveal the rail voltages. Adjustable ones (LM317, LM337) don't: work out the output from the two feedback resistors, or measure it
 - If there is no regulator, measure the DC voltage at the filter caps to determine the rail voltage
 
 ### Signal Flow
@@ -91,9 +94,18 @@ A reverse-engineered schematic does not need to be publication-quality. A hand-d
 
 ### Passive Components
 
-**Resistors** — Straightforward substitution in most cases. Match the resistance value, and ensure the power rating and physical size are adequate. A 1/4 W metal film resistor is a fine replacement for a 1/4 W carbon comp of the same value. The only caution is in circuits that deliberately exploit the noise characteristics of carbon comp resistors (rare -- mainly guitar pedal circuits).
+**Resistors** — Straightforward substitution in most cases. Match the resistance value, and ensure the power rating and physical size are adequate. A 1/4 W metal film resistor is a fine replacement for a 1/4 W carbon comp of the same value. Check three things first:
 
-**Capacitors** — Match capacitance, voltage rating, and capacitor type. For coupling and bypass caps, the type is usually not critical (a film cap can replace a ceramic, and vice versa). For timing circuits, match the type closely -- temperature coefficient and tolerance matter. For power supply electrolytics, match capacitance and voltage rating, and ensure the replacement fits physically. A higher voltage rating is always safe; a higher capacitance is usually safe for filter caps but can increase inrush current.
+- **Fusible and flameproof resistors are safety parts.** They are designed to open without catching fire, and are common in power supplies and output stages. Replace them only with the same type and rating
+- **Carbon composition resistors survive short surges** that would destroy a film resistor of the same wattage. In snubbers, surge limiters, and high-voltage positions, use a pulse-rated replacement
+- **Voltage rating matters** in high-value resistors on high-voltage rails, separately from power rating
+
+A few circuits also exploit the noise of carbon comp resistors (rare -- mainly guitar pedals).
+
+**Capacitors** — Match capacitance, voltage rating, and capacitor type. For coupling and bypass caps, the type often matters less, but the swap has limits: a film cap is a poor high-frequency bypass, and a high-K ceramic (X7R, Z5U) loses capacitance under DC bias and adds distortion in an audio path. A film or C0G part is the better coupling cap. For timing circuits, match the type closely -- temperature coefficient and tolerance matter. For power supply electrolytics, match capacitance and voltage rating, and ensure the replacement fits physically. A higher voltage rating is always safe; a higher capacitance is usually safe for filter caps but can increase inrush current.
+
+> [!WARNING]
+> **Capacitors connected to the mains must be certified safety parts:** X-class from line to neutral, Y-class from line or neutral to earth or any touchable metal. An ordinary capacitor of the same value and voltage can catch fire or make the chassis live.
 
 **Potentiometers** — Match the resistance, taper (linear or logarithmic), and physical mounting. The shaft length and diameter, mounting hardware, and bushing type need to fit the enclosure. Audio taper pots in volume control applications must be logarithmic -- a linear pot in a volume control position gives an abrupt, hard-to-use response.
 
@@ -101,8 +113,8 @@ A reverse-engineered schematic does not need to be publication-quality. A hand-d
 
 See the parameter matching guidelines above. Beyond electrical parameters:
 
-- **Pinout must match or be adapted.** Many common transistor packages (TO-92, TO-220) have standardized pinouts, but not all devices follow the convention. Always verify the pinout of both the original and the replacement from the datasheets. A BCE pinout is different from an EBC pinout in the same TO-92 package, and swapping them damages the transistor or the circuit
-- **Thermal characteristics must be compatible.** A replacement power transistor needs to handle the same heat dissipation. If the thermal resistance (R_θJC) is different, the device may run hotter or cooler than the original, affecting bias points in thermally compensated circuits
+- **Pinout must match or be adapted.** TO-220 bipolar transistors mostly share one pinout, but TO-92 has no standard: the 2N3904 is E-B-C and the BC547 is C-B-E, seen from the flat side with the leads down. Always verify the pinout of both the original and the replacement from the datasheets. A BCE pinout is different from an EBC pinout in the same TO-92 package, and swapping them damages the transistor or the circuit
+- **Thermal characteristics must be compatible.** A replacement power transistor needs to handle the same heat dissipation. If the thermal resistance (R_θJC) is different, the device may run hotter or cooler than the original, affecting bias points in thermally compensated circuits. Refit the insulating washer and check with a meter that the transistor tab is isolated from the heatsink, or the heatsink will be live. Some old power and RF transistors and their white ceramic washers contain [beryllium oxide](https://en.wikipedia.org/wiki/Beryllium_oxide): never file, sand, crush, or break them, because the dust is toxic
 - **Speed must be adequate.** A modern replacement transistor may be faster than the original, which is usually fine -- but in some feedback circuits, a significantly faster device can cause oscillation that the original's slower speed naturally damped
 
 ## Tips
@@ -123,5 +135,5 @@ See the parameter matching guidelines above. Beyond electrical parameters:
 
 - A stage that worked before a transistor substitution but now clips or oscillates likely has a shifted bias point -- compare the collector voltage of the replacement to the value recorded before the swap
 - Wide copper pours and large traces on a board indicate power and ground paths; narrow traces indicate signal routing -- this distinction speeds up the initial power-rail identification step
-- Electrolytic capacitors clustered near a three-terminal regulator (78xx, 79xx, LM317) mark a power supply section and immediately reveal the regulated voltage from the part number
+- Electrolytic capacitors clustered near a three-terminal regulator mark a power supply section. The part number reveals the voltage for fixed types (78xx, 79xx) but not for adjustable ones (LM317)
 - Faded color bands on vintage resistors are unreliable -- always verify resistance with a multimeter before assuming a value is correct or has drifted

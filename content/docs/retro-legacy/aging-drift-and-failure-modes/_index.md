@@ -3,15 +3,18 @@ title: "Aging, Drift, and Failure Modes"
 weight: 60
 bookCollapseSection: true
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Aging, Drift, and Failure Modes
 
 Components change over time, and older circuits have had more time to change. These are not random failures -- they are predictable, era-specific degradation patterns. A 1970s amplifier with carbon composition resistors will have different drift behavior than a 1990s design with metal film parts. Knowing which components in a given era are likely to have drifted or failed narrows the search space dramatically. For general failure analysis methodology, see [Debugging, Failure & Repair]({{< relref "/docs/debugging" >}}) -- this section focuses on the aging signatures specific to legacy components.
+
+> [!WARNING]
+> **Unplug and discharge before testing any capacitor.** Filter capacitors can hold a dangerous charge long after the power is off, and a charged capacitor can also destroy an ESR or LCR meter. Discharge through a resistor, then confirm with a voltmeter. See [Can I Probe This Safely?]({{< relref "/docs/measurement/safety-high-energy/can-i-probe-safely" >}}).
 
 ## Electrolytic Capacitors
 
@@ -23,27 +26,27 @@ The single most common failure mode in vintage electronics. Aluminum electrolyti
 - **Leakage current increase** -- The aluminum oxide dielectric degrades without voltage applied. A cap that has been sitting unpowered for years may draw excessive leakage current when first powered up. In severe cases, this can overheat the cap or overload the power supply
 - **Outright failure** — Electrolyte leaks out (visible as crust or corrosion on the board around the cap leads), vent opens (bulging or popped top), or internal open circuit
 
-**What to look for:** Bulging tops or bottoms, electrolyte residue on the board (brown or white crust around the leads), discoloration of the PCB near the cap, or any cap that is physically deformed. Bad caps often look fine visually -- ESR measurement with a dedicated ESR meter or an LCR meter at 100 kHz is the reliable test.
+**What to look for:** Bulging tops or bottoms, electrolyte residue on the board (brown or white crust around the leads), discoloration of the PCB near the cap, or any cap that is physically deformed. Bad caps often look fine visually -- ESR measurement with a dedicated ESR meter or an LCR meter at 100 kHz is the most useful test for drying out. It does not detect leakage, and a shorted capacitor reads as a very low ("good") ESR, so check for a short and for leakage as well.
 
 **The recapping question:** Wholesale replacement of all electrolytics ("recapping") is common in vintage audio and computer restoration. It is not always necessary -- test first. But for power supply filter caps and any electrolytic in a timing or coupling role, proactive replacement is often justified if the equipment needs to be reliable.
 
 ## Resistors
 
-**Carbon composition** — The standard resistor type through the 1960s and into the 1970s. Carbon comp resistors absorb moisture over decades, causing their resistance to increase -- often 10-20% above nominal, sometimes more. They also become noisy (excess noise above thermal noise) as the carbon granule structure degrades. If carbon comp resistors in a vintage circuit all read high, this is expected age-related drift, not a circuit design error.
+**Carbon composition** — The standard resistor type through the 1960s and into the 1970s. Carbon comp resistors absorb moisture over decades, causing their resistance to increase -- often 10-20% above nominal, sometimes more. They also have high excess noise (above thermal noise) even when new, and it gets worse with age. If carbon comp resistors in a vintage circuit all read high, this is expected age-related drift, not a circuit design error.
 
 **Carbon film** — More stable than carbon comp but still susceptible to moisture absorption and value drift over decades. Common in 1970s through 1990s consumer electronics.
 
-**Metal film** — Excellent long-term stability. Drift is typically less than 0.1% per year. Equipment designed with metal film resistors from the 1980s onward will have resistors that are still within spec unless physically damaged.
+**Metal film** — Excellent long-term stability. Drift over decades is usually a small fraction of a percent. Equipment designed with metal film resistors from the 1980s onward will have resistors that are still within spec unless physically damaged.
 
 **Wirewound** — Used for power applications. Very stable over time. Failure mode is open circuit from thermal stress (the wire breaks) or insulation breakdown in high-voltage applications.
 
 ## Capacitors (Non-Electrolytic)
 
-**Paper and paper-in-oil** — Found in equipment from the 1940s through the 1960s. Paper capacitors absorb moisture and develop leakage current over time. Wax-sealed paper caps are almost guaranteed to be leaky after 50+ years. These should be replaced on sight in any circuit where leakage matters (coupling caps, timing circuits, anything that blocks DC).
+**Paper and paper-in-oil** — Found in equipment from the 1940s through the 1960s. Paper capacitors absorb moisture and develop leakage current over time. Wax-sealed paper caps are almost guaranteed to be leaky after 50+ years. These should be replaced on sight in any circuit where leakage matters (coupling caps, timing circuits, anything that blocks DC). Old oil-filled capacitors may contain PCBs, which are toxic and were [manufactured in the US until 1979](https://www.epa.gov/pcbs/learn-about-polychlorinated-biphenyls). Don't open or cut them, wear gloves if one is leaking, and dispose of them as hazardous waste.
 
 **Early ceramic disc** — Older ceramic capacitors (pre-1980s, especially non-NPO/C0G types) can change value significantly with age. The ceramic dielectric undergoes aging that reduces capacitance logarithmically over time. Heating the cap above its Curie temperature resets the aging clock.
 
-**Film capacitors** — Polyester (Mylar) and polypropylene film caps are very stable over time. These are generally safe to leave in place unless physically damaged. These are often found in audio signal paths, timing circuits, and filter applications in equipment from the 1970s onward.
+**Film capacitors** — Polyester (Mylar) and polypropylene film caps are very stable over time. These can generally stay in place unless physically damaged. The exception is old metallized-*paper* capacitors across the mains (often in clear or yellowish cases with fine cracks): they take in moisture and can fail with smoke and fire. Replace them on sight, and only with a certified X-class part (line to neutral) or Y-class part (line to earth). Film caps are often found in audio signal paths, timing circuits, and filter applications in equipment from the 1970s onward.
 
 **Tantalum** — Tantalum capacitors can fail short circuit with little warning, especially if operated near their voltage rating or subjected to voltage surges. A tantalum that has been in service for decades at a safe derating may be fine, but one that has been running near its limit is a time bomb.
 
@@ -75,9 +78,11 @@ Semiconductors are generally the most stable components in a legacy circuit. Sil
 - **Optocouplers** — The LED inside an optocoupler degrades over time, reducing the current transfer ratio (CTR). An optocoupler that originally had 100% CTR might be down to 30% after 20 years of operation. This gradual degradation can cause intermittent or marginal behavior in feedback loops and isolation circuits
 - **LEDs** — Display LEDs in vintage equipment dim over time, especially early red LEDs and seven-segment displays that have been running continuously. The function is unimpaired but the display becomes hard to read
 
+- **Selenium rectifiers** — Stacks of square metal fins, found in power supplies and battery chargers before silicon diodes took over. Their forward resistance rises with age, and a failing one can give off foul-smelling, [highly toxic hydrogen selenide](https://en.wikipedia.org/wiki/Selenium_rectifier). If one smells, switch off, leave the area, and ventilate. A silicon replacement drops less voltage, so it may need a series resistor to keep the output at its original level
+
 ## Tips
 
-- Start any vintage board evaluation by checking electrolytic capacitors in the power supply -- these are the single most common failure point and affect every downstream circuit
+- With the power off and the capacitors discharged, start any vintage board evaluation by checking electrolytic capacitors in the power supply -- these are the single most common failure point and affect every downstream circuit
 - Use an ESR meter or LCR meter at 100 kHz to evaluate electrolytic capacitors in-circuit; a capacitance-only reading on a basic meter misses the most impactful failure mode (high ESR)
 - When carbon composition resistors all read 10-20% high, recognize this as a normal aging pattern rather than a design error -- the circuit may still function within tolerance, or the resistors may need replacement as a group
 - Photograph both sides of the board before any rework, and document all DC voltages at transistor terminals and IC pins -- this baseline saves hours if the repair spans multiple sessions
@@ -87,7 +92,7 @@ Semiconductors are generally the most stable components in a legacy circuit. Sil
 - **Do not replace everything at once** -- Shotgun replacement of all suspect components makes it impossible to learn what actually failed. Replace the most likely culprit first, test, and iterate. The exception is electrolytic capacitors in a power supply -- those are cheap and almost certainly degraded, so batch replacement is reasonable
 - **New parts can cause new problems** -- A modern replacement electrolytic may have much lower ESR than the original, which can destabilize voltage regulators that relied on the ESR for loop compensation. Check the regulator requirements before substituting ultra-low-ESR caps
 - **Measure before condemning** -- A resistor that reads 10% high might be a drifted carbon comp, or it might be the correct value with a misread color code (faded bands are common on old resistors). Measure rather than guess
-- **Reforming electrolytics** -- Capacitors that have been unpowered for years can sometimes be reformed by slowly ramping up the applied voltage through a current-limiting resistor. This gradually rebuilds the oxide dielectric layer. It does not always work, but it can save a rare or hard-to-replace cap
+- **Reforming electrolytics** -- Capacitors that have been unpowered for years can sometimes be reformed by slowly ramping up the applied voltage through a current-limiting resistor. This gradually rebuilds the oxide dielectric layer. It does not always work, but it can save a rare or hard-to-replace cap. A leaky capacitor heats up and can vent hot electrolyte, so limit the current to a few milliamps, wear eye protection, watch the leakage and the case temperature, and stop if the leakage does not keep falling. Discharge the capacitor afterwards
 
 ## In Practice
 
