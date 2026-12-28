@@ -17,10 +17,12 @@ Every content page carries a `review` frontmatter block:
 ```yaml
 review:
   status: unreviewed    # unreviewed | in-progress | reviewed
-  method: []            # book-check, bench-verified, engineer-reviewed, datasheet-confirmed
+  method: []            # book-check, bench-verified, engineer-reviewed, datasheet-confirmed, source-checked, calculated
   notes: ""             # free-text for open questions or caveats found
   date: ""              # date of last review pass
 ```
+
+The last two methods come from the model-led first pass, described in `notes/model-review.md` in the repository. They never make a page `reviewed` by themselves.
 
 A hidden [review progress dashboard](/docs/review-progress/) shows every page, its review status, and method at a glance.
 
