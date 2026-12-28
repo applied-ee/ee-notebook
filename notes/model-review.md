@@ -198,6 +198,7 @@ Every change, old text and new, with the reason and a box to tick:
 - [Debugging, Failure & Repair](changes/2026-12-28-debugging.md)
 - [Fundamentals](changes/2026-12-28-fundamentals.md)
 - [Analog Electronics and Appendix](changes/2026-12-28-analog.md)
+- [Audio & Signal Processing](changes/2026-12-28-audio.md)
 
 ## Findings
 
@@ -633,49 +634,49 @@ The order table asks for the 2 appendix files with Fundamentals. That session mi
 
 | Date | Page | Claim | What is wrong | Evidence | Severity | Status |
 |------|------|-------|---------------|----------|----------|--------|
-| 2026-12-28 | *Analog Filtering* | 80 dB one octave up takes a 13th-order filter; 5% and 10% parts give 16–25 kHz | 14th order (13th gives 78 dB), and 17–23 kHz | Calculated | Imprecise | Logged |
-| 2026-12-28 | *Analog Filtering* | At 4× oversampling, rejection is needed at 4× the signal bandwidth | At 7×. The first band that folds onto the signal starts at the sample rate minus the bandwidth | Calculated | Wrong | Logged |
-| 2026-12-28 | *Level Shifting & Conditioning* | A 100 kΩ bias network makes about 4 µV/√Hz | About 40 nV/√Hz, 100 times less. The two resistors in parallel make 29 | Calculated | Wrong | Logged |
-| 2026-12-28 | *Level Shifting & Conditioning* | Clamp diodes to V_ref | Most references cannot absorb current, so an overvoltage lifts the reference itself. Clamp to a supply that can take it | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Level Shifting & Conditioning* | High-voltage divider: 1 MΩ and 10 kΩ, isolation only if mains-connected | A divider does not isolate, so the circuit ground is tied to the high-voltage source, whatever it is. One 1 MΩ resistor failing short puts the full voltage on the input | Reasoning | Unsafe | Logged |
-| 2026-12-28 | *Microphone & Sensor Preamps* | Friis formula written with noise figures (NF) | It only works with noise factors, which are linear, not dB. *Formula Reference* has it right | *Formula Reference* | Misleading | Logged |
-| 2026-12-28 | *Microphone & Sensor Preamps* | Phantom power should be blocked for dynamic microphones | A balanced dynamic microphone ignores it. The risk is a miswired or unbalanced cable, and some ribbon microphones | [Wikipedia, Phantom power](https://en.wikipedia.org/wiki/Phantom_power) | Misleading | Logged |
-| 2026-12-28 | *Microphone & Sensor Preamps* | Noise only with a high-impedance source points to input bias current | To input **noise** current. Bias current causes offset | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Gain Staging* | Analog clipping is soft, and op-amps clip progressively | Amplifiers with a lot of feedback, op-amps included, stay clean up to the limit and then clip hard | Reasoning | Wrong | Logged |
-| 2026-12-28 | *Latency & Throughput* | A 4th-order Bessel filter at 20 kHz adds about 30 µs | About 17 µs | Calculated | Wrong | Logged |
-| 2026-12-28 | *Multistage Signal Chains* | Ground loops: "break the loop" | Does not say where. Lifting the mains safety earth is the classic way, and it can kill | *Is There a Ground Loop?* | Unsafe | Logged |
-| 2026-12-28 | *Multistage Signal Chains* | 50/60 Hz hum and harmonics mean a ground loop | Also supply ripple (100/120 Hz) and magnetic or electric pickup | *Is There a Ground Loop?* | Misleading | Logged |
-| 2026-12-28 | *Multistage Signal Chains* | Three 10 Hz high-pass stages combine to 17 Hz | 19.6 Hz | Calculated | Wrong | Logged |
-| 2026-12-28 | *Multistage Signal Chains* | Level table: preamp noise "ref input"; ADC noise floor −118 dBFS | The −80 dBu is at the output. At the ADC it arrives at −90 dBFS and swamps the converter's own −118 | Calculated | Imprecise | Logged |
-| 2026-12-28 | *Digital Filters* | Taps ≈ f_s/Δf, so 4,800 for a 10 Hz transition | That gives only about 22 dB of rejection. For 60 dB it takes about 13,000 | Calculated; fred harris rule of thumb | Misleading | Logged |
-| 2026-12-28 | *Digital Filters* | A pole at 0.999 may quantize to 1.001 | Not in 16 bits, where it moves by 0.00001. With 8-bit coefficients it does reach 1.0. The bigger danger is one high-order section instead of biquads | Calculated | Imprecise | Logged |
-| 2026-12-28 | *Discrete-Time Signals* | Flat-top sidelobes are −44 dB | Depends on the version. A common 5-term one gives −93 dB | Calculated | Imprecise | Logged |
-| 2026-12-28 | *Discrete-Time Signals* | Overlap-add and overlap-save rebuild from windowed blocks | Those two are for FIR filtering, without a tapered window. Windowed blocks need a window that adds up to a constant | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Transforms* | Averaging M spectra lowers the noise floor by √M | The floor stays where it is and gets smoother: its **scatter** falls by √M. Simulated: mean 1.00 both ways, scatter 1.0 to 0.25 for 16 | Calculated | Wrong | Logged |
-| 2026-12-28 | *Transforms* | Most FFTs need a power of 2 | True of many microcontroller libraries. Desktop ones take any length and are fast for small prime factors | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Transforms* | Resolving 10 Hz needs Δf of 10 Hz | With a rectangular window. A Hann window needs about twice the length | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Transforms* | Exceeding dBFS wraps and makes **even** harmonics | A wrapped sine still has only odd ones. What digital clipping adds is aliasing: harmonics above Nyquist fold to unrelated frequencies | Calculated | Wrong | Logged |
-| 2026-12-28 | *Amplitude & Frequency Modulation* | FM: cos(2π[f_c + Δf·x(t)]·t) | Only right if x is constant. The phase is the running integral of the frequency | [Wikipedia, Frequency modulation](https://en.wikipedia.org/wiki/Frequency_modulation) | Wrong | Logged |
-| 2026-12-28 | *Amplitude & Frequency Modulation* | OPAx177 is a chopper op-amp | It is a trimmed bipolar part, sold as an **alternative** to choppers. The OPA188 is zero-drift | [TI OPA177](https://www.ti.com/lit/ds/symlink/opa177.pdf), [TI OPA188](https://www.ti.com/lit/ds/symlink/opa188.pdf) | Wrong | Logged |
-| 2026-12-28 | *Amplitude & Frequency Modulation* | Envelope detector must be "slow enough to follow the carrier" | Slow enough to **hold** between carrier peaks | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Digital Modulation & Data Encoding* | 8b/10b is used in S/PDIF, and doubles bandwidth | S/PDIF uses biphase mark, which does double it. 8b/10b adds 25%, as the page says elsewhere | [Wikipedia, S/PDIF](https://en.wikipedia.org/wiki/S/PDIF) | Wrong | Logged |
-| 2026-12-28 | *Digital Modulation & Data Encoding* | 2–5 ns of TOSLINK jitter is acceptable for 16-bit audio | Only because the receiver's PLL filters most of it. On the converter clock, 1 ns limits 20 kHz to 78 dB | Calculated | Misleading | Logged |
-| 2026-12-28 | *Pulse-Based Encoding* | A Class D filter is the speaker's inductance, "sometimes" with an LC | Most have an LC filter. Filterless designs are low-power with short leads | Same as *Speakers & Buzzers* | Misleading | Logged |
-| 2026-12-28 | *Pulse-Based Encoding* | 25–50% efficiency for Class A/B | That is Class A. *The Fork* gives 50–65% for Class AB | *The Fork* | Imprecise | Logged |
-| 2026-12-28 | *Clocking & Jitter* | PLL output jitter is at least the input jitter | A PLL filters input jitter above its loop bandwidth. That is how jitter cleaners work, and the page says so earlier | Reasoning | Wrong | Logged |
-| 2026-12-28 | *Clocking & Jitter* | Lists the Si5351 as a clock distribution chip | It is a PLL-based generator with 70 ps typical period jitter. A fan-out buffer is what is meant | [Skyworks Si5351](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5351-B.pdf) | Misleading | Logged |
-| 2026-12-28 | *Clocking & Jitter* | USB audio arrives every 1 ms | At full speed. High-speed USB uses 125 µs | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Measurement & Perception* | Odd harmonics are dissonant | The 3rd is an octave and a fifth, and the 5th a major third. It is the high ones, from the 7th up, that clash. Also on *Formula Reference* and in the glossary | Calculated | Wrong | Logged |
-| 2026-12-28 | *Measurement & Perception* | Tube amplifiers make mostly even harmonics | Single-ended ones do. A push-pull stage cancels them | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Measurement & Perception* | A-weighting always gives better numbers | Nearly always. White noise gains 2 dB, but noise between 2 and 5 kHz reads 1 dB worse | Calculated | Imprecise | Logged |
-| 2026-12-28 | *Quantization Effects* | A noise floor below the theoretical limit means missing bandwidth | On an FFT it is normal: each bin holds only a small share of the noise | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Analog-to-Digital Converters* | DNL above 1 LSB means missing codes. Also on *Digital-to-Analog Converters* and in the glossary | A code goes missing at −1 LSB. +2 LSB is one wide step. TI says "a possibility" | [TI SLAA013](https://www.ti.com/lit/an/slaa013/slaa013.pdf) | Misleading | Logged |
-| 2026-12-28 | *Analog-to-Digital Converters* | A delta-sigma's digital filter is an inherent anti-alias filter | It cannot remove signals near the modulator clock, which have already folded. A simple RC is still needed | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Digital-to-Analog Converters* | R-2R ladders are monotonic by design. Said twice | Only if the resistors match well enough, as the page says next. Resistor-string DACs are. The glossary has it too | [Wikipedia, Resistor ladder](https://en.wikipedia.org/wiki/Resistor_ladder); Reasoning | Wrong | Logged |
-| 2026-12-28 | *Digital-to-Analog Converters* | 1 ns of jitter on a 62.5 kHz PWM limits it to 10 bits | About 12 bits (72 dB) | Calculated | Wrong | Logged |
-| 2026-12-28 | *Sampling Theory* | 10 MHz with 1 MHz bandwidth can be sampled at 2+ MHz | Only in certain windows: 2.10–2.11 MHz, 2.33–2.38 MHz, and so on | Calculated | Imprecise | Logged |
-| 2026-12-28 | *Frequency-Domain View* | Quiet room to rock concert is a million to one in power | That is 60 dB. From 30–40 dB to 110 dB is 10 million or more | Calculated | Imprecise | Logged |
-| 2026-12-28 | *Time-Domain Signals* | A 1 kHz square wave through 5 kHz looks almost sinusoidal | The 3rd and 5th harmonics still pass, so it looks like a rounded square. It takes about 1–2 kHz | Calculated | Wrong | Logged |
+| 2026-12-28 | *Analog Filtering* | 80 dB one octave up takes a 13th-order filter; 5% and 10% parts give 16–25 kHz | 14th order (13th gives 78 dB), and 17–23 kHz | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Analog Filtering* | At 4× oversampling, rejection is needed at 4× the signal bandwidth | At 7×. The first band that folds onto the signal starts at the sample rate minus the bandwidth | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Level Shifting & Conditioning* | A 100 kΩ bias network makes about 4 µV/√Hz | About 40 nV/√Hz, 100 times less. The two resistors in parallel make 29 | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Level Shifting & Conditioning* | Clamp diodes to V_ref | Most references cannot absorb current, so an overvoltage lifts the reference itself. Clamp to a supply that can take it | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Level Shifting & Conditioning* | High-voltage divider: 1 MΩ and 10 kΩ, isolation only if mains-connected | A divider does not isolate, so the circuit ground is tied to the high-voltage source, whatever it is. One 1 MΩ resistor failing short puts the full voltage on the input | Reasoning | Unsafe | Fixed |
+| 2026-12-28 | *Microphone & Sensor Preamps* | Friis formula written with noise figures (NF) | It only works with noise factors, which are linear, not dB. *Formula Reference* has it right | *Formula Reference* | Misleading | Fixed |
+| 2026-12-28 | *Microphone & Sensor Preamps* | Phantom power should be blocked for dynamic microphones | A balanced dynamic microphone ignores it. The risk is a miswired or unbalanced cable, and some ribbon microphones | [Wikipedia, Phantom power](https://en.wikipedia.org/wiki/Phantom_power) | Misleading | Fixed |
+| 2026-12-28 | *Microphone & Sensor Preamps* | Noise only with a high-impedance source points to input bias current | To input **noise** current. Bias current causes offset | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Gain Staging* | Analog clipping is soft, and op-amps clip progressively | Amplifiers with a lot of feedback, op-amps included, stay clean up to the limit and then clip hard | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Latency & Throughput* | A 4th-order Bessel filter at 20 kHz adds about 30 µs | About 17 µs | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Multistage Signal Chains* | Ground loops: "break the loop" | Does not say where. Lifting the mains safety earth is the classic way, and it can kill | *Is There a Ground Loop?* | Unsafe | Fixed |
+| 2026-12-28 | *Multistage Signal Chains* | 50/60 Hz hum and harmonics mean a ground loop | Also supply ripple (100/120 Hz) and magnetic or electric pickup | *Is There a Ground Loop?* | Misleading | Fixed |
+| 2026-12-28 | *Multistage Signal Chains* | Three 10 Hz high-pass stages combine to 17 Hz | 19.6 Hz | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Multistage Signal Chains* | Level table: preamp noise "ref input"; ADC noise floor −118 dBFS | The −80 dBu is at the output. At the ADC it arrives at −90 dBFS and swamps the converter's own −118 | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Digital Filters* | Taps ≈ f_s/Δf, so 4,800 for a 10 Hz transition | That gives only about 22 dB of rejection. For 60 dB it takes about 13,000 | Calculated; fred harris rule of thumb | Misleading | Fixed |
+| 2026-12-28 | *Digital Filters* | A pole at 0.999 may quantize to 1.001 | Not in 16 bits, where it moves by 0.00001. With 8-bit coefficients it does reach 1.0. The bigger danger is one high-order section instead of biquads | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Discrete-Time Signals* | Flat-top sidelobes are −44 dB | Depends on the version. A common 5-term one gives −93 dB | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Discrete-Time Signals* | Overlap-add and overlap-save rebuild from windowed blocks | Those two are for FIR filtering, without a tapered window. Windowed blocks need a window that adds up to a constant | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Transforms* | Averaging M spectra lowers the noise floor by √M | The floor stays where it is and gets smoother: its **scatter** falls by √M. Simulated: mean 1.00 both ways, scatter 1.0 to 0.25 for 16 | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Transforms* | Most FFTs need a power of 2 | True of many microcontroller libraries. Desktop ones take any length and are fast for small prime factors | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Transforms* | Resolving 10 Hz needs Δf of 10 Hz | With a rectangular window. A Hann window needs about twice the length | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Transforms* | Exceeding dBFS wraps and makes **even** harmonics | A wrapped sine still has only odd ones. What digital clipping adds is aliasing: harmonics above Nyquist fold to unrelated frequencies | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Amplitude & Frequency Modulation* | FM: cos(2π[f_c + Δf·x(t)]·t) | Only right if x is constant. The phase is the running integral of the frequency | [Wikipedia, Frequency modulation](https://en.wikipedia.org/wiki/Frequency_modulation) | Wrong | Fixed |
+| 2026-12-28 | *Amplitude & Frequency Modulation* | OPAx177 is a chopper op-amp | It is a trimmed bipolar part, sold as an **alternative** to choppers. The OPA188 is zero-drift | [TI OPA177](https://www.ti.com/lit/ds/symlink/opa177.pdf), [TI OPA188](https://www.ti.com/lit/ds/symlink/opa188.pdf) | Wrong | Fixed |
+| 2026-12-28 | *Amplitude & Frequency Modulation* | Envelope detector must be "slow enough to follow the carrier" | Slow enough to **hold** between carrier peaks | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Digital Modulation & Data Encoding* | 8b/10b is used in S/PDIF, and doubles bandwidth | S/PDIF uses biphase mark, which does double it. 8b/10b adds 25%, as the page says elsewhere | [Wikipedia, S/PDIF](https://en.wikipedia.org/wiki/S/PDIF) | Wrong | Fixed |
+| 2026-12-28 | *Digital Modulation & Data Encoding* | 2–5 ns of TOSLINK jitter is acceptable for 16-bit audio | Only because the receiver's PLL filters most of it. On the converter clock, 1 ns limits 20 kHz to 78 dB | Calculated | Misleading | Fixed |
+| 2026-12-28 | *Pulse-Based Encoding* | A Class D filter is the speaker's inductance, "sometimes" with an LC | Most have an LC filter. Filterless designs are low-power with short leads | Same as *Speakers & Buzzers* | Misleading | Fixed |
+| 2026-12-28 | *Pulse-Based Encoding* | 25–50% efficiency for Class A/B | That is Class A. *The Fork* gives 50–65% for Class AB | *The Fork* | Imprecise | Fixed |
+| 2026-12-28 | *Clocking & Jitter* | PLL output jitter is at least the input jitter | A PLL filters input jitter above its loop bandwidth. That is how jitter cleaners work, and the page says so earlier | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Clocking & Jitter* | Lists the Si5351 as a clock distribution chip | It is a PLL-based generator with 70 ps typical period jitter. A fan-out buffer is what is meant | [Skyworks Si5351](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5351-B.pdf) | Misleading | Fixed |
+| 2026-12-28 | *Clocking & Jitter* | USB audio arrives every 1 ms | At full speed. High-speed USB uses 125 µs | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Measurement & Perception* | Odd harmonics are dissonant | The 3rd is an octave and a fifth, and the 5th a major third. It is the high ones, from the 7th up, that clash. Also on *Formula Reference* and in the glossary | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Measurement & Perception* | Tube amplifiers make mostly even harmonics | Single-ended ones do. A push-pull stage cancels them | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Measurement & Perception* | A-weighting always gives better numbers | Nearly always. White noise gains 2 dB, but noise between 2 and 5 kHz reads 1 dB worse | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Quantization Effects* | A noise floor below the theoretical limit means missing bandwidth | On an FFT it is normal: each bin holds only a small share of the noise | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Analog-to-Digital Converters* | DNL above 1 LSB means missing codes. Also on *Digital-to-Analog Converters* and in the glossary | A code goes missing at −1 LSB. +2 LSB is one wide step. TI says "a possibility" | [TI SLAA013](https://www.ti.com/lit/an/slaa013/slaa013.pdf) | Misleading | Fixed |
+| 2026-12-28 | *Analog-to-Digital Converters* | A delta-sigma's digital filter is an inherent anti-alias filter | It cannot remove signals near the modulator clock, which have already folded. A simple RC is still needed | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Digital-to-Analog Converters* | R-2R ladders are monotonic by design. Said twice | Only if the resistors match well enough, as the page says next. Resistor-string DACs are. The glossary has it too | [Wikipedia, Resistor ladder](https://en.wikipedia.org/wiki/Resistor_ladder); Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Digital-to-Analog Converters* | 1 ns of jitter on a 62.5 kHz PWM limits it to 10 bits | About 12 bits (72 dB) | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Sampling Theory* | 10 MHz with 1 MHz bandwidth can be sampled at 2+ MHz | Only in certain windows: 2.10–2.11 MHz, 2.33–2.38 MHz, and so on | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Frequency-Domain View* | Quiet room to rock concert is a million to one in power | That is 60 dB. From 30–40 dB to 110 dB is 10 million or more | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Time-Domain Signals* | A 1 kHz square wave through 5 kHz looks almost sinusoidal | The 3rd and 5th harmonics still pass, so it looks like a rounded square. It takes about 1–2 kHz | Calculated | Wrong | Fixed |
 
 ### Outside the Pilot Pages
 
@@ -696,6 +697,9 @@ Found while searching for repeats or settling a lead. Not counted in the pilot r
 | *Antenna Tuning & Trimming* (Radio & RF) | Dipole length 142.5/f given as "each arm"; it is the whole antenna. Same as on *Formula Reference* | Wrong | Fixed |
 | *Clocking & Jitter* (Audio) | Every figure in the jitter table is about 8 dB too low, and the clock limits are 8 times too loose: 130 ps for 96 dB and 0.5 ps for 144 dB, not 1 ns and 4 ps | Wrong | Fixed |
 | *Partitioning* (Design) | The switching loop to keep small is said to include the inductor. Same as on *Switching Regulators* | Wrong | Fixed |
+| *Noise & Signal Quality* (Audio) | A-weighted SNR is "always" higher. Same as on *Measurement & Perception* | Imprecise | Fixed |
+| *Formula Reference* (Appendix) | Even harmonics warm, odd ones harsh. Same as on *Measurement & Perception* | Misleading | Fixed |
+| Glossary: *DNL*, *R-2R ladder*, *Even harmonics*, *Odd harmonics* | Same errors as on the Audio pages | Wrong | Fixed |
 | *Grounding and Shielding* (Retro) | Says to connect audio shields at the source end only. AES48 bonds both ends to the chassis; see *Balanced vs Unbalanced* | Misleading | Open: settle in the Retro & Legacy session |
 
 ### Open
@@ -732,9 +736,13 @@ Added by the Fundamentals session:
 
 Added by the Analog session:
 
-- **2–5 ns of TOSLINK jitter is "acceptable" for 16-bit audio** (*Digital Modulation & Data Encoding*) — by formula, 1 ns on the sampling clock already limits 20 kHz to 78 dB, but the receiver's PLL filters it first. Settle in the Audio session.
 - **Op-amp capacitive load limit of about 100 pF** (*Op-Amps*) — a common figure; no datasheet opened.
 - **"Finger test" below 50 V** (*Power-First Validation*) — does not mention burns or mains-referenced parts. Settle in the Design session.
+
+Added by the Audio session:
+
+- **A 1 GS/s oscilloscope measures jitter "down to about 1 ns"** (*Clocking & Jitter*) — interpolation should do better, but how much depends on the scope. No source opened.
+- **Networked audio adds 1–10 ms** (*Latency & Throughput*) — Dante can be set lower. The manufacturer's page gave nothing usable.
 
 ## Starting a Session
 
