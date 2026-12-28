@@ -29,6 +29,7 @@ For each page:
 5. **Challenge the finding.** Ask what would make the original text right, such as a different current, frequency, or device. If a sensible reading makes it correct, qualify it instead of reversing it.
 6. **Fix it, then search the whole notebook** for the same claim, including `content/docs/glossary.md` and `data/glossary.json`, which must match.
 7. **Build with `make html`**, and commit by section so that the changes can be reviewed online.
+8. **Write the before/after log** with `notes/before-after.py`, one file per session in `notes/changes/`, so that the owner can check every change.
 
 A claim that cannot be settled stays as it is, and is logged as open. Do not rewrite for style. Keep the notebook's exploratory tone.
 
@@ -126,6 +127,13 @@ The rate is not a fair sample of the notebook. The pilot chose safety pages and 
 | **Total** | **67** | **11** | **47** | **27** | **17** | **1.5** |
 
 Run on 2026-12-28, after the pilot. Safety & High Energy was done in the pilot and is not repeated here. 48 of the 67 pages had at least one finding; 12 of the 67 are index pages, which make few claims.
+
+### Before and After
+
+Every change, old text and new, with the reason and a box to tick:
+
+- [Pilot](changes/2026-12-28-pilot.md)
+- [Measurement & Test](changes/2026-12-28-measurement.md)
 
 ## Findings
 
