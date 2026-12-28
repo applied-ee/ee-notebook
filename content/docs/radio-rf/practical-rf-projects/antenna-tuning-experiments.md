@@ -2,21 +2,21 @@
 title: "Antenna Tuning Experiments"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Antenna Tuning Experiments
 
-Antenna theory gives equations. Antenna building gives humility. The theoretical half-wave dipole for 146 MHz is 97.3 cm tip to tip — but one built and hung in a garage resonates at 152 MHz until trimmed, and its impedance is 62 ohms instead of 73 because the ceiling is 2 meters away. Every antenna experiment is a lesson in the difference between ideal and real, and a NanoVNA turns those lessons from guesswork into data.
+Antenna theory gives equations. Antenna building gives humility. The theoretical half-wave dipole for 146 MHz is 97.3 cm tip to tip — but one built and hung in a garage resonates at 139 MHz until trimmed, and its impedance is 62 ohms instead of 73 because the ceiling is 2 meters away. Every antenna experiment is a lesson in the difference between ideal and real, and a NanoVNA turns those lessons from guesswork into data.
 
 ## Building a Half-Wave Dipole: Cut, Measure, Trim
 
 The half-wave dipole is the simplest resonant antenna and the best starting point for antenna experiments. The procedure:
 
-1. **Calculate the starting length**: For a half-wave dipole, each leg is approximately lambda/4. The free-space formula is: length (meters) = 300 / (frequency in MHz) / 2. For 146 MHz: 300/146/2 = 1.027 m total, or 51.4 cm per leg. In practice, start about 3-5% longer (53 cm per leg) because trimming shorter is always possible, but wire cannot be added back.
+1. **Calculate the starting length**: For a half-wave dipole, each leg is approximately lambda/4. The free-space formula, length (meters) = 300 / (frequency in MHz) / 2, comes out about 5% too long for a real wire, so use 142.5 / (frequency in MHz). For 146 MHz: 142.5/146 = 0.976 m total, or 48.8 cm per leg. In practice, start about 5% longer (51 cm per leg) because trimming shorter is always possible, but wire cannot be added back.
 
 2. **Build the antenna**: Strip the end of a length of coax (RG-58 is fine for this). Connect the center conductor to one leg and the shield to the other. Use a BNC or SMA connector at the feedpoint for repeatable measurements.
 
@@ -31,12 +31,12 @@ Typical results from a first dipole build:
 | Measurement | Expected (Theory) | Actual (First Build) | After Trimming |
 |---|---|---|---|
 | Resonant frequency | 146.0 MHz | 139.5 MHz | 145.8 MHz |
-| Return loss at resonance | > 20 dB | 14 dB | 18 dB |
-| VSWR at resonance | < 1.2:1 | 1.5:1 | 1.3:1 |
+| Return loss at resonance | 14.6 dB | 17.5 dB | 18 dB |
+| VSWR at resonance | 1.46:1 | 1.3:1 | 1.3:1 |
 | Impedance at resonance | 73 + j0 ohm | 58 + j12 ohm | 64 - j3 ohm |
 | 2:1 VSWR bandwidth | ~8 MHz | ~6 MHz | ~7 MHz |
 
-The "actual" column reflects real-world effects: proximity to objects, wire thickness (velocity factor), feedpoint construction, and measurement cable effects.
+A dipole hung clear of everything is not a perfect match to 50 ohms: 73 ohms gives a VSWR of 1.46:1. A nearby object can pull it closer to 50 by accident. The "actual" column reflects real-world effects: proximity to objects, wire thickness (velocity factor), feedpoint construction, and measurement cable effects.
 
 ## Using a NanoVNA for Antenna Measurement
 
@@ -57,21 +57,21 @@ Experimental data from a 146 MHz dipole at various heights above earth ground:
 
 | Height Above Ground | Resonant Frequency | Impedance at Resonance | Return Loss |
 |---|---|---|---|
-| 0.5 m (0.24lambda) | 148.2 MHz | 38 + j5 ohm | 11 dB |
-| 1.0 m (0.49lambda) | 145.1 MHz | 72 - j8 ohm | 13 dB |
-| 1.5 m (0.73lambda) | 146.3 MHz | 56 + j2 ohm | 22 dB |
-| 2.0 m (0.97lambda) | 145.8 MHz | 68 - j4 ohm | 15 dB |
+| 0.5 m (0.24lambda) | 148.2 MHz | 38 + j5 ohm | 17 dB |
+| 1.0 m (0.49lambda) | 145.1 MHz | 72 - j8 ohm | 14 dB |
+| 1.5 m (0.73lambda) | 146.3 MHz | 56 + j2 ohm | 25 dB |
+| 2.0 m (0.97lambda) | 145.8 MHz | 68 - j4 ohm | 16 dB |
 | 3.0 m (1.46lambda) | 146.0 MHz | 70 + j1 ohm | 16 dB |
 
-The pattern shows significant variation at low heights, converging toward the free-space values as height increases. At half a wavelength above ground (~1 m at 146 MHz), the impedance peaks — this is the well-known half-wave height effect.
+The pattern shows significant variation at low heights, converging toward the free-space values as height increases. For comparison, theory for a horizontal dipole over a perfect ground gives a peak of about 98 ohms at a third of a wavelength, close to 73 ohms again at half a wavelength, and about 80 ohms at a quarter wavelength, falling quickly below that. Real earth softens the swing, and in the lowest row it does not match the measurement, so other objects probably played a part.
 
-The practical lesson: always test the antenna at its intended installation height, not on a bench or table. An antenna that is perfectly matched at 1.5 meters may have 3:1 VSWR at 0.5 meters.
+The practical lesson: always test the antenna at its intended installation height, not on a bench or table. The same antenna went from 1.1:1 at 1.5 meters to 1.5:1 at 1 meter in the table above.
 
 ## Adding a Ground Plane to a Monopole
 
 A quarter-wave monopole over a ground plane is a practical antenna for VHF and UHF. The ground plane can be a metal surface, a set of radial wires, or even the ground plane of a PCB.
 
-Experiment: build a quarter-wave monopole (25.7 cm for 292 MHz, or about half that for 2 meter band when accounting for velocity factor) and measure it with and without ground plane radials.
+Experiment: build a quarter-wave monopole (about 49 cm for the 2 meter band, or 24 cm for 292 MHz) and measure it with and without ground plane radials.
 
 **Without ground plane** (monopole alone on a coax connector): The impedance is unpredictable and varies wildly with cable position. The return loss may show a vague dip somewhere near the expected frequency, but the match is poor and irreproducible. The coax shield becomes part of the antenna, and moving the cable changes the measurement.
 
@@ -85,7 +85,7 @@ When an antenna is physically shorter than the required resonant length, a loadi
 
 Experiment: Start with a monopole that is 60% of the quarter-wave length for the target frequency. Measure the impedance — it will be capacitive (negative reactance). Add a coil in series and observe the effect on the Smith chart.
 
-For example, a 15 cm monopole at 146 MHz (full quarter-wave is 51 cm) has a capacitive reactance of roughly -j150 ohms. Adding a coil of approximately 0.16 uH (which has +j150 ohms reactance at 146 MHz) cancels the capacitive reactance and brings the antenna closer to resonance.
+For example, a 31 cm monopole of 1 mm wire at 146 MHz (full quarter-wave is 51 cm) has a capacitive reactance of roughly -j270 ohms. Adding a coil of approximately 0.29 uH (which has +j270 ohms reactance at 146 MHz) cancels the capacitive reactance and brings the antenna closer to resonance.
 
 Practical observations:
 
@@ -138,6 +138,6 @@ The gap between theory and practice in antenna work is consistently larger than 
 ## In Practice
 
 - A dipole with common-mode current on the feedline produces erratic, non-repeatable VSWR readings that shift when the coax cable is moved or touched — adding a ferrite choke stabilizes the measurement immediately
-- An antenna resonating below the target frequency shows an inductive (positive) reactance on the Smith chart; trimming the elements moves the impedance trace clockwise toward the resistive axis
+- An antenna resonating below the target frequency shows an inductive (positive) reactance on the Smith chart; trimming the elements moves the point at that frequency counterclockwise, down toward the resistive axis
 - A loading coil that is too lossy manifests as a broadened, shallow S11 dip rather than the sharp, deep dip seen with a low-loss coil — the antenna appears matched over a wider bandwidth but at reduced efficiency
 - Proximity effects from a nearby hand or table surface appear as a shift in the S11 dip frequency and depth that changes in real time as the object moves closer or farther from the antenna

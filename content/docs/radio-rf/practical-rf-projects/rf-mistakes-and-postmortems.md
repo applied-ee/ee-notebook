@@ -2,10 +2,10 @@
 title: "RF Mistakes & Postmortems"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # RF Mistakes & Postmortems
@@ -16,7 +16,7 @@ Every RF failure teaches something that success never would. The circuits descri
 
 **The problem**: A 2-stage common-emitter amplifier designed for 20 dB gain at 150 MHz. On the bench, it oscillated at 430 MHz with an output level higher than the intended signal. The desired 150 MHz signal was present but buried under the parasitic oscillation.
 
-**What happened**: The amplifier had gain at 430 MHz — not by design, but because the transistor (a 2N3904 with an fT of 300 MHz) still had 6-8 dB of gain at 430 MHz. The power supply rail, shared between both stages, provided the feedback path. A 10 cm trace from the voltage regulator to the second stage had an inductance of about 10 nH, which combined with the bypass capacitors' self-resonance to create a high-impedance point at exactly 430 MHz. The first stage's output current modulated the supply voltage, which modulated the second stage's input.
+**What happened**: The amplifier had gain at 430 MHz — not by design, but because the transistor (a 2N3904 with an fT of around 300 MHz) still had some gain at 430 MHz. Its current gain is below 1 above fT, but with a tuned, high-impedance load it can still deliver a little power gain, enough to oscillate. The power supply rail, shared between both stages, provided the feedback path. A 10 cm trace from the voltage regulator to the second stage had an inductance of some 30-100 nH, which combined with the bypass capacitors' self-resonance to create a high-impedance point at exactly 430 MHz. The first stage's output current modulated the supply voltage, which modulated the second stage's input.
 
 **The fix**: Three changes eliminated the oscillation:
 1. A 600-ohm-at-100-MHz ferrite bead in series with each stage's VCC supply
@@ -83,7 +83,7 @@ The failure was invisible from the outside. The connector looked normal. The nut
 
 **The problem**: A PCB with a 2.4 GHz radio module showed spurious radiation at unexpected angles and degraded antenna performance compared to the evaluation board.
 
-**What happened**: A routing slot in the ground plane — cut to allow a flex cable to pass through the PCB — created an unintended slot antenna. The slot was approximately 30 mm long, which is close to a half wavelength at 2.4 GHz (62.5 mm half-wave, but the slot's effective length was extended by the surrounding ground plane geometry). The slot radiated efficiently, coupling energy from the 2.4 GHz traces above it into an uncontrolled radiation pattern.
+**What happened**: A routing slot in the ground plane — cut to allow a flex cable to pass through the PCB — created an unintended slot antenna. The slot was approximately 30 mm long, which is half of the free-space half wavelength at 2.4 GHz (62.5 mm). But FR4 on the slot shortens its half wave to roughly 38 mm, so the slot was close enough to resonance to radiate. The slot radiated efficiently, coupling energy from the 2.4 GHz traces above it into an uncontrolled radiation pattern.
 
 The flex cable passing through the slot acted as a feedpoint, further enhancing the slot's radiation. Energy that should have stayed on the PCB was instead radiated downward through the slot and conducted along the flex cable.
 

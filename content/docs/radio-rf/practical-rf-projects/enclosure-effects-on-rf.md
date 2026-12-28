@@ -2,10 +2,10 @@
 title: "Enclosure Effects on RF Systems"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Enclosure Effects on RF Systems
@@ -16,15 +16,15 @@ An RF circuit that works perfectly on the bench often changes behavior the momen
 
 A metal enclosure provides electromagnetic shielding — it attenuates signals passing through the walls, keeping internal signals in and external signals out. A well-constructed aluminum or steel enclosure can provide 60-100 dB of shielding effectiveness at RF frequencies. This is essential for preventing a transmitter from radiating through the case (bypassing the intended antenna path) and for protecting a receiver from external interference.
 
-However, a metal enclosure is also a resonant cavity. Any enclosed conductive volume has resonant frequencies determined by its internal dimensions. The lowest resonant frequency (TE101 mode for a rectangular cavity) occurs when the largest internal dimension is approximately half a wavelength.
+However, a metal enclosure is also a resonant cavity. Any enclosed conductive volume has resonant frequencies determined by its internal dimensions. The lowest resonant frequency (TE101 mode for a rectangular cavity) is set by the two largest internal dimensions together. For a square box it falls where the side is about 0.7 of a wavelength; for a long narrow one it moves toward half a wavelength across the second-largest side.
 
 Approximate lowest cavity resonance for common enclosure sizes:
 
 | Internal Dimensions (L x W x H) | Lowest Resonant Frequency | Common Use |
 |---|---|---|
 | 200 x 150 x 50 mm | ~1.2 GHz | Project box |
-| 150 x 100 x 30 mm | ~1.6 GHz | Small RF module enclosure |
-| 100 x 60 x 25 mm | ~2.7 GHz | Compact wireless device |
+| 150 x 100 x 30 mm | ~1.8 GHz | Small RF module enclosure |
+| 100 x 60 x 25 mm | ~2.9 GHz | Compact wireless device |
 | 50 x 50 x 20 mm | ~4.2 GHz | Small filter or amplifier module |
 
 At the cavity's resonant frequencies, energy bounces back and forth between the walls with very low loss, creating high field strengths inside. A circuit operating near a cavity resonance can exhibit unexpected coupling between sections, gain peaks, oscillation, or radiation from seams and openings in the enclosure.
@@ -117,7 +117,7 @@ Based on accumulated experience with enclosures at RF:
 - **Always test in the final enclosure**: This cannot be overstated. Bench measurements are a starting point, not the final answer.
 - **Design antenna compensation from the start**: If the antenna will be inside a plastic enclosure, simulate with the dielectric present. Or better, prototype with the enclosure material in place and tune empirically.
 - **Use internal compartments**: Dividing walls (metal partitions) inside a metal enclosure isolate sections and raise cavity resonance frequencies. A transmitter and receiver in the same box should have a metal wall between them.
-- **Seam leakage matters**: A metal enclosure with poor seam contact leaks RF through the gaps. Use conductive gaskets, overlapping flanges, or continuous welded seams. A gap of even 1 mm can leak significantly at GHz frequencies.
+- **Seam leakage matters**: A metal enclosure with poor seam contact leaks RF through the gaps. Use conductive gaskets, overlapping flanges, or continuous welded seams. The length of the gap matters far more than its width: a hairline gap 30 mm long between two screws can leak significantly at GHz frequencies, so keep screws and gasket contacts close together.
 - **Ground all internal shields**: Any internal metal shield must make low-impedance contact with the enclosure ground on all sides. A shield connected on only one edge is a resonant stub, not a barrier.
 - **Allow thermal management**: RF absorber generates heat. Power amplifiers generate heat. The enclosure must provide thermal paths to the outside. Balancing RF shielding with thermal management is a perpetual design tension.
 

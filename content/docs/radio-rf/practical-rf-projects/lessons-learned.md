@@ -2,10 +2,10 @@
 title: "Lessons Learned from Real Builds"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Lessons Learned from Real Builds
@@ -14,7 +14,7 @@ RF wisdom comes from building things that do not work and figuring out why. Ever
 
 ## Start with Receive, Then Transmit
 
-Receiving is legal everywhere, requires no license, and teaches most of the same RF concepts as transmitting. A receiver teaches about sensitivity, selectivity, impedance matching, noise, filtering, and antenna behavior. It is possible to receive broadcast FM, amateur radio, weather satellites, aircraft transponders, and ISM band devices — all without any regulatory concern.
+Receiving broadcast, amateur, aircraft, and ISM signals is legal in the US, requires no license, and teaches most of the same RF concepts as transmitting. A receiver teaches about sensitivity, selectivity, impedance matching, noise, filtering, and antenna behavior. It is possible to receive broadcast FM, amateur radio, weather satellites, aircraft transponders, and ISM band devices — all with little regulatory concern. Not everything on the air is fair game: phone calls and carrier pager messages are protected in the US, and some countries are stricter.
 
 Transmitting adds regulatory requirements (licensing, power limits, spurious emission standards) and the risk of causing interference. It also adds the complexity of power amplifiers, harmonic filtering, and load matching under power. Starting by receiving means having a much better understanding of RF behavior by the time transmitting begins.
 
