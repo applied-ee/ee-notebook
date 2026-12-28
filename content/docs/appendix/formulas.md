@@ -309,7 +309,7 @@ Where \(F\) is noise factor (linear, not dB) and \(G\) is power gain. Shows why 
 
 $$THD = \frac{\sqrt{V_2^2 + V_3^2 + V_4^2 + \cdots}}{V_1}$$
 
-Ratio of harmonic content to fundamental. Below 0.001% is state-of-the-art audio; above 1% is clearly audible. THD alone doesn't capture character (even harmonics sound warm, odd harmonics sound harsh).
+Ratio of harmonic content to fundamental. Below 0.001% is state-of-the-art audio; above 1% is clearly audible. THD alone doesn't capture character (low-order harmonics such as the 2nd and 3rd are mild, high-order ones sound harsh).
 
 **Signal-to-noise-and-distortion ratio**
 

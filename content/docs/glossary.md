@@ -1099,7 +1099,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 **DMX512 (DMX)** — Serial lighting control protocol using RS-485 physical layer to address up to 512 dimmer or fixture channels.
 
 <a id="dnl"></a>
-**DNL (Differential Non-Linearity)** — Variation in ADC/DAC step size between adjacent codes; DNL > 1 LSB means missing codes.
+**DNL (Differential Non-Linearity)** — Variation in ADC/DAC step size between adjacent codes; a DNL of -1 LSB means a missing code.
 
 <a id="dominant-pole-compensation"></a>
 **Dominant pole compensation** — Adding a low-frequency pole (usually a capacitor) to ensure gain drops below unity before phase accumulates to 360°. See [Stability & Oscillation]({{< relref "/docs/analog/noise-stability-reality/stability-and-oscillation" >}}).
@@ -1268,7 +1268,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 **Evaluation board (EVB)** — Vendor-built PCB demonstrating a specific IC in a tested configuration, used for prototyping and characterization.
 
 <a id="even-harmonics"></a>
-**Even harmonics** — Distortion products at 2nd, 4th, 6th multiples of the fundamental; perceived as warm, characteristic of tube amplifier clipping.
+**Even harmonics** — Distortion products at 2nd, 4th, 6th multiples of the fundamental; perceived as warm, characteristic of asymmetric clipping, as in single-ended tube amplifiers.
 
 <a id="error-vector-magnitude"></a>
 **EVM (Error Vector Magnitude)** — Measure of modulated signal quality by distance between ideal and actual symbol positions in the constellation.
@@ -2301,7 +2301,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 **OCXO (Oven-Controlled Crystal Oscillator)** — Crystal oscillator in a temperature-controlled oven achieving excellent frequency stability and low phase noise.
 
 <a id="odd-harmonics"></a>
-**Odd harmonics** — Distortion products at 3rd, 5th, 7th multiples of the fundamental; sound harsher, characteristic of semiconductor clipping.
+**Odd harmonics** — Distortion products at 3rd, 5th, 7th multiples of the fundamental; characteristic of symmetrical clipping. The high-order ones sound harsh.
 
 <a id="ohm"></a>
 **Ohm (Ω)** — SI unit of electrical resistance. One ohm passes one ampere under one volt of potential difference.
@@ -2682,7 +2682,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 ## R
 
 <a id="r-2r-ladder"></a>
-**R-2R ladder** — DAC resistor network using only two resistor values to produce binary-weighted output currents; simple, monotonic by design.
+**R-2R ladder** — DAC resistor network using only two resistor values to produce binary-weighted output currents; simple, with linearity set by resistor matching.
 
 <a id="r_ds_on"></a>
 **R_DS(on)** — The on-resistance of a MOSFET when fully enhanced, a key parameter for switching efficiency. See [MOSFETs]({{< relref "/docs/fundamentals/semiconductors/mosfets" >}}).
