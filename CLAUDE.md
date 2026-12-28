@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This is a personal engineer learning notebook — not a blog, tutorial site, or project showcase. Entries record concepts, experiments, procedures, patterns, and gotchas encountered while learning electronics and electrical engineering. The tone is exploratory and honest: "what I'm learning," not "what I'm teaching."
+This is a personal engineer learning notebook — not a blog, tutorial site, or project showcase. Entries record concepts, experiments, procedures, patterns, and gotchas encountered while learning electronics and electrical engineering. The tone is exploratory and honest: notes from learning, not teaching.
 
 ## Repository Structure
 
@@ -94,6 +94,8 @@ This means:
 - **Evergreen entries**: Entries get revised and expanded over time; they are not dated posts
 - **No chronological structure**: No dates in filenames or frontmatter unless documenting a specific experiment with a date-sensitive result
 - **Exploratory tone**: Write as someone learning, not lecturing; include uncertainty, questions, and corrections
+- **No first person**: Do not write as "I", "my", "we", or "our". The preface is the only exception. Quoted speech, and page titles phrased as the reader's question ("Is My Instrument Rated for This?"), are fine
+- **No claimed authority or invented experience**: Never imply that something was built, seen, or measured unless it was. Label example stories and figures as invented, and calculated values as calculated
 - **Practical focus**: Prefer bench experience, real measurements, and working circuits over pure theory
 - **Entry types**: Concepts, procedures, experiments, patterns, gotchas — no formal taxonomy required, just pick what fits
 - **Closing sections**: Most pages end with three closing sections in order: `## Tips`, `## Caveats`, `## In Practice`. The `architecture-abstraction/` section is the exception — its pages end with `## Tips` and `## Caveats`, and do not have `## In Practice`. Practical observations from Architecture & Abstraction live in the topically appropriate pages in `measurement/`, `embedded/`, and `debugging/` instead.
