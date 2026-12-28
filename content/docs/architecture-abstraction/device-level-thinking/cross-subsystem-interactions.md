@@ -2,10 +2,10 @@
 title: "Cross-Subsystem Interactions"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Cross-Subsystem Interactions
@@ -45,7 +45,7 @@ Every subsystem dissipates power, and that power heats the PCB, the enclosure, a
 Thermal coupling is slow (time constants of seconds to minutes) and bidirectional (heat flows from hot to cold, regardless of functional direction). Its effects are subtle because temperature-sensitive parameters shift gradually:
 
 - A voltage reference's output voltage drifts with temperature, typically at 5–50 ppm/°C. A nearby power stage running at 2 W can raise the reference's temperature by 10–20°C, causing a drift of 50–1000 ppm — potentially significant in a precision measurement system.
-- An oscillator's frequency shifts with temperature, typically at 1–10 ppm/°C for crystal oscillators and much more for less stable sources. Thermal coupling from a nearby subsystem modulates the frequency, creating a slow FM effect on the clock.
+- An oscillator's frequency shifts with temperature, typically by tens of ppm in total over the full temperature range for crystal oscillators (the curve is not a straight line) and much more for less stable sources. Thermal coupling from a nearby subsystem modulates the frequency, creating a slow FM effect on the clock.
 - Capacitors, particularly ceramics, have capacitance that varies with temperature. Thermal coupling from a power stage can shift the capacitance of nearby decoupling or filter capacitors, changing the frequency response of analog circuits or the impedance of the supply network.
 
 Thermal coupling is hardest to diagnose because the time delay between cause (power dissipation change) and effect (temperature-sensitive parameter shift) separates the two events in time. The system works fine for the first few minutes after power-on, then performance degrades as thermal equilibrium is reached.
@@ -74,9 +74,9 @@ Because cross-subsystem interactions are invisible on the schematic, identifying
 
 ## Tips
 
-- The most effective way to reduce cross-subsystem coupling is to separate the coupling channels. Dedicated supply regulators for sensitive subsystems eliminate supply coupling. Separate ground regions with a single-point connection minimize ground coupling. Physical separation and shielding reduce electromagnetic coupling. Addressing one channel without addressing the others often shifts the dominant mechanism rather than solving the problem.
+- The most effective way to reduce cross-subsystem coupling is to separate the coupling channels. Dedicated supply regulators for sensitive subsystems eliminate supply coupling. A solid ground plane, with noisy and sensitive circuits placed so that their return currents don't overlap, minimizes ground coupling (see [Grounding Strategy in Schematics]({{< relref "/docs/design-development/schematic-design/grounding-strategy-in-schematics" >}})). Physical separation and shielding reduce electromagnetic coupling. Addressing one channel without addressing the others often shifts the dominant mechanism rather than solving the problem.
 - During layout review, trace the current paths for each subsystem's supply and return current. Where two subsystems' currents share a physical path (a trace, a via, a plane segment), coupling exists. The narrower and longer the shared path, the higher the impedance and the worse the coupling.
-- When two subsystems must share a supply rail, place their decoupling capacitors to create low-impedance local reservoirs. Each subsystem draws its transient current from its local capacitor rather than from the shared rail. The shared rail carries only the DC current, which doesn't create transient coupling.
+- When two subsystems must share a supply rail, place their decoupling capacitors to create low-impedance local reservoirs. Each subsystem draws its fast transient current from its local capacitor rather than from the shared rail. Slower load steps still come down the shared rail, so a very sensitive subsystem may also need a filter or its own regulator.
 
 ## Caveats
 

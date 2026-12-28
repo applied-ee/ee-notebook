@@ -2,10 +2,10 @@
 title: "Systems as Coordination Problems"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Systems as Coordination Problems
@@ -18,7 +18,7 @@ A sensor module reads data accurately. A processor module processes data correct
 
 Coordination in an electronic system means that multiple devices agree — about voltage levels, data formats, timing relationships, protocol states, and resource ownership — well enough for the intended function to proceed. This agreement requires shared contracts across several dimensions:
 
-**Electrical agreement.** Devices must agree about what constitutes a valid signal. A 3.3 V CMOS output driving a 5 V TTL input works because the TTL input threshold (typically 1.4 V) is below the CMOS output high level (typically 3.0 V or higher). But a 3.3 V CMOS output driving a 5 V CMOS input may fail because the 5 V CMOS threshold (typically 2.5 V) may be close to or above the 3.3 V output level, leaving no noise margin. The devices are both functioning correctly at their own voltage levels; the system fails because the voltage levels don't coordinate across the interface.
+**Electrical agreement.** Devices must agree about what constitutes a valid signal. A 3.3 V CMOS output driving a 5 V TTL input works because the TTL input threshold (typically 1.4 V) is below the CMOS output high level (typically 3.0 V or higher). But a 3.3 V CMOS output driving a 5 V CMOS input may fail because a 5 V CMOS input only guarantees to read a high above about 3.5 V. It may switch at a typical 2.5 V on the bench, but there is no guaranteed noise margin. The devices are both functioning correctly at their own voltage levels; the system fails because the voltage levels don't coordinate across the interface.
 
 **Temporal agreement.** Devices must agree about when events happen. A processor must read a sensor before the sensor's data goes stale. A communication transmitter must send a response within the receiver's timeout window. A control signal must arrive before the controlled action's deadline. Temporal coordination is the most fragile dimension because delays accumulate, jitter varies, and timing margins shrink under load and temperature.
 
@@ -70,7 +70,7 @@ Robust coordination requires making the contracts between devices explicit, test
 
 - When integrating multiple devices, test the interfaces between devices before testing the full system function. A communication link that works between two devices on the bench may fail when the system adds a third device that creates bus contention or supply noise. Interface testing under realistic conditions catches coordination problems before they compound.
 - Specify and measure timing margins, not just timing. A communication interface that works with 2 ms of margin under nominal conditions but only 0.1 ms under worst-case conditions is marginally coordinated — any additional stress (temperature, supply variation, bus loading) can push it past the margin.
-- When a system-level failure is intermittent, look for timing races. Identify every pair of events that must be ordered and verify that the ordering is guaranteed by design, not by accident of typical timing. A consistent failure usually has a consistent mechanism; an intermittent failure usually has a timing race at its root.
+- When a system-level failure is intermittent, look for timing races. Identify every pair of events that must be ordered and verify that the ordering is guaranteed by design, not by accident of typical timing. A consistent failure usually has a consistent mechanism; an intermittent failure often has a timing race at its root. Rule out the physical causes too: cracked joints, worn connectors, and temperature produce the same pattern.
 
 ## Caveats
 

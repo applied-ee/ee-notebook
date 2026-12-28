@@ -2,10 +2,10 @@
 title: "Sequencing, Bring-Up, and Reset Domains"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Sequencing, Bring-Up, and Reset Domains
@@ -16,11 +16,11 @@ This temporal structure is as important as the spatial structure of subsystems a
 
 ## Power Sequencing
 
-Most devices with multiple supply rails require those rails to come up in a specific order. The sequencing requirements originate from the ICs' internal structure:
+Many devices with multiple supply rails need those rails to come up in a specific order, while others accept any order. The requirements originate from the ICs' internal structure, so the datasheet of each part decides. These patterns are common, but none is universal:
 
-**Core before I/O.** Many processors and FPGAs require the core supply (the lowest voltage, powering internal logic) to be established before the I/O supply (the higher voltage, powering the interface buffers). If the I/O supply comes up first, the I/O buffer transistors can forward-bias the ESD protection diodes connected to the unpowered core, injecting current into the core supply through the substrate. This can cause latch-up — a parasitic thyristor turns on and creates a low-impedance path between supply and ground that persists until power is removed.
+**Core before I/O.** Many processors and FPGAs require the core supply (the lowest voltage, powering internal logic) to be established before the I/O supply (the higher voltage, powering the interface buffers). If the I/O supply comes up first, the I/O buffer transistors can forward-bias the ESD protection diodes connected to the unpowered core, injecting current into the core supply through the substrate. This can cause latch-up — a parasitic thyristor turns on and creates a low-impedance path between supply and ground that persists until power is removed. Some parts specify the opposite order.
 
-**Analog before digital.** In mixed-signal devices, the analog supply often needs to be stable before the digital supply activates. If digital switching begins before the analog supply has reached its operating point, the switching transients can couple into the analog circuitry during its most vulnerable period — before bias points have settled and before internal references have stabilized.
+**Analog before digital.** In some mixed-signal designs with separate converters, the analog supply should be stable before the digital supply activates. Check the limits first: a microcontroller with an analog supply pin often needs both together. The [STM32F103](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf) allows no more than 300 mV between VDD and VDDA, including during power-up. If digital switching begins before the analog supply has reached its operating point, the switching transients can couple into the analog circuitry during its most vulnerable period — before bias points have settled and before internal references have stabilized.
 
 **Reference before regulated.** A voltage regulator that depends on an external reference cannot regulate until the reference is stable. If the regulator is enabled before the reference has settled, the output voltage during the settling period is unpredictable — it may overshoot, undershoot, or oscillate, subjecting downstream subsystems to voltage transients outside their rated range.
 
@@ -58,6 +58,9 @@ The transition from "off" to "running" passes through several vulnerability wind
 
 **The floating-pin window.** Between power-up and pin configuration, I/O pins are in their default state. If the default state is high-impedance, external pull-up or pull-down resistors determine the pin's level. If no external pull is present, the pin floats, and its level depends on parasitic coupling, leakage current, and noise. A floating output driving a downstream device can cause that device to operate erratically during the window.
 
+> [!WARNING]
+> **A floating control pin can start a motor, heater, or relay before any firmware runs.** Fit a pull-up or pull-down resistor on every gate, enable, and driver input so that its off state doesn't depend on the processor. The same resistor covers resets, crashes, and firmware updates. Where a false start could hurt someone, that is not enough: add a separate hardware interlock.
+
 **The unconfigured-peripheral window.** Between reset release and peripheral initialization, internal peripherals are in their default (usually disabled) state. A peripheral that was active before a reset — a PWM output driving a motor, a DAC output setting a bias voltage — goes to its default state during reset and stays there until firmware re-initializes it. The downstream hardware sees a step change from the operating value to the default value.
 
 **The clock-transition window.** Switching clock sources creates a brief discontinuity — a glitch, a stretched period, or a pause — that can affect peripherals that are already running. If a UART is transmitting during a clock switch, the baud rate changes mid-byte, corrupting the transmission.
@@ -67,13 +70,13 @@ The transition from "off" to "running" passes through several vulnerability wind
 ## Tips
 
 - Treat power sequencing as a safety specification, not a performance specification. Violating sequencing requirements can damage hardware through latch-up or overstress. Verify sequencing with an oscilloscope during the design verification phase — capture all supply rails and reset signals simultaneously during power-up to confirm the actual sequence matches the intended sequence.
-- Design bring-up firmware to be tolerant of partially initialized state. If an interrupt fires before its handler is fully configured, the system should handle it gracefully (typically by ignoring it) rather than crashing. If a peripheral reports data before calibration is complete, the data should be discarded, not processed.
+- Design bring-up firmware to be tolerant of partially initialized state. If an interrupt fires before its handler is fully configured, the system should handle it gracefully (clear or mask its source, because an uncleared interrupt fires again at once) rather than crashing. If a peripheral reports data before calibration is complete, the data should be discarded, not processed.
 - For devices that must maintain operation through brownouts (brief supply dips), verify that the reset and POR thresholds are set correctly to distinguish between a brownout (which should be ridden through) and a genuine power loss (which requires a full restart). Hysteresis between the reset-entry and reset-exit thresholds prevents chattering during slow voltage transitions.
 - When debugging a startup issue, capture the first 100 ms after power application with a fast enough sample rate to see the relevant transitions. Many startup failures happen in the first few milliseconds and are invisible during normal observation because the system reaches steady state before measurement begins.
 
 ## Caveats
 
 - **"Works every time on the bench" doesn't mean the sequencing is correct** — A bench power supply may ramp faster or slower than the production supply, a debugger connection may hold the processor in reset during power-up, or the ambient temperature may keep all components within a narrow range. The sequencing margin that exists on the bench may not exist in the field.
-- **Reset doesn't restore all state** — A reset typically initializes digital registers to their default values, but it doesn't discharge capacitors, doesn't reset analog bias points instantly, and doesn't clear the charge trapped in ESD protection structures. The state after a reset is not the same as the state after a power cycle. Some failures can be cleared by a power cycle but not by a reset.
+- **Reset doesn't restore all state** — A reset typically initializes digital registers to their default values, but it doesn't discharge capacitors, doesn't reset analog bias points instantly, and doesn't release a latched-up parasitic thyristor. The state after a reset is not the same as the state after a power cycle. Some failures can be cleared by a power cycle but not by a reset.
 - **Power-down sequencing matters too** — When power is removed, supply rails decay at rates determined by their load current and output capacitance. If rails decay in the wrong order, the same latch-up and overstress risks that apply during power-up apply during power-down. Active discharge circuits on supply rails ensure controlled power-down sequencing.
 - **Watchdog resets can mask design flaws** — A watchdog that periodically resets a hung system provides availability (the system recovers) at the cost of visibility (the hang occurs because of a design flaw that's never diagnosed). If a system requires its watchdog to fire more than rarely, the root cause of the hangs should be investigated.

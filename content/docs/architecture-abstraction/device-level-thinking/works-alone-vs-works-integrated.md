@@ -2,15 +2,15 @@
 title: "\"Works Alone\" vs \"Works Integrated\""
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # "Works Alone" vs "Works Integrated"
 
-A subsystem is tested on the bench. The power supply is clean — a lab supply with milliohm output impedance. The input signals come from a signal generator with defined characteristics. The load is a precision resistor or an electronic load. The ground is a short, heavy wire to the bench instrument. Under these conditions, the subsystem meets every specification: output voltage within tolerance, noise floor below threshold, transient response within limits, timing margins comfortable.
+A subsystem is tested on the bench. The power supply is clean — a lab supply with nothing else connected to it. The input signals come from a signal generator with defined characteristics. The load is a precision resistor or an electronic load. The ground is a short, heavy wire to the bench instrument. Under these conditions, the subsystem meets every specification: output voltage within tolerance, noise floor below threshold, transient response within limits, timing margins comfortable.
 
 The subsystem is placed on the device board. It now shares a supply rail with a processor and a communication transceiver. Its input signals come from an analog front end that has its own noise and offset. Its load is a real circuit with nonlinear impedance and dynamic current demand. Its ground path goes through vias, traces, and shared planes carrying current from every other subsystem on the board. Under these conditions, the subsystem fails — output is noisier, accuracy is degraded, or it oscillates intermittently.
 
@@ -22,7 +22,7 @@ The gap between bench testing and integrated operation has specific, identifiabl
 
 ### The Supply Is No Longer Ideal
 
-A lab power supply presents near-zero source impedance across a wide frequency range. It doesn't droop under transient loads, doesn't carry noise from other loads, and doesn't have ground bounce. The device's on-board supply is none of these things:
+A lab power supply holds its voltage well at low frequency, and it carries no noise from other loads because there are none. It isn't ideal at high frequency: about 1 µH of lead inductance is already 0.6 Ω at 100 kHz, so the board's own capacitors do the work there. The device's on-board supply has its own limits, and it is shared:
 
 - The on-board regulator has finite bandwidth and finite output impedance at frequencies above its control loop bandwidth. Load transients from other subsystems create voltage variations that the regulator can't suppress.
 - The supply path from the regulator to the subsystem has trace resistance and via inductance. At high frequencies, this path impedance dominates, and the effective supply impedance at the subsystem's pins is higher than the regulator's output impedance.
@@ -50,7 +50,7 @@ A signal generator produces a signal with defined amplitude, frequency, offset, 
 A precision resistive load draws constant, linear current. A real load — a downstream amplifier input, a digital IC's input pin, a cable with its characteristic impedance — has dynamic and nonlinear impedance:
 
 - Input capacitance of downstream ICs creates a capacitive load that varies with signal voltage (for CMOS inputs, the gate capacitance is voltage-dependent).
-- Cable impedance changes with frequency and termination. An improperly terminated cable creates reflections that the subsystem's output stage sees as a rapidly varying load.
+- The impedance seen looking into a cable changes with frequency, length, and termination. An improperly terminated cable creates reflections that the subsystem's output stage sees as a rapidly varying load.
 - Multiple downstream loads create a composite impedance that changes as each load's state changes.
 
 ### Thermal Conditions Are No Longer Controlled
