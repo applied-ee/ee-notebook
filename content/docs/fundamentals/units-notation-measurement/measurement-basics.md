@@ -2,10 +2,10 @@
 title: "Measurement Basics"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Measurement Basics
@@ -60,7 +60,7 @@ The instrument's input impedance should be at least 10× (preferably 100×) the 
 
 These three concepts are often confused:
 
-- **Resolution** — The smallest change the instrument can detect. A 4.5-digit DMM can resolve 10 µV on the 1 V range. But that doesn't mean the reading is accurate to 10 µV
+- **Resolution** — The smallest change the instrument can detect. A 4.5-digit DMM (19,999 counts) can resolve 100 µV on its 2 V range. But that doesn't mean the reading is accurate to 100 µV
 - **Accuracy** — How close the reading is to the true value. Specified in the datasheet as ±(% of reading + digits). A typical handheld DMM is accurate to ±0.5-1% for DC voltage
 - **Precision (repeatability)** — How consistent the readings are when measuring the same thing repeatedly. A meter can be precise (same reading every time) but inaccurate (consistently wrong)
 

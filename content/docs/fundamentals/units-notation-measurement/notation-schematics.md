@@ -2,10 +2,10 @@
 title: "Notation & Schematics"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Notation & Schematics
@@ -53,8 +53,8 @@ Numbering is typically sequential (R1, R2, R3...) but doesn't imply any ordering
 Multiple ground symbols exist and they mean different things:
 
 - **Earth ground** (three horizontal lines of decreasing length) — Physical connection to earth. Safety ground
-- **Chassis ground** (similar but with a line under) — Connected to the equipment chassis
-- **Signal ground** (inverted triangle or single line with three shorter lines) — The circuit's reference point, not necessarily earth
+- **Chassis ground** (one horizontal line with slanted strokes hanging from it) — Connected to the equipment chassis
+- **Signal ground** (hollow triangle pointing down) — The circuit's reference point, not necessarily earth
 
 On most schematics, "ground" means the circuit reference (0 V). It may or may not be connected to earth ground.
 
