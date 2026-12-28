@@ -51,7 +51,7 @@ The penalty is two V_BE drops in series (about 1.2 V for silicon), which eats in
 
 Two complementary devices (NPN and PNP, or N-channel and P-channel) that alternately source and sink current to the load. One device handles the positive half of the signal, the other handles the negative half. The crossover region where both devices are near cutoff creates crossover distortion — legacy designs address this with bias networks (Class AB biasing) that keep a small idle current flowing through both devices.
 
-Discrete push-pull stages require careful thermal compensation. The bias current that eliminates crossover distortion at room temperature may cause thermal runaway at elevated temperatures if the bias network doesn't track the output transistors' V_BE temperature coefficient. This is why vintage amplifiers often have a bias transistor or diode thermally coupled to the output heatsink.
+Discrete push-pull stages require careful thermal compensation. The bias current that minimizes crossover distortion at room temperature may cause thermal runaway at elevated temperatures if the bias network doesn't track the output transistors' V_BE temperature coefficient. This is why vintage amplifiers often have a bias transistor or diode thermally coupled to the output heatsink.
 
 ## Reading a Discrete Schematic
 

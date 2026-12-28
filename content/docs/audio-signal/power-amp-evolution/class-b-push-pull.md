@@ -53,6 +53,6 @@ Feedback reduces crossover distortion but doesn't eliminate it. Something more i
 
 ## The Engineering Pressure
 
-The solution is conceptually simple: don't let both transistors turn completely off. If each output device is biased slightly into conduction — just enough to eliminate the dead zone — the crossover distortion disappears while preserving most of the efficiency advantage.
+The solution is conceptually simple: don't let both transistors turn completely off. If each output device is biased slightly into conduction — just enough to eliminate the dead zone — most of the crossover distortion disappears while preserving most of the efficiency advantage.
 
 This is Class AB: the pragmatic compromise between Class A linearity and Class B efficiency.

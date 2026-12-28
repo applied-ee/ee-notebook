@@ -24,7 +24,9 @@ Adding a cascode transistor above the differential pair (or above the VAS) incre
 
 ### Input JFET Devices
 
-Some designs use JFETs for the input differential pair. JFETs have extremely high input impedance, very low input bias current, and — importantly — a square-law transfer characteristic rather than exponential. This produces lower distortion in the input stage itself, before feedback has a chance to correct anything.
+Some designs use JFETs for the input differential pair. JFETs have extremely high input impedance, very low input bias current, and — importantly — a square-law transfer characteristic rather than exponential. Compared with a plain BJT pair at the same tail current, this produces lower distortion in the input stage itself, before feedback has a chance to correct anything.
+
+That comparison is not quite fair, because the JFET pair also has much less transconductance. A BJT pair with emitter resistors that bring it down to the same transconductance is about as linear, or slightly better. The stronger reasons to choose JFETs are the negligible input current and low current noise with high-impedance sources. [Input Stage](https://applied-ee.github.io/audio-power-amplifiers/docs/anatomy/input-stage/) in *Audio Power Amplifiers* compares the two.
 
 ## Better Voltage Amplifier Stages
 

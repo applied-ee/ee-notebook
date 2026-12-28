@@ -76,12 +76,12 @@ Pulse-based encoding also applies to transmitting signals over digital links:
 - **Filter design is critical for audio PWM** — An inadequate reconstruction filter lets PWM carrier energy reach the speaker, causing heating (ultrasonic currents in the voice coil) and potentially audible intermodulation distortion with the audio signal
 - **PDM decimation filter quality determines performance** — A simple averaging filter on a PDM bitstream gives poor stopband rejection and allows noise-shaped high-frequency quantization noise to alias back into the audio band. Proper CIC or multi-stage decimation filters are necessary
 - **Clock jitter limits PWM resolution** — Jitter on the PWM timer clock modulates the pulse edges, adding noise. At 10-bit PWM resolution, clock jitter of ~1 ns is acceptable. At 12+ bits, jitter requirements become stringent — see [Clocking & Jitter]({{< relref "/docs/audio-signal/practical-signal-reality/clocking-and-jitter" >}})
-- **Class-D dead time adds distortion** — To prevent shoot-through (both output transistors on simultaneously), a dead time is inserted during switching transitions. This creates crossover distortion similar to Class-B amplifiers. Compensation techniques exist but add complexity
+- **Class-D dead time adds distortion** — To prevent shoot-through (both output transistors on simultaneously), a dead time is inserted during switching transitions. This creates an error that changes sign with the output current, similar to crossover distortion. Unlike Class-B, it is largely hidden at very low levels, where the inductor's ripple current reverses every cycle — see [Class D Switching]({{< relref "/docs/audio-signal/power-amp-evolution/class-d-switching" >}}). Compensation techniques exist but add complexity
 - **PWM duty cycle extremes are problematic** — Very narrow or very wide pulses (near 0% or 100% duty cycle) may be shorter than the minimum switching time of the output stage, causing nonlinearity or missing pulses at signal extremes
 
 ## In Practice
 
 - A PWM output that shows jitter on the edges (visible on oscilloscope) indicates clock noise limiting resolution
-- Audio from a Class-D amplifier that sounds harsh at low levels may have dead-time distortion — check for crossover artifacts
+- Audio from a Class-D amplifier that is clean when very quiet but harsh at low to moderate levels may have dead-time distortion — measure distortion against output level and look for a sudden rise
 - A PDM microphone that produces noise or distortion likely has inadequate decimation filtering in the receiver
 - EMI problems that correlate with audio or motor activity often trace to PWM switching harmonics

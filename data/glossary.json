@@ -1008,7 +1008,7 @@
   },
   {
     "term": "Class AB bias",
-    "definition": "Bias scheme for push-pull output stages that keeps a small idle current flowing to eliminate crossover distortion.",
+    "definition": "Bias scheme for push-pull output stages that keeps a small idle current flowing to reduce crossover distortion.",
     "anchor": "class-ab-bias",
     "aliases": [
       "Class AB"

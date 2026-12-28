@@ -25,7 +25,9 @@ The quiescent current through the output devices is typically 10-50mA — enough
 
 ## What It Solves
 
-**Crossover distortion is gone.** With both transistors conducting at idle, there's no dead zone at zero crossing. The output waveform transitions smoothly from NPN conduction to PNP conduction without the kink. Small signals are amplified cleanly because both devices are active.
+**Crossover distortion is greatly reduced.** With both transistors conducting at idle, there's no dead zone at zero crossing. The output waveform transitions much more smoothly from NPN conduction to PNP conduction, and small signals are amplified far more cleanly because both devices are active.
+
+It is not gone. The stage's gain still changes slightly as one transistor hands over to the other, and no practical bias setting removes that completely. Global feedback reduces what remains, though less effectively at high frequencies, where there is less loop gain. [Class AB](https://applied-ee.github.io/audio-power-amplifiers/docs/architectures/class-ab/) in *Audio Power Amplifiers* puts numbers on it.
 
 **Efficiency stays high.** The quiescent current is small — milliamps, not amps. At full power, the efficiency is nearly identical to Class B (approaching 78.5% theoretical). At idle, power dissipation is modest: P_idle = V_CC × I_Q, where I_Q is the small bias current.
 
@@ -61,7 +63,7 @@ Small resistors (0.1-0.47Ω) in series with each output transistor's emitter. Th
 
 Emitter resistors are the single most important protection against thermal runaway. They also help balance current sharing when multiple output devices are paralleled for higher power.
 
-The tradeoff: R_E wastes a small amount of power and slightly reduces the maximum output swing. Typical values are chosen so the voltage drop at full current is 50-200mV — a minor sacrifice.
+The tradeoff: R_E wastes a small amount of power and slightly reduces the maximum output swing. At idle the drop is only tens of millivolts or less, but at full current it is much larger. At 100 W into 8 Ω the peak current is 5 A, so 0.1 Ω drops 0.5 V and 0.47 Ω drops about 2.4 V. That comes directly off the available swing, which is one reason to keep the value low.
 
 ### Temperature-Tracking Bias
 

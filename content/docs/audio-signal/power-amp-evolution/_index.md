@@ -31,7 +31,7 @@ This is how real circuit design works. Nobody sat down and invented the Class-AB
 
 - **[Class B Push-Pull]({{< relref "class-b-push-pull" >}})** — Split the job between two transistors. Efficiency jumps, but now there's a dead zone.
 
-- **[Class AB Output Stage]({{< relref "class-ab-output-stage" >}})** — Bias the output transistors slightly on to kill crossover distortion — then wrestle with thermal stability.
+- **[Class AB Output Stage]({{< relref "class-ab-output-stage" >}})** — Bias the output transistors slightly on to tame crossover distortion — then wrestle with thermal stability.
 
 - **[The Complete Linear Architecture]({{< relref "complete-linear-architecture" >}})** — Differential pair, voltage amplifier stage, driver, output: the multi-stage topology that dominates discrete analog amp design.
 

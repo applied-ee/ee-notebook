@@ -70,7 +70,13 @@ The LC filter is not trivial:
 
 ### Dead Time Distortion
 
-To prevent both MOSFETs from being on simultaneously (shoot-through), a small dead time is inserted between turn-off of one device and turn-on of the other. During dead time, the current flows through the body diode of one MOSFET, and the output voltage is not what the PWM signal commanded. This is analogous to crossover distortion in Class AB — and it's worst at low signal levels.
+To prevent both MOSFETs from being on simultaneously (shoot-through), a small dead time is inserted between turn-off of one device and turn-on of the other. During dead time, the current flows through the body diode of one MOSFET, and the output voltage is not what the PWM signal commanded. The error flips sign with the output current, so it resembles crossover distortion in Class AB. The difference is *where* it appears:
+
+- **Very low levels** — While the audio current is smaller than half the inductor's peak-to-peak ripple current, the total current reverses in every switching cycle. The inductor then moves the output to the correct rail by itself at both edges, and the error largely cancels.
+- **Just above that point** — The cancellation stops, and the error is at its largest relative to the signal. This is the worst case.
+- **High levels** — The error stays about the same size while the signal grows, so its percentage falls.
+
+A design with little ripple current has only a small clean region, so its distortion sets in at a much lower level and looks more like classic crossover distortion. International Rectifier's application note [AN-1071](https://catedra.ing.unlp.edu.ar/electrotecnia/electronicos2/download/Notas/an-1071.pdf) (pages 9–10) describes the three regions, and [Class D Subsystems](https://applied-ee.github.io/audio-power-amplifiers/docs/anatomy/class-d-subsystems/) in *Audio Power Amplifiers* works through an example.
 
 Modern designs mitigate dead time distortion with feedback, dead time correction circuits, or self-oscillating modulator topologies that inherently compensate.
 

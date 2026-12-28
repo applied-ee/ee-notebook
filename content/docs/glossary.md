@@ -603,7 +603,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 **Clapp oscillator** — Variant of the Colpitts oscillator with improved frequency stability via an additional series capacitor in the tank.
 
 <a id="class-ab-bias"></a>
-**Class AB bias** — Bias scheme for push-pull output stages that keeps a small idle current flowing to eliminate crossover distortion.
+**Class AB bias** — Bias scheme for push-pull output stages that keeps a small idle current flowing to reduce crossover distortion.
 
 <a id="class-d-amplifier"></a>
 **Class-D amplifier** — Switching audio amplifier using PWM or PDM output stage at 85-95% efficiency; transistors operate fully on or off.
