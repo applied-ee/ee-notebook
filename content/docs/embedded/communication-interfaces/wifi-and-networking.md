@@ -2,10 +2,10 @@
 title: "WiFi & Networking"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # WiFi & Networking
@@ -30,7 +30,7 @@ The MAC peripheral uses DMA extensively — both transmit and receive paths use 
 
 ### PHY Management
 
-The MAC communicates with the PHY for configuration and status via MDIO (Management Data Input/Output), a low-speed serial interface separate from the data path. Through MDIO, firmware can read the link status, negotiate speed and duplex, and configure PHY features. Auto-negotiation (which happens in the PHY hardware) determines whether the link runs at 10 or 100 Mbps, full or half duplex. Firmware needs to detect the negotiated speed and configure the MAC accordingly — a mismatch causes no communication.
+The MAC communicates with the PHY for configuration and status via MDIO (Management Data Input/Output), a low-speed serial interface separate from the data path. Through MDIO, firmware can read the link status, negotiate speed and duplex, and configure PHY features. Auto-negotiation (which happens in the PHY hardware) determines whether the link runs at 10 or 100 Mbps, full or half duplex. Firmware needs to detect the negotiated speed and configure the MAC accordingly — a speed mismatch means no communication, while a duplex mismatch is sneakier: the link works, but slowly and with errors under load.
 
 ## WiFi
 
@@ -42,7 +42,7 @@ WiFi on an MCU comes in two forms, similar to Bluetooth:
 
 Advantages: works with any MCU, no networking stack needed on the host MCU, radio certification handled by the module vendor. Disadvantages: AT command interfaces are limited and fragile, latency from the serial interface, debugging is difficult (the module is a black box), throughput limited by the UART/SPI link speed.
 
-**Integrated SoC** — The ESP32 is the dominant example: it has WiFi and Bluetooth radios integrated with dual Cortex-level processors. The WiFi stack runs on the same chip as the application. Nordic's nRF7002 is a WiFi companion chip. STM32 doesn't have integrated WiFi but pairs with external modules.
+**Integrated SoC** — The ESP32 is the dominant example: it has WiFi and Bluetooth radios integrated with one or two 32-bit Xtensa LX6 cores (not ARM). The WiFi stack runs on the same chip as the application. Nordic's nRF7002 is a WiFi companion chip. STM32 doesn't have integrated WiFi but pairs with external modules.
 
 With an integrated SoC, the application has direct access to the network stack (sockets, HTTP client libraries, MQTT). Throughput is higher and latency is lower than the AT command approach. But the firmware is more complex — managing a real-time network stack alongside application code.
 
@@ -50,9 +50,9 @@ With an integrated SoC, the application has direct access to the network stack (
 
 **Association and authentication** — Before the MCU can send data, it must associate with an access point and complete the WPA2/WPA3 handshake. This takes 1-5 seconds typically. If the AP goes away (power cycle, roaming), the MCU must detect the disconnection and reassociate. Robust WiFi firmware needs a state machine handling: scanning, associating, authenticating, getting DHCP, connected, disconnected/reconnecting. Most example code skips the reconnection handling.
 
-**Provisioning** — How does the MCU learn the SSID and password? Hardcoding works for development but not for products. Common approaches: BLE provisioning (use Bluetooth to configure WiFi credentials — ESP32 supports this), WPS, SmartConfig (phone app encodes credentials in WiFi packet timing), SoftAP mode (MCU creates its own AP, user connects and enters credentials via a web page). Each has tradeoffs in user experience, security, and implementation complexity.
+**Provisioning** — How does the MCU learn the SSID and password? Hardcoding works for development but not for products. Common approaches: BLE provisioning (use Bluetooth to configure WiFi credentials — ESP32 supports this), WPS, SmartConfig (phone app encodes credentials in the lengths of WiFi packets), SoftAP mode (MCU creates its own AP, user connects and enters credentials via a web page). Each has tradeoffs in user experience, security, and implementation complexity.
 
-**Power consumption** — WiFi radios draw 80-200 mA when transmitting. For battery-powered devices, WiFi must be duty-cycled aggressively or used only for periodic bursts of communication. WiFi modem-sleep and light-sleep modes help but add reconnection latency. Deep sleep with WiFi off is the lowest power option but requires full reassociation on wake (1-5 seconds). For always-connected low-power applications, BLE is usually a better choice.
+**Power consumption** — WiFi radios draw a lot when transmitting: the ESP32 datasheet lists 180-240 mA depending on mode, about 100 mA when receiving, and recommends a supply that can deliver 500 mA. For battery-powered devices, WiFi must be duty-cycled aggressively or used only for periodic bursts of communication. WiFi modem-sleep and light-sleep modes help but add reconnection latency. Deep sleep with WiFi off is the lowest power option but requires full reassociation on wake (1-5 seconds). For always-connected low-power applications, BLE is usually a better choice.
 
 **TLS/SSL** — Connecting to cloud services (AWS IoT, MQTT brokers, HTTPS APIs) requires TLS encryption. This needs a TLS library (mbedTLS is common in embedded), certificate storage, and significant RAM for the TLS session (10-40 KB). The TLS handshake itself is CPU-intensive and can take seconds on a slower MCU. Certificate management (expiration, root CA updates) is an ongoing operational concern that firmware developers often underestimate.
 
@@ -84,7 +84,7 @@ Whether using Ethernet or WiFi, the software layers above the link are the same:
 - **lwIP is not thread-safe by default** — Calling lwIP functions from multiple threads or interrupt contexts without proper locking causes memory corruption and crashes
 - **WiFi reconnection is an application responsibility** — The WiFi stack reports disconnection, but reassociation, DHCP, and re-establishing application connections are firmware's job
 - **ESP32 AT firmware version mismatches** — AT command sets change between versions. A command may not exist or have different parameters on different firmware
-- **DNS can fail silently** — If DHCP provides an unreachable DNS server, hostname resolution fails and TCP connections time out
+- **DNS can fail silently** — If DHCP provides an unreachable DNS server, hostname resolution fails and the connection is never even attempted. Unless the DNS error is reported separately, it looks like the server is not answering
 - **Ethernet cable detection is not instant** — Auto-negotiation takes 1-3 seconds after power-on. Sending immediately after initialization fails
 - **WiFi throughput depends on conditions** — Real throughput (1-5 Mbps typical for ESP32) is far below theoretical maximums due to signal strength, interference, and processing overhead
 
@@ -93,5 +93,5 @@ Whether using Ethernet or WiFi, the software layers above the link are the same:
 - Ethernet that fails after reset but works after a delay has PHY initialization timing issues
 - Random crashes or memory corruption in networked RTOS applications often trace to lwIP thread-safety violations
 - WiFi devices that work initially but fail to reconnect after AP restart lack proper reconnection handling
-- TCP connections to cloud services that time out while UDP works suggest DNS resolution failure
+- A cloud service that can be reached by IP address but not by name points to DNS resolution failure
 - WiFi throughput that is much lower than expected may be limited by signal strength, interference, or MCU processing — not the radio

@@ -2,10 +2,10 @@
 title: "USB"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # USB
@@ -35,7 +35,7 @@ USB defines several speed grades, and the practical implications for MCU work ar
 
 **Full Speed (12 Mbps)** — This is the workhorse for MCU USB. Most Cortex-M MCUs with USB support include a full-speed PHY on-chip. CDC virtual serial ports, HID devices, and even mass storage all work fine at full speed. The actual throughput for bulk transfers is typically 800-900 KB/s after protocol overhead — plenty for most embedded applications.
 
-**High Speed (480 Mbps)** — Needed for applications that move substantial data: audio interfaces with many channels, fast data acquisition, or anything approaching real-time video. Most MCUs do not have a high-speed PHY on-chip. Getting high speed usually means either a specific MCU family (STM32H7 and some NXP RT parts have an integrated HS PHY) or an external PHY connected via the ULPI (UTMI+ Low Pin Interface) bus, which consumes a lot of pins and requires careful PCB layout.
+**High Speed (480 Mbps)** — Needed for applications that move substantial data: audio interfaces with many channels, fast data acquisition, or anything approaching real-time video. Most MCUs do not have a high-speed PHY on-chip. Getting high speed usually means either a specific MCU family (the STM32F723/F733 and some NXP RT parts have an integrated HS PHY; the STM32H743, despite its high-speed controller, does not) or an external PHY connected via the ULPI (UTMI+ Low Pin Interface) bus, which consumes a lot of pins and requires careful PCB layout.
 
 For most embedded projects, full speed is the right choice. It is simple, well-supported, and the on-chip PHY means no external components beyond the USB connector and a few passives.
 
@@ -87,11 +87,11 @@ Device classes define how the device behaves after enumeration. The most common 
 
 **MSC (Mass Storage Class)** — Makes the device appear as a removable drive. Requires a block-level storage backend (SD card, flash). MSC implements the SCSI command set over USB bulk transfers, which sounds intimidating but USB stack libraries handle the protocol layer. The main firmware responsibility is providing read/write block callbacks to the storage medium.
 
-**UAC (USB Audio Class)** — Makes the device appear as a sound card. Uses isochronous transfers to stream audio data. UAC1 is simpler and widely supported; UAC2 supports higher sample rates and bit depths but requires drivers on Windows (macOS and Linux support it natively). Audio class is significantly more complex than CDC or HID because of the real-time constraints and the clock synchronization between the USB frame rate and the audio sample clock. I have not built a UAC device yet, but it is on my list — it seems like the natural next step for audio DSP projects.
+**UAC (USB Audio Class)** — Makes the device appear as a sound card. Uses isochronous transfers to stream audio data. UAC1 is simpler and widely supported; UAC2 supports higher sample rates and bit depths. macOS and Linux support it natively, and Windows has included a driver since Windows 10 release 1703; older versions need a vendor driver. Audio class is significantly more complex than CDC or HID because of the real-time constraints and the clock synchronization between the USB frame rate and the audio sample clock. I have not built a UAC device yet, but it is on my list — it seems like the natural next step for audio DSP projects.
 
 **Vendor-Specific** — A custom protocol where the device does not conform to any standard class. The device uses vendor-specific interface descriptors and defines its own endpoint layout and data format. The downside: the host needs a custom driver (or uses a generic USB library like libusb). This is the right choice when no standard class fits, but the need for host-side software makes it less convenient than using a standard class.
 
-**Composite Devices** — A single USB device that presents multiple classes simultaneously. For example, CDC + MSC (serial console and mass storage on the same device) or CDC + HID. The device descriptor sets the class to 0x00 (defined at interface level), and each interface has its own class. Composite devices require more endpoints and more careful descriptor layout, but USB stack libraries like TinyUSB make this manageable. I have used CDC + MSC composite devices for data loggers where both a serial debug console and the ability to read log files as a mass storage device are needed.
+**Composite Devices** — A single USB device that presents multiple classes simultaneously. For example, CDC + MSC (serial console and mass storage on the same device) or CDC + HID. For single-interface functions, the device descriptor sets the class to 0x00 (defined at interface level), and each interface has its own class. A function that spans two interfaces, such as CDC, also needs an Interface Association Descriptor (IAD) to tie them together. The device class must then be 0xEF, subclass 0x02, protocol 0x01, or Windows does not group the interfaces properly. Composite devices require more endpoints and more careful descriptor layout, but USB stack libraries like TinyUSB make this manageable. I have used CDC + MSC composite devices for data loggers where both a serial debug console and the ability to read log files as a mass storage device are needed.
 
 ### Clock Requirements
 
@@ -123,7 +123,7 @@ USB provides power as well as data, and the power specifications interact with f
 
 **Self-powered** devices have their own power supply and do not draw significant current from VBUS. The configuration descriptor has a flag for this. A device can also support both modes (self-powered with bus-powered fallback).
 
-**USB-C and Power Delivery (PD)** — USB-C connectors and the USB PD protocol allow negotiation of higher voltages (up to 20V) and currents (up to 5A), but this is a separate protocol layer (communicated over the CC pins) and is mostly out of scope for basic MCU USB device work. Some MCUs (STM32G0, STM32G4) include USB PD controllers, but implementing PD is a project in itself. For most embedded USB devices, the 5V/500mA from a standard USB port is sufficient.
+**USB-C and Power Delivery (PD)** — USB-C connectors and the USB PD protocol allow negotiation of higher voltages (up to 20V, or 48V with Extended Power Range) and currents (up to 5A), but this is a separate protocol layer (communicated over the CC pins) and is mostly out of scope for basic MCU USB device work. Some MCUs (STM32G0, STM32G4) include USB PD controllers, but implementing PD is a project in itself. For most embedded USB devices, the 5V/500mA from a standard USB port is sufficient.
 
 ## DMA and USB
 
@@ -144,7 +144,7 @@ The details are MCU-specific. On some STM32 parts, the USB peripheral has its ow
 
 - **USB enumeration failures are hard to diagnose from the device side** — The host controls enumeration. If the device responds incorrectly, the host gives up with only "unknown device" feedback. A USB protocol analyzer is the proper debug tool
 - **USB clock accuracy is a hard requirement** — The plus or minus 0.25% tolerance for the 48 MHz USB clock is not negotiable. Internal RC oscillators drifting outside this range cause intermittent failures
-- **Suspend and resume handling is not optional** — If device firmware ignores suspend, some hosts will eventually disconnect the device. Many USB stack examples stub out suspend handling
+- **Suspend and resume handling is not optional** — After 3 ms without bus activity, a device has to go into suspend and draw no more than 2.5 mA from VBUS. Firmware that ignores this breaks the specification, drains a sleeping laptop, and may be cut off by the host. Many USB stack examples stub out suspend handling
 - **Windows CDC requires driver installation on older versions** — On Windows 7 and 8, a `.inf` file is needed for CDC devices. Windows 10 and later recognize them automatically
 - **Endpoint buffer management is trickier than it looks** — USB endpoint buffers are small (often 64 bytes). If firmware takes too long to drain buffers, throughput drops dramatically
 - **USB-C connectors need CC resistors for USB 2.0** — Without 5.1k pull-down resistors on each CC pin, a USB-C host may not provide VBUS

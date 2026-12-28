@@ -2,10 +2,10 @@
 title: "I2S"
 weight: 65
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated, reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # I2S
@@ -54,9 +54,9 @@ I2S configuration involves three interlocking clock decisions:
 
 **Master clock (MCLK).** Many audio codecs require a master clock — typically 256 times the sample rate (256×fs). At 48 kHz, that is 12.288 MHz. Some MCUs have a dedicated MCLK output pin driven from the I2S PLL; others cannot generate MCLK at all, requiring an external oscillator. Whether the codec needs MCLK is the first thing to check in its datasheet — without it, the codec's internal clock synthesizer may not lock, and the device produces silence or noise.
 
-**Bit clock (BCLK / SCK).** The clock that shifts each audio bit. The rate is sample rate × bit depth × number of channels. For 48 kHz, 16-bit stereo: 48000 × 16 × 2 = 1.536 MHz. For 32-bit: 3.072 MHz. The MCU's I2S peripheral derives BCLK from its PLL or peripheral clock, and the divisors must produce an exact frequency — audio is unforgiving of clock error. Even small fractional errors cause audible artifacts (clicks, drift, pitch shift). STM32 parts with a dedicated I2S PLL can hit exact audio rates; parts without one may struggle with certain sample rate / bit depth combinations.
+**Bit clock (BCLK / SCK).** The clock that shifts each audio bit. The rate is sample rate × bit depth × number of channels. For 48 kHz, 16-bit stereo: 48000 × 16 × 2 = 1.536 MHz. For 32-bit: 3.072 MHz. The MCU's I2S peripheral derives BCLK from its PLL or peripheral clock, and the divisors must produce an exact frequency — but how much an error matters depends on who follows whom. If the codec runs from the MCU's clocks, a small error only shifts the pitch (0.1% is under 2 cents, which is inaudible). If audio passes between two clocks that are not locked together, such as a USB host or a second codec, even a few ppm makes a buffer slowly fill or drain, and samples get dropped or repeated: a click at regular intervals. STM32 parts with a dedicated I2S PLL can hit exact audio rates; parts without one may struggle with certain sample rate / bit depth combinations.
 
-**Word select (WS / LRCK).** Toggles at the sample rate to indicate left or right channel. In standard I2S format, the data is delayed by one BCLK cycle after the WS transition. In left-justified or right-justified formats, the alignment is different. The MCU and codec must agree on the format — a mismatch produces audio in the wrong channel, shifted by one sample, or completely garbled depending on how far off the alignment is.
+**Word select (WS / LRCK).** Toggles at the sample rate to indicate left or right channel. In standard I2S format, the data is delayed by one BCLK cycle after the WS transition. In left-justified or right-justified formats, the alignment is different. The MCU and codec must agree on the format — a mismatch produces swapped channels, data shifted by one bit (wrong level or harsh distortion), or completely garbled audio depending on how far off the alignment is.
 
 ## Master vs Slave
 
@@ -81,12 +81,12 @@ DMA with double-buffering (ping-pong) is the standard approach: while DMA fills 
 
 - **I2S format mismatch produces shifted or swapped audio** — Standard I2S delays data by one BCLK after the WS edge; left-justified does not. Both sides must use exactly the same format
 - **Missing MCLK causes silent failure** — Many codecs need a master clock to run their internal PLLs. If MCLK is absent or the wrong frequency, the codec may respond on its control interface but produce no audio output
-- **I2S clock accuracy matters audibly** — A PLL that cannot produce an exact audio bit clock introduces periodic phase errors that manifest as clicks, pops, or pitch drift
+- **Two unlocked audio clocks cause clicks** — A slightly wrong bit clock on its own only shifts the pitch. When the source and the output run from separate clocks, the difference adds up until a sample has to be dropped or repeated
 - **I2S DMA underrun causes audible glitches** — If DMA does not deliver the next buffer in time, the I2S peripheral repeats the last sample or outputs zeros, producing clicks or dropouts
 
 ## In Practice
 
-- Audio in the wrong channel or shifted by one sample indicates I2S format mismatch — verify standard vs. left-justified vs. right-justified setting
+- Audio in the wrong channel, at half level, or harshly distorted (data shifted by one bit) indicates I2S format mismatch — verify standard vs. left-justified vs. right-justified setting
 - A codec that configures correctly (I2C responds, registers read back as expected) but produces no audio likely lacks MCLK or has the wrong frequency
-- Clicks or pops that occur at regular intervals suggest I2S clock inaccuracy — verify the bit clock frequency with a scope
+- Clicks or pops that occur at regular intervals suggest two clocks that are not locked together — watch whether the buffer level drifts, or measure both sample rates with a frequency counter (the difference is usually too small to see on a scope)
 - Dropouts during playback that correlate with other system activity indicate DMA underrun from interrupt latency — reduce other interrupt priorities or increase buffer size
