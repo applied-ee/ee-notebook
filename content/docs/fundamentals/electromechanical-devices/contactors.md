@@ -2,17 +2,20 @@
 title: "Contactors"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Contactors
 
 A contactor is a heavy-duty relay designed for switching high-power loads — primarily motors, heating elements, and mains distribution circuits. The operating principle is the same as a relay (coil energizes, armature moves, contacts close), but everything is scaled up: larger contacts, stronger springs, heavier armatures, and arc suppression mechanisms that relays don't need.
 
-If a relay is a light switch, a contactor is a circuit breaker that can be actuated remotely.
+If a relay is a light switch, a contactor is a heavy-duty switch that can be actuated remotely.
+
+> [!WARNING]
+> **A contactor is a switch. It is not a circuit breaker, and it is not a safe disconnect.** It doesn't detect overcurrent, and trying to break a short circuit can weld or destroy it, so it needs a fuse or breaker upstream. An open contactor doesn't make the load safe to work on either: contacts can weld shut, and the control and auxiliary circuits may still be live. Before touching anything, switch off and lock out an upstream disconnect, then measure that the circuit is dead.
 
 ## Where Contactors Live
 
@@ -39,7 +42,7 @@ This is the critical difference between contactors and relays. At high currents 
 Contactors use several mechanisms to manage arcs:
 
 - **Arc chutes** — A stack of metal plates near the contacts. The arc is drawn into the chute by magnetic force and thermal convection, where it's stretched across multiple gaps and cooled until it can no longer sustain itself. This is the primary arc suppression method in AC contactors
-- **Magnetic blowout coils** — A coil in series with the contacts creates a magnetic field that deflects the arc into the arc chute. Used in DC contactors where arcs are harder to extinguish (no zero crossing)
+- **Magnetic blowout coils** — A coil in series with the contacts creates a magnetic field that deflects the arc into the arc chute. Used in DC contactors where arcs are harder to extinguish (no zero crossing). DC contactors often use permanent magnets for this, which makes many of them **polarized**: the current has to flow in the marked direction. Wired backwards, the arc is pushed the wrong way and the breaking capacity drops sharply. One EV contactor is rated 600 A at 450 V forward but only 300 A at 200 V in reverse. Circuits that charge and discharge need a contactor rated for both directions
 - **Contact gap** — Contactors open with a larger gap than relays (several millimeters to centimeters), making it harder for the arc to sustain
 - **Contact material** — Silver alloys (silver-cadmium oxide, silver-tin oxide) resist arc erosion better than pure silver. The contact material choice affects the contactor's electrical life at rated load
 
@@ -80,13 +83,13 @@ The most common contactor application. Basic patterns:
 
 ### Direct-On-Line (DOL)
 
-The simplest arrangement. The contactor connects the motor directly to the supply. Inrush current is 6-8× the full-load current. Acceptable for small motors (up to a few kW on most supply systems), but the voltage dip from high inrush can upset other equipment on the same supply.
+The simplest arrangement. The contactor connects the motor directly to the supply, through an **overload relay** that trips when the motor draws too much current for too long. The overload relay is essential: a stalled motor without one will burn. Fuses or a breaker upstream cover short circuits. Inrush current is 6-8× the full-load current. Acceptable for small motors (up to a few kW on most supply systems), but the voltage dip from high inrush can upset other equipment on the same supply.
 
 ### Star-Delta Starting
 
-Two contactors and a timer. The motor starts in star (wye) connection — the voltage across each winding is reduced by √3, and the starting current is reduced to about 1/3 of DOL inrush. After a timed interval, the contactors switch the motor to delta connection for normal running.
+Three contactors (main, star, and delta), a timer, and an overload relay. The motor starts in star (wye) connection — the voltage across each winding is reduced by √3, and the starting current is reduced to about 1/3 of DOL inrush. The starting torque also falls to about 1/3, so this suits motors that start lightly loaded. After a timed interval, the contactors switch the motor to delta connection for normal running.
 
-The transition from star to delta is open — both contactors are briefly off while switching. The motor is briefly disconnected from the supply and may slip in speed. When the delta contactor closes, there can be a secondary current transient. Closed-transition starters (which briefly connect a resistor during the switchover) reduce this, at the cost of a third contactor.
+The transition from star to delta is open — the star and delta contactors are briefly both off while switching. They must be interlocked, because closing both shorts the supply. The motor is briefly disconnected from the supply and may slip in speed. When the delta contactor closes, there can be a secondary current transient. Closed-transition starters (which briefly connect a resistor during the switchover) reduce this, at the cost of a fourth contactor.
 
 ### Reversing
 
@@ -120,4 +123,4 @@ Both levels are required. Electrical interlocking alone can fail if a contactor 
 - A contactor that hums loudly or chatters has insufficient coil voltage or a stuck armature
 - Contacts that won't release indicate welding — check the load for inrush conditions
 - An AC coil that overheats quickly suggests the armature is jammed and can't close
-- A contactor that works sometimes indicates marginal coil voltage — measure at the coil terminals during operation
+- A contactor that works sometimes indicates marginal coil voltage — measure at the coil terminals during operation, treating them as mains unless the coil is known to be low-voltage

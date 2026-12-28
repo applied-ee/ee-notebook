@@ -2,10 +2,10 @@
 title: "Speakers & Buzzers"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Speakers & Buzzers
@@ -40,14 +40,14 @@ This matters for amplifier design. An amplifier driving an 8 Ω speaker doesn't 
 - Speaker wires have resistance. At high currents (low impedance speakers, long runs), the wire resistance becomes a significant fraction of the load, reducing power delivered and degrading damping
 - DC on a speaker is destructive — it displaces the cone to one extreme and heats the voice coil without producing useful sound. Amplifier output coupling capacitors or DC servo circuits prevent this
 
-**Class D amplifiers** drive speakers with a high-frequency PWM signal that's filtered by the speaker's inductance. The speaker itself acts as part of the low-pass filter. Efficient (90%+), compact, and now standard in everything from Bluetooth speakers to automotive audio.
+**Class D amplifiers** drive speakers with a high-frequency PWM signal. Most use an LC filter between the amplifier and the speaker. Low-power "filterless" designs, with short speaker leads, rely on the speaker's own inductance instead. Efficient (90%+), compact, and now standard in everything from Bluetooth speakers to automotive audio.
 
 ### Small Speakers and Microcontroller Audio
 
 For embedded projects and alerts, small speakers (20-50 mm) driven directly or through a simple transistor amplifier are common:
 
 - A GPIO pin through a series resistor can drive a small speaker for simple tones, but the output is quiet and the square wave sounds harsh
-- A basic transistor driver (NPN or MOSFET) switching a speaker between supply and ground produces louder output
+- A basic transistor driver (NPN or MOSFET) switching a speaker between supply and ground produces louder output. Put a capacitor in series, or make sure the pin rests in the off state: 5 V across 8 Ω is 3 W of DC, enough to burn out a small speaker. A speaker connected directly to the switch also needs a flyback diode
 - For voice or music playback, a DAC or PWM output through a small Class D amplifier IC is the practical approach. I2S audio codecs handle this cleanly
 
 ## Piezoelectric Buzzers
@@ -80,8 +80,8 @@ Some piezo buzzers have a third terminal — a feedback electrode that outputs a
 
 A small electromagnet drives a steel diaphragm or armature at its resonant frequency, similar in principle to a relay but optimized for continuous vibration rather than a single actuation.
 
-- Simpler drive than piezo (just DC — the mechanism self-oscillates, or contains an internal oscillator)
-- Lower impedance than piezo — draws more current (tens of mA vs. the microamps a piezo draws at audio frequencies)
+- The active kind needs only DC, because it contains an oscillator or interrupts itself. The passive kind is just a coil and diaphragm: it needs a square wave near its resonant frequency, a transistor, and a flyback diode
+- Lower impedance than piezo — draws more current (tens of mA, vs. a few mA at most for a small piezo at a few volts)
 - Louder at low frequencies than piezo elements of similar size
 - Used where a distinctive buzzing or clicking alert is needed rather than a tonal beep
 
