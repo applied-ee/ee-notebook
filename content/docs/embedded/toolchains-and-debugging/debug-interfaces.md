@@ -2,10 +2,10 @@
 title: "Debug Interfaces"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Debug Interfaces
@@ -43,7 +43,7 @@ SWD is ARM's 2-wire alternative to JTAG, designed specifically for Cortex-M. It 
 
 Two pins versus five is a significant advantage on pin-constrained MCUs. SWD also supports an optional third pin, **SWO** (Serial Wire Output), which provides trace output through the ITM — see [Observability]({{< relref "observability" >}}) for how SWO is used for non-intrusive logging.
 
-SWD is the standard debug interface for Cortex-M. Every modern ARM debug probe supports it, and most Cortex-M development boards expose an SWD header (sometimes labeled as the "debug" or "programming" header). The 10-pin Cortex Debug Connector is the standard pinout, though many boards use a smaller 2x5 1.27mm header.
+SWD is the standard debug interface for Cortex-M. Every modern ARM debug probe supports it, and most Cortex-M development boards expose an SWD header (sometimes labeled as the "debug" or "programming" header). The standard is the 10-pin Cortex Debug Connector, a small 2x5 header with 1.27 mm pitch. Older boards use the 20-pin ARM JTAG header with 2.54 mm pitch, and many hobby boards just bring the signals out to a plain pin row.
 
 ## Debug Probes
 
@@ -71,7 +71,7 @@ Hardware breakpoints work everywhere — flash, SRAM, external memory. The limit
 
 A software breakpoint replaces the instruction at the target address with a special breakpoint instruction (`BKPT` on ARM). When the CPU executes it, it halts. The debugger then restores the original instruction when execution continues.
 
-This requires the memory to be writable at runtime, which means software breakpoints work in SRAM but not in flash (on most MCUs, flash cannot be written without an erase-program cycle). Since most code runs from flash, software breakpoints are rarely usable on Cortex-M. Some probes work around this by using the FPB to remap flash addresses to SRAM patches, but this is limited and probe-dependent.
+This requires the memory to be writable at runtime, which means software breakpoints work in SRAM but not in flash (on most MCUs, flash cannot be written without an erase-program cycle). Since most code runs from flash, software breakpoints are rarely usable on Cortex-M. Some probes get around this by rewriting the flash page with the breakpoint instruction in it. J-Link does this ("flash breakpoints") and allows any number of them, at the cost of some delay and flash wear.
 
 In practice, 4-8 breakpoints are available. This is enough most of the time, but it requires a different debugging style than desktop development — breakpoints cannot be casually scattered everywhere. Set them deliberately, and remove them when done with a section of code.
 
@@ -79,9 +79,9 @@ In practice, 4-8 breakpoints are available. This is enough most of the time, but
 
 Watchpoints (also called data breakpoints) halt the CPU when a specific memory address is read from or written to. The Cortex-M Data Watchpoint and Trace (DWT) unit provides 2-4 watchpoint comparators.
 
-Watchpoints are invaluable for a specific class of bugs: "something is corrupting this variable, and I do not know what." Set a watchpoint on the variable's address, and the CPU halts at the exact instruction that writes to it. Without watchpoints, the alternative is to audit every pointer access and every array bounds check manually. I have spent hours tracking down a corruption bug that a watchpoint found in seconds.
+Watchpoints are invaluable for a specific class of bugs: "something is corrupting this variable, and I do not know what." Set a watchpoint on the variable's address, and the CPU halts right after the write. The halt is not exact: the instruction responsible is usually one or a few before the one the debugger shows. Without watchpoints, the alternative is to audit every pointer access and every array bounds check manually. I have spent hours tracking down a corruption bug that a watchpoint found in seconds.
 
-Watchpoints can trigger on read, write, or both. They can also trigger on a specific data value on some implementations, though this is less common on Cortex-M.
+Watchpoints can trigger on read, write, or both. They can also trigger on a specific data value on some implementations: on the Cortex-M3, one of the comparators can do this.
 
 ## Single-Stepping and Register Inspection
 
@@ -106,7 +106,7 @@ Semihosting also fails silently if no debugger is attached. On some implementati
 
 Segger's RTT is a better answer to the "I want `printf` over the debug probe" problem. RTT uses a shared memory buffer in SRAM. The firmware writes log data into the buffer using normal memory writes (no CPU halt). The debug probe reads the buffer contents in the background using the debug access port. The CPU never stops.
 
-RTT achieves throughput of several hundred KB/s with negligible CPU overhead. The tradeoff is that it requires a Segger J-Link (or a CMSIS-DAP probe with RTT support) and the RTT library linked into the firmware. For development-time logging, it is dramatically better than semihosting or UART in practice.
+RTT achieves throughput of several hundred KB/s with negligible CPU overhead. The tradeoff is that it requires a debug probe to stay connected and the RTT library linked into the firmware. A Segger J-Link is the native choice, but OpenOCD also supports RTT, so it works with other probes such as ST-Link and CMSIS-DAP. For development-time logging, it is dramatically better than semihosting or UART in practice.
 
 ## Debug Access in Production
 
@@ -124,7 +124,7 @@ This is intentional — it prevents competitors from reading the firmware. But i
 
 - Maintain a debug build configuration at `-O0` alongside the optimized release build for interactive debugging sessions
 - Set breakpoints deliberately and remove them when done — hardware breakpoint slots are limited (typically 4-8)
-- Use watchpoints to find memory corruption bugs quickly — set a watchpoint on the corrupted variable's address and the CPU halts at the offending instruction
+- Use watchpoints to find memory corruption bugs quickly — set a watchpoint on the corrupted variable's address and the CPU halts just after the offending instruction
 - Check the CoreDebug->DHCSR C_DEBUGEN bit before semihosting calls to prevent hard faults when no debugger is attached
 - Keep a couple of header pins broken out on every prototype board for GPIO-based timing measurements
 - Development boards are learning tools, not production references — the schematic and layout choices made for a dev board (generous decoupling, wide traces, test points everywhere) often differ from what a cost-optimized production design would use
@@ -144,6 +144,6 @@ This is intentional — it prevents competitors from reading the firmware. But i
 - Variables showing as "optimized out" in the debugger indicate the code was built with optimization — use the `-O0` debug build
 - SWO output that is garbled or absent after a clock change means the SWO prescaler needs reconfiguration to match the new CPU clock
 - A hard fault during semihosting calls indicates the firmware is running without a debugger attached
-- Firmware that builds but fails to run from flash may have exceeded the hardware breakpoint limit during a previous debug session — power cycle the target
+- Firmware that builds but fails to run from flash may be hitting a breakpoint left behind by a previous debug session, which halts or hard-faults the CPU with no debugger attached — remove all breakpoints, disconnect the probe, and power cycle the target
 - **A board where debugging requires soldering wires to BGA pads or cutting traces** is showing the consequences of insufficient debug design — the information needed for diagnosis exists inside the circuit but isn't accessible, turning a diagnosis problem into a physical access problem.
 - **A prototype that can't be debugged because the debug port shares pins with a production function** often indicates that debug accessibility was sacrificed for pin economy during design — the debug interface was available during firmware development but is unusable in the assembled prototype because the shared pins are committed to their production function.

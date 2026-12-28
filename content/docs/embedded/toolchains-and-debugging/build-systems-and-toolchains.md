@@ -2,10 +2,10 @@
 title: "Build Systems & Toolchains"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Build Systems & Toolchains
@@ -35,10 +35,10 @@ An error at any stage can masquerade as something else. A missing `volatile` qua
 Not all flags are equal. These are the ones I find myself reaching for repeatedly on Cortex-M projects:
 
 - **`-O0`** — No optimization. Variables live where expected. Stepping in the debugger follows the source line by line. Essential for debugging, but the binary is large and slow. A project that fits in flash at `-Os` may overflow at `-O0` — keep both build configurations working.
-- **`-O2` / `-Os`** — Production optimization. `-Os` optimizes for size, which is often the right choice when flash is tight. The debugger may skip lines, reorder operations, or eliminate variables entirely. If a bug disappears at `-O2`, it is almost certainly a missing `volatile` or an undefined-behavior issue in the code, not a compiler bug.
+- **`-O2` / `-Os`** — Production optimization. `-Os` optimizes for size, which is often the right choice when flash is tight. The debugger may skip lines, reorder operations, or eliminate variables entirely. If a bug only appears at `-O2`, it is almost certainly a missing `volatile` or an undefined-behavior issue in the code, not a compiler bug.
 - **`-Wall -Wextra`** — Enable the important warnings. I treat warnings as errors (`-Werror`) in CI builds. The compiler catches real bugs here: sign comparison, unused variables, implicit fallthrough in switch statements.
 - **`-ffunction-sections -fdata-sections`** paired with **`-Wl,--gc-sections`** — Places each function and global variable in its own linker section, then lets the linker discard sections that are never referenced. This is dead code elimination, and it can save significant flash on projects that pull in libraries where only a fraction of functions are used.
-- **`-mthumb`** — Selects Thumb instruction encoding, which is the standard (and often only) mode for Cortex-M. Forgetting this flag with a bare `arm-none-eabi-gcc` invocation produces ARM-mode code that the Cortex-M cannot execute.
+- **`-mthumb`** — Selects Thumb instruction encoding, which is the standard (and often only) mode for Cortex-M. GCC works this out by itself when `-mcpu=cortex-m4` (or similar) is given. Without either flag, `arm-none-eabi-gcc` produces ARM-mode code that the Cortex-M cannot execute.
 - **`-g` / `-gdwarf-4`** — Include debug information in the ELF file. This does not affect the binary flashed to the target (debug info lives in ELF sections that `objcopy` strips out), so there is no reason to omit it even in production builds. Without `-g`, the debugger cannot map addresses to source lines.
 
 ## The Linker Script
@@ -93,12 +93,12 @@ The linker's map file (`-Wl,-Map=firmware.map`) is the report card for the build
 
 When the build fails with "region FLASH overflowed" or "region SRAM overflowed," the map file shows exactly what filled up. I check the map file periodically even when the build succeeds, to catch memory usage trends before they become emergencies.
 
-Reading a map file for the first time is overwhelming — they are long and dense. Start by looking at the memory usage summary at the bottom (total flash used, total SRAM used) and the list of symbols sorted by size. The largest functions and data objects are usually the first candidates for optimization when space runs tight. Tools like `puncover` or `bloaty` can parse map files and present the data more readably, but the raw map file is always available and requires no extra tooling.
+Reading a map file for the first time is overwhelming — they are long and dense. It lists sections in address order, with no totals and no ranking. For the totals (flash used, SRAM used), add `-Wl,--print-memory-usage` to the link step, and for a list sorted by size, run `arm-none-eabi-nm --size-sort` on the ELF file. The largest functions and data objects are usually the first candidates for optimization when space runs tight. Tools like `puncover` or `bloaty` analyze the ELF file and present the data more readably, but the raw map file is always available and requires no extra tooling.
 
 ## Tips
 
 - Pin the toolchain version per project to avoid ABI mismatches when the toolchain is updated
-- Always include `-mthumb` in Cortex-M builds — forgetting it produces ARM-mode code that faults immediately
+- Always give `-mcpu` for the actual core in Cortex-M builds, and `-mthumb` with it — leaving out both produces ARM-mode code that faults immediately
 - Enable `-Wall -Wextra -Werror` in CI builds to catch real bugs at compile time
 - Use `-ffunction-sections -fdata-sections` with `-Wl,--gc-sections` together to enable dead code elimination
 - Check the map file periodically even when builds succeed to catch memory usage trends before they become emergencies
@@ -106,7 +106,7 @@ Reading a map file for the first time is overwhelming — they are long and dens
 
 ## Caveats
 
-- **Missing `-mthumb` produces ARM-mode code that faults on Cortex-M** — The Cortex-M only executes Thumb instructions. If the compiler emits ARM-mode code, the CPU faults immediately
+- **Missing `-mcpu` and `-mthumb` produces ARM-mode code that faults on Cortex-M** — The Cortex-M only executes Thumb instructions. If the compiler emits ARM-mode code, the CPU faults immediately
 - **Optimization makes bugs appear and disappear** — A bug that manifests at `-O2` but not `-O0` is almost always undefined behavior or a missing `volatile`. The optimizer is not wrong; it is exploiting freedom the C standard gives it
 - **Linker script memory sizes are not validated against hardware** — The linker has no way to know how much flash or SRAM the chip actually has. If a linker script from a different board with more memory is copied, the build succeeds and the firmware crashes
 - **Dead code elimination requires both compile and link flags** — Using `-ffunction-sections` without `--gc-sections` (or vice versa) does nothing useful. Both must be present
@@ -115,7 +115,7 @@ Reading a map file for the first time is overwhelming — they are long and dens
 
 ## In Practice
 
-- Firmware that faults immediately after flashing with a custom Makefile may be missing the `-mthumb` flag
+- Firmware that faults immediately after flashing with a custom Makefile may be missing the `-mcpu` and `-mthumb` flags
 - A bug that disappears at `-O0` and reappears at `-O2` indicates undefined behavior or missing `volatile` — not a compiler bug
 - Firmware that crashes at runtime but builds without warnings may have a linker script with incorrect memory sizes — verify against the datasheet
 - Flash usage that jumps dramatically after adding a single `printf` call indicates newlib-nano is not being used
