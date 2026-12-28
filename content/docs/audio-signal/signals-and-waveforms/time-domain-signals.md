@@ -2,10 +2,10 @@
 title: "Time-Domain Signals"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Time-Domain Signals
@@ -76,7 +76,7 @@ AC coupling (a series capacitor) removes the DC component. This is useful for me
 ## Caveats
 
 - **Crest factor surprises** — Audio and speech signals have crest factors of 10-20 dB (peak is 10-20 dB above RMS). Designing headroom based on RMS levels leads to frequent clipping. Always check peak levels
-- **Bandwidth limits shape** — A square wave only looks square if the system bandwidth is much higher than the fundamental. A 1 kHz square wave through a 5 kHz bandwidth channel looks almost sinusoidal — the harmonics that make it square have been removed
+- **Bandwidth limits shape** — A square wave only looks square if the system bandwidth is much higher than the fundamental. A 1 kHz square wave through a 5 kHz bandwidth channel comes out with rounded edges, and through a steep 2 kHz filter it comes out as a sine wave — the harmonics that make it square have been removed
 - **AC coupling hides low-frequency content** — When troubleshooting a signal that seems to have a wandering baseline, check if AC coupling is removing a low-frequency component that needs to be visible. Switch to DC coupling on the oscilloscope
 - **RMS of noise is not the peak** — Gaussian noise has occasional peaks 3-4× the RMS value. Designing signal swing based on noise RMS will clip the peaks. Use 3σ or 4σ for headroom calculations
 - **Phase matters for interference** — Two signals of the same frequency add constructively when in phase and cancel when 180° out. This is the basis of noise cancellation, balanced signaling, and many interference problems

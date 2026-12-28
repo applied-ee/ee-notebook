@@ -2,10 +2,10 @@
 title: "Noise & Signal Quality"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Noise & Signal Quality
@@ -89,7 +89,7 @@ The first stage in a signal chain dominates the system noise figure (Friis formu
 ## Caveats
 
 - **SNR specs without bandwidth are meaningless** — A "90 dB SNR" spec means nothing without knowing the measurement bandwidth. An audio DAC measured over 20 Hz-20 kHz and a wideband amplifier measured over 20 Hz-1 MHz are not comparable
-- **A-weighting inflates audio SNR numbers** — A-weighted measurements apply a filter that emphasizes frequencies where human hearing is most sensitive (~2-4 kHz) and attenuates low and very high frequencies. A-weighted SNR is always higher than unweighted. Some datasheets only give the A-weighted number
+- **A-weighting inflates audio SNR numbers** — A-weighted measurements apply a filter that emphasizes frequencies where human hearing is most sensitive (~2-4 kHz) and attenuates low and very high frequencies. A-weighted SNR is nearly always higher than unweighted. Some datasheets only give the A-weighted number
 - **Averaging reduces noise, but slowly** — Averaging N measurements improves SNR by √N (10 × log₁₀(N) dB). Getting 20 dB improvement requires 100 averages. Getting 40 dB requires 10,000 averages. This gets impractical fast
 - **Noise adds as power, not voltage** — Two uncorrelated noise sources of 1 mV RMS each produce √(1² + 1²) = 1.41 mV total, not 2 mV. Correlated signals (interference) can add as voltage in the worst case
 - **The quietest stage is not the most important** — The stage with the worst noise contribution referred to the input is what matters. A noisy gain stage followed by a quiet one is fine; a quiet first stage followed by a noisy second stage might not be — it depends on the gain distribution (see [Gain Staging]({{< relref "/docs/audio-signal/audio-systems-and-signal-chains/gain-staging" >}}))
