@@ -314,6 +314,7 @@ Every change, old text and new, with the reason and a box to tick:
 - [Design & Development](changes/2026-12-28-design.md)
 - [Retro & Legacy Systems](changes/2026-12-28-retro.md)
 - [Architecture & Abstraction](changes/2026-12-28-architecture.md)
+- [Invented measurements and formula display](changes/2026-12-28-examples-and-formulas.md)
 
 ## Findings
 
@@ -1387,13 +1388,13 @@ Found while searching for repeats or settling a lead. Not counted in the pilot r
 | Glossary: *Acid trap* | Says trapped etchant under-etches the copper. It over-etches, as on *Manufacturability Basics* | Wrong | Fixed |
 | Glossary: *Hot chassis*, *Death cap* | Describe a hot chassis as separated from the mains by a capacitor. In a transformerless set the chassis is connected directly; the death cap belongs to transformer sets ([Wikipedia, All American Five](https://en.wikipedia.org/wiki/All_American_Five)) | Unsafe | Fixed |
 | Glossary: *DTE* | Pins 3 and 2 are right for DB-9 only. On DB-25 they are swapped | Misleading | Fixed |
-| *Antenna Tuning Experiments* | Three tables of invented results shown as real: "Experimental data", "Actual (First Build)", and a commercial antenna comparison. Confirmed on 2026-12-28 that nothing in the notebook has been measured yet. The height table is now calculated, and the other two are labeled as examples | Wrong | Logged |
-| *Enclosure Effects on RF Systems* | Invented before and after figures shown as measurements, and advice "based on accumulated experience" | Misleading | Logged |
-| *RF Mistakes & Postmortems* | Six invented failures, with measured values, introduced as "not hypothetical scenarios" | Wrong | Logged |
-| *Lessons for Real Builds* | Says that every rule comes "from real builds and real frustrations". Title changed from *Lessons Learned from Real Builds* | Misleading | Logged |
-| *Practical RF Projects & Case Studies*, *SDR-Based Experiments* | Describe their pages as "actual RF builds", "real before-and-after data", and "discovered through experiments" | Misleading | Logged |
-| *Ground Planes & Counterpoise*, *Power-Up & Reset*, *Cortex-M Interrupts and the NVIC* | First-person claims of measurements that were not made: a USB cable shifting an antenna, supply ramps and startup times, and interrupt jitter | Misleading | Logged |
-| *Formula Reference* | Inline math showed as raw text in 71 places, and one display formula was broken. Hugo removed the backslashes before KaTeX ran. Fixed for the whole site in `hugo.toml`, which also restores percent signs in formulas on four audio pages | Wrong | Logged |
+| *Antenna Tuning Experiments* | Three tables of invented results shown as real: "Experimental data", "Actual (First Build)", and a commercial antenna comparison. Confirmed on 2026-12-28 that nothing in the notebook has been measured yet. The height table is now calculated, and the other two are labeled as examples | Wrong | Fixed |
+| *Enclosure Effects on RF Systems* | Invented before and after figures shown as measurements, and advice "based on accumulated experience" | Misleading | Fixed |
+| *RF Mistakes & Postmortems* | Six invented failures, with measured values, introduced as "not hypothetical scenarios" | Wrong | Fixed |
+| *Lessons for Real Builds* | Says that every rule comes "from real builds and real frustrations". Title changed from *Lessons Learned from Real Builds* | Misleading | Fixed |
+| *Practical RF Projects & Case Studies*, *SDR-Based Experiments* | Describe their pages as "actual RF builds", "real before-and-after data", and "discovered through experiments" | Misleading | Fixed |
+| *Ground Planes & Counterpoise*, *Power-Up & Reset*, *Cortex-M Interrupts and the NVIC* | First-person claims of measurements that were not made: a USB cable shifting an antenna, supply ramps and startup times, and interrupt jitter | Misleading | Fixed |
+| *Formula Reference* | Inline math showed as raw text in 71 places, and one display formula was broken. Hugo removed the backslashes before KaTeX ran. Fixed for the whole site in `hugo.toml`, which also restores percent signs in formulas on four audio pages | Wrong | Fixed |
 
 ### Open
 
@@ -1438,7 +1439,6 @@ Added by the Audio session:
 Added by the Radio session:
 
 - **Monopole impedance on a small ground plane or a few radials** (*Ground Planes & Counterpoise*, *Antenna Tuning Experiments*) — both give 40–50 Ω. Flat quarter-wave radials are often said to give about 20–25 Ω, which is why they are bent down. No source opened gives the figure.
-- **Height table** (*Antenna Tuning Experiments*) — the impedances are presented as measurements but do not follow theory in the lowest row. Only the return loss, which follows from them, was corrected. Are they real data?
 - **DDR4 and PCIe held to VSWR 1.3:1** (*Reflections, Standing Waves & VSWR*) — no source found.
 - **ADL5544 and QPA9419 figures** (*RF Amplifiers & Gain Blocks*) — the datasheets would not download.
 - **SMA power rating** (*RF Connectors & Transitions*) — sources disagree, from about 1 W to 100 W at microwave frequencies. The page now gives one and says to check.
@@ -1478,7 +1478,6 @@ Added by the Retro session:
 
 Added by the Architecture session:
 
-- **Closing sections** — `CLAUDE.md` says that these pages end with Caveats only, but nearly all of them also have a Tips section. Not changed: either the pages or the rule should move.
 - **Lead inductance of about 1 µH** (*"Works Alone" vs "Works Integrated"*, *Why Bench-Stable Designs Fail in Systems*) — added in this session as a rule-of-thumb figure for bench leads, without a source.
 - **CMOS delay against temperature** (*Why Bench-Stable Designs Fail in Systems*) — the reversal in low-voltage processes is stated from general knowledge. No source opened.
 
