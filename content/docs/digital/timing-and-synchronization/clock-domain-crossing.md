@@ -2,10 +2,10 @@
 title: "Clock Domain Crossing"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Clock Domain Crossing
@@ -43,14 +43,14 @@ The standard technique for synchronizing a single-bit signal between clock domai
 - At very high frequencies (GHz+), three-stage synchronizers may be needed to maintain adequate MTBF
 
 **Limitations:**
-- Adds latency: the synchronized signal is delayed by 2 destination clock cycles
+- Adds latency: the synchronized signal is delayed by one to two destination clock cycles, depending on when the input changes relative to the clock
 - Only works for single-bit signals. Multi-bit signals (buses) cannot be safely synchronized bit-by-bit because each bit may resolve differently, producing a corrupted value
 
 ## Synchronizing Multi-Bit Signals
 
 ### Gray Code Encoding
 
-For counters and pointers (like FIFO read/write pointers), Gray code encoding ensures that only one bit changes between adjacent values. This means that if the destination clock samples during a transition, the captured value is either the old value or the new value — never a corrupted intermediate.
+For counters and pointers (like FIFO read/write pointers), Gray code encoding ensures that only one bit changes between adjacent values. This means that if the destination clock samples during a transition, the captured value is either the old value or the new value — never a corrupted intermediate. This only holds if the bits arrive close together. If routing delays differ by more than one source clock period, two changes can overlap, so these paths need a maximum-delay or bus-skew constraint.
 
 **Application:** FIFO pointer synchronization. The write pointer (in the write clock domain) is Gray-code encoded, then synchronized through a two-flip-flop synchronizer into the read clock domain. Because only one bit changes at a time, the synchronized pointer is always a valid value (though it may be one cycle behind the actual pointer).
 
@@ -84,8 +84,8 @@ The standard mechanism for transferring streaming data between clock domains.
 **How it works:**
 1. The writer writes data at the write pointer's address and increments the write pointer
 2. The reader reads data at the read pointer's address and increments the read pointer
-3. The write pointer is Gray-code encoded and synchronized into the read domain to detect "full" (write pointer equals read pointer after wrapping)
-4. The read pointer is Gray-code encoded and synchronized into the write domain to detect "empty" (read pointer equals write pointer)
+3. The write pointer is Gray-code encoded and synchronized into the read domain to detect "empty" (read pointer equals write pointer)
+4. The read pointer is Gray-code encoded and synchronized into the write domain to detect "full" (write pointer has wrapped around once more and caught up with the read pointer). An extra pointer bit tells full from empty
 
 **Design considerations:**
 - FIFO depth must be large enough to absorb the rate difference between producer and consumer, plus the synchronization latency

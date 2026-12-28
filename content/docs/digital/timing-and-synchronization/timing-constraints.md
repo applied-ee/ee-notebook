@@ -2,10 +2,10 @@
 title: "Timing Constraints"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Timing Constraints
@@ -23,7 +23,7 @@ The minimum time the data input must be stable *before* the active clock edge.
 **Setup time equation for a register-to-register path:**
 
 ```
-t_clk >= t_cq + t_logic + t_su + t_skew
+t_clk >= t_cq + t_logic + t_su - t_skew
 ```
 
 Where:
@@ -39,7 +39,7 @@ Where:
 
 The minimum time the data input must remain stable *after* the active clock edge.
 
-**What happens if hold time is violated:** The flip-flop captures the wrong value — not the previous cycle's data (intended) but the current cycle's data (arriving too early from the source). This is a functional failure, not metastability.
+**What happens if hold time is violated:** The flip-flop captures the wrong value — not the previous cycle's data (intended) but the current cycle's data (arriving too early from the source). If the data changes right at the clock edge, the flip-flop can also go metastable.
 
 **Hold time equation:**
 
@@ -47,7 +47,7 @@ The minimum time the data input must remain stable *after* the active clock edge
 t_cq + t_logic >= t_h + t_skew
 ```
 
-Where t_h is the hold time of the destination flip-flop, and t_skew is the clock skew (positive if clock arrives earlier at the destination, which is the dangerous direction for hold).
+Where t_h is the hold time of the destination flip-flop, and t_skew is the clock skew (positive if clock arrives later at the destination, as above, which helps setup but is the dangerous direction for hold).
 
 **Critical insight:** The hold time constraint is independent of clock frequency. Slowing down the clock does not fix a hold violation — only adding delay to the data path or reducing clock skew does. This is why hold violations are harder to fix after fabrication than setup violations (which can always be fixed by reducing the clock frequency).
 
@@ -55,11 +55,11 @@ Where t_h is the hold time of the destination flip-flop, and t_skew is the clock
 
 The time from when an input changes to when the output settles to its final value.
 
-**Gate delay:** Each logic gate has a propagation delay, typically 1-10 ns for discrete logic (74HC family at 5 V) or 10-100 ps for FPGA/ASIC internal logic. The total delay through a combinational path is the sum of individual gate delays along the path.
+**Gate delay:** Each logic gate has a propagation delay, typically about 9 ns, and up to 18 ns, for a 74HC gate at 4.5 V, a few ns for faster discrete families, or 10-100 ps for FPGA/ASIC internal logic. The total delay through a combinational path is the sum of individual gate delays along the path.
 
 **Factors affecting propagation delay:**
-- **Supply voltage** — Lower voltage means slower transitions and longer delay. A 74HC gate at 2 V is 3-4x slower than at 5 V
-- **Temperature** — Higher temperature generally means slower logic (for CMOS). Timing analysis uses the "slow corner" (low voltage, high temperature) for setup analysis
+- **Supply voltage** — Lower voltage means slower transitions and longer delay. A 74HC gate at 2 V is about 5x slower than at 4.5 V
+- **Temperature** — Higher temperature generally means slower logic (for CMOS). At the low core voltages of recent processes this can reverse, so tools check setup both hot and cold. Timing analysis uses the "slow corner" (low voltage, high temperature) for setup analysis
 - **Output loading** — More capacitance on the output means slower edges. Fan-out increases delay
 - **Process variation** — Manufacturing tolerances cause device-to-device and chip-to-chip delay variation. Timing analysis must account for worst-case process
 
@@ -80,7 +80,7 @@ STA is the automated method for verifying timing in digital designs. It traces e
 **Key concepts:**
 - **Arrival time** — When data arrives at a flip-flop input (computed from the source flip-flop, through combinational logic)
 - **Required time** — When data must be stable (derived from the clock period and setup/hold requirements)
-- **Slack** — Required time minus arrival time. Positive slack means the constraint is met. Negative slack means timing violation
+- **Slack** — For setup, required time minus arrival time. For hold it is the other way round, because there the data must not arrive too early. Positive slack means the constraint is met. Negative slack means timing violation
 - **Timing corners** — Combinations of process, voltage, and temperature (PVT) that represent worst-case conditions. Setup analysis uses the slow corner (slow process, low voltage, high temperature). Hold analysis uses the fast corner (fast process, high voltage, low temperature)
 
 **Why both corners matter:** A path might meet setup timing at the slow corner but violate hold timing at the fast corner, or vice versa. Both must be checked.
