@@ -2,10 +2,10 @@
 title: "Function / Signal Generator"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # Function / Signal Generator

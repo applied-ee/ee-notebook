@@ -2,10 +2,10 @@
 title: "LCR Meter / Component Tester"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # LCR Meter / Component Tester
@@ -22,7 +22,7 @@ The key differentiator from a DMM is **frequency selection**. A DMM's capacitanc
 
 | Spec | What it means | Why it matters |
 |---|---|---|
-| Test frequencies | Available frequencies for measurement (fixed spots or continuous range) | More frequencies enable characterization across the operating range. A cap that measures 10 µF at 1 kHz might measure 4 µF at 100 kHz due to dielectric rolloff |
+| Test frequencies | Available frequencies for measurement (fixed spots or continuous range) | More frequencies enable characterization across the operating range. An X7R ceramic typically loses about 7% between 1 kHz and 100 kHz; aluminum electrolytics usually lose more |
 | Basic accuracy | Error in impedance measurement, usually ±(% + conditions) | Determines how closely the reading matches reality. 0.1% is good for component characterization; 1% is adequate for sorting and screening |
 | Measurement parameters | Which values the meter computes (L, C, R, Z, Q, D, ESR, θ, etc.) | More parameters = more complete picture. Q and D are essential for evaluating inductor and capacitor quality at frequency |
 | Equivalent circuit mode | Series or parallel model selection | Real components do not behave as ideal L, C, or R. The meter calculates values assuming either a series or parallel equivalent. Series model is appropriate for low-impedance components (large caps, low-inductance coils); parallel model for high-impedance ones (small caps, high-inductance coils) |
@@ -33,7 +33,7 @@ The key differentiator from a DMM is **frequency selection**. A DMM's capacitanc
 
 A DMM capacitance mode gives one number at one frequency. That is fine for checking whether a cap is roughly the right value. It is not enough when:
 
-- **The component operates at a different frequency than the DMM tests at.** A Class II ceramic cap (X7R, X5R) loses significant capacitance at higher frequencies and with applied DC bias. The DMM says "10 µF" but at 100 kHz under 5V bias, it might be 3 µF.
+- **The component operates at a different frequency than the DMM tests at.** Electrolytics lose capacitance as frequency rises. Class II ceramics (X7R, X5R) lose only a few percent, but much more with applied DC bias: the DMM says "10 µF", but under 5V bias it might be 3–4 µF.
 - **You need Q or D.** Inductor quality factor matters for filters and resonant circuits. A DMM does not measure Q.
 - **You need ESR at a specific frequency.** A dedicated ESR meter tests at one frequency (typically 100 kHz). An LCR meter lets you pick the frequency and also gives you the full impedance picture.
 - **You are characterizing an unknown component.** Measuring impedance at several frequencies reveals whether the component is behaving as an inductor, a capacitor, or a complex impedance — and where its self-resonant frequency lies.
@@ -48,7 +48,9 @@ A DMM capacitance mode gives one number at one frequency. That is fine for check
 
 ## Gotchas and Limits
 
-- **Series vs parallel mode gives different numbers for the same component.** This is not an error — it is two different equivalent-circuit models of the same impedance. Use series mode for low-impedance components (ESR < ~10Ω, large caps, small inductors) and parallel mode for high-impedance components (ESR > ~10 kΩ, small caps, large inductors). At intermediate impedances, both models give similar results.
+- **Discharge capacitors first.** A charged capacitor dumps its energy into the meter's input and can destroy it. For anything from a power supply, discharge through a resistor and check with a voltmeter before connecting.
+
+- **Series vs parallel mode gives different numbers for the same component.** This is not an error — it is two different equivalent-circuit models of the same impedance. Use series mode for low-impedance components (|Z| below ~10Ω: large caps, small inductors) and parallel mode for high-impedance components (|Z| above ~10 kΩ: small caps, large inductors). How far the two differ depends on loss, not impedance: C_series = C_parallel × (1 + D²), so at D = 0.1 they agree within 1%.
 - **Test frequency changes the measured value.** This is real component behavior, not meter error. Inductors have frequency-dependent permeability. Capacitors have dielectric relaxation. Resistors have skin effect and parasitic reactance. If your reading changes with frequency, you are learning something about the component.
 - **DC bias changes capacitance.** Class II ceramic capacitors (X7R, X5R, Y5V) lose significant capacitance under DC bias. A "10 µF" X5R cap may measure 4 µF with 5V across it. Basic LCR meters do not apply DC bias; you need a bias adapter or a meter with built-in DC bias to see this.
 - **Open/short compensation is not optional for small values.** Fixture and lead parasitics are typically 0.1–1 pF and 10–50 mΩ. Measuring a 5 pF cap without open compensation gives a wildly wrong answer. Measuring a 20 mΩ ESR without short compensation is equally unreliable.

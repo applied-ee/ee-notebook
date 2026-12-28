@@ -2,10 +2,10 @@
 title: "Logic Analyzer"
 weight: 70
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Logic Analyzer
@@ -51,8 +51,9 @@ Three form factors serve different needs:
 ## Gotchas and Limits
 
 - **No analog information:** A logic analyzer sees only high and low. A signal with slow rise time, excessive ringing, or marginal voltage levels may read correctly on the logic analyzer while causing errors in the actual circuit. If the logic analyzer capture looks clean but the circuit misbehaves, switch to an oscilloscope to check analog signal quality.
-- **Threshold selection matters:** Setting the threshold wrong silently corrupts the capture. If the logic analyzer is set for 5V logic (1.4V threshold) but the circuit uses 1.8V logic (0.9V threshold), signals that are valid 1.8V logic levels will read as random noise or stuck-high.
-- **Sample rate vs data rate:** Capturing a 10 MHz SPI clock at 12 MSa/s (barely above Nyquist) produces aliasing — the captured clock may appear to have irregular timing or missing edges. Use at least 4× the clock rate for reliable timing and 10× for accurate pulse width measurement.
+- **Threshold selection matters:** Setting the threshold wrong silently corrupts the capture. If the logic analyzer is set for 5V logic (1.4V threshold) but the circuit uses 1.8V logic (0.9V threshold), there is only 0.4V of margin at best, so a slightly low or loaded high level drops below the threshold and the channel shows missing pulses or reads stuck low.
+- **Sample rate vs data rate:** Capturing a 10 MHz SPI clock at 12 MSa/s (below the 20 MSa/s Nyquist minimum) produces aliasing — the captured clock may appear to have irregular timing or missing edges. Use at least 4× the clock rate for reliable timing and 10× for accurate pulse width measurement.
+- **Input voltage and ground:** Check the maximum input voltage. Some low-cost analyzers accept little more than 5V, so RS-232 (±12V) or a motor supply can destroy them. A USB analyzer also ties the circuit's ground to the PC's, and through a desktop PC to earth. Never connect one to a circuit that isn't isolated from mains; use a USB isolator where grounds differ.
 - **Channel grouping and timing skew:** On some analyzers, channels within a group share a clock, but different groups may have slight timing skew. When analyzing timing between channels across groups, check the skew spec.
 - **Protocol decode errors are not always bus errors:** The decoder depends on correct configuration — clock polarity, data phase, bit order, address width. A decode error may mean the decoder settings are wrong, not that the bus transaction failed. Verify decoder settings against the device's datasheet.
 

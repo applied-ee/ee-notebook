@@ -2,10 +2,10 @@
 title: "Bench Power Supply"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Bench Power Supply
@@ -19,7 +19,7 @@ A bench power supply converts mains AC into adjustable DC output with two key mo
 - **Constant Voltage (CV):** Output holds a set voltage regardless of load current (up to the current limit). This is normal operation — powering a circuit at 3.3V, 5V, 12V, etc.
 - **Constant Current (CC):** When the load tries to draw more than the set current limit, the supply drops voltage to maintain that current. This is the protection mode — it prevents overcurrent damage during faults, shorts, or bring-up of unknown circuits.
 
-The CC/CV crossover is the core safety feature. A short circuit across a bench supply in CC mode just means the supply drops to near-zero volts at the set current — no smoke, no blown traces. The same short across a USB port or battery delivers whatever current the source can push, limited only by wire resistance.
+The CC/CV crossover is the core safety feature. A short circuit across a bench supply in CC mode means the supply drops to near-zero volts at the set current, which usually saves the traces. It isn't instant, though: the supply's output capacitor empties into the fault first, whatever the limit is set to. 1000 µF at 30V holds 0.45 J, enough to destroy a small LED or IC. The same short across a battery delivers whatever current the cell can push, limited only by its internal resistance and the wiring.
 
 ## Key Specs and What They Mean
 
@@ -54,7 +54,7 @@ For most digital and general embedded work, a switching bench supply is fine. Fo
 
 - **Turn-on overshoot:** Some supplies momentarily output a voltage spike when first enabled or when the load steps suddenly. Check with a scope during enable — some circuits (especially 1.8V and lower rails) are intolerant of overshoot.
 - **Sense lines (remote sense):** Higher-end supplies have separate sense terminals to compensate for voltage drop in the load wires. Without remote sense, wire resistance causes the actual voltage at the load to be lower than what the supply displays.
-- **Series/parallel modes:** Some multi-channel supplies can combine channels for higher voltage (series) or higher current (parallel). Verify the supply actually regulates properly in these modes — some budget supplies have poor cross-regulation.
+- **Series/parallel modes:** Some multi-channel supplies can combine channels for higher voltage (series) or higher current (parallel). Verify the supply actually regulates properly in these modes — some budget supplies have poor cross-regulation. In series the voltages add: two 60V channels make 120V DC, which is a shock hazard, and the total must stay within the supply's rating to earth.
 - **Electronic loads vs resistive loads:** The supply's transient response depends on the load type. A circuit that rapidly switches between low and high current (like a microcontroller with radio bursts) tests the supply's transient response harder than a steady resistive load.
 - **CC mode is not a current source:** CC mode limits current but was designed as a protection feature, not as a precision current source. For constant-current driving (LEDs, sensor excitation), the regulation and accuracy in CC mode may be worse than in CV mode.
 

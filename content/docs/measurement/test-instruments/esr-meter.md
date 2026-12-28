@@ -2,10 +2,10 @@
 title: "ESR Meter"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # ESR Meter
@@ -24,7 +24,7 @@ The result is a low-ohm reading that represents real power dissipation. A 1000 �
 |---|---|---|
 | ESR range | The measurable ohm range (typically 0.00Ω to 40Ω) | Must cover the expected ESR of caps you test. Good electrolytics have ESR from 0.01Ω to a few ohms; degraded caps may be higher |
 | Test frequency | Frequency of the injected AC signal (50–100 kHz is common) | ESR is frequency-dependent. The test frequency should be relevant to the application — 100 kHz is appropriate for switching power supply decoupling. ESR at 120 Hz (ripple rectifier duty) may be different |
-| Capacitance range | Minimum to maximum capacitance the meter can measure | The meter needs enough capacitive reactance at the test frequency to separate ESR from total impedance. Small caps (below ~0.3 µF) may have too much reactance at 100 kHz for an accurate ESR reading |
+| Capacitance range | Minimum to maximum capacitance the meter can measure | The capacitor's reactance at the test frequency must be small, so that what is left is mostly ESR. Small caps (below ~0.3 µF) may have too much reactance at 100 kHz for an accurate ESR reading |
 | Resolution | Smallest ESR change the meter can display | 0.01Ω resolution matters for comparing good caps (ESR 0.02Ω) to marginal ones (ESR 0.10Ω). Coarser resolution may mask early degradation |
 | In-circuit capability | Whether the meter can measure ESR without desoldering the cap | In-circuit ESR testing saves enormous time on boards with dozens of electrolytics. Parallel paths affect accuracy but the reading is usually useful as a screening tool |
 | Test voltage | Peak voltage of the test signal | Must be low enough not to forward-bias semiconductor junctions in the surrounding circuit (which would invalidate in-circuit readings). Typical: ~40 mV |
@@ -45,7 +45,7 @@ An LCR meter measures ESR too, but it is typically more expensive, more complex 
 
 ## Gotchas and Limits
 
-- **Discharge capacitors before testing:** The meter expects a discharged cap. A charged electrolytic — especially one from a power supply — can damage the meter or give a false reading. Always discharge first with a resistor (100Ω works, and avoids the spark and stress of a screwdriver short).
+- **Discharge capacitors before testing:** The meter expects a discharged cap. A charged electrolytic — especially one from a power supply — can damage the meter or give a false reading. Always discharge first with a power resistor of 1–10 kΩ, rated 5–25W, with insulated leads, then measure the voltage to confirm. Never use a screwdriver. A 100Ω resistor is fine only at low voltage: across a 400V capacitor it draws 4A and 1600W, and a small one can burn open and leave the capacitor charged. See [Can I Probe This Safely?]({{< relref "/docs/measurement/safety-high-energy/can-i-probe-safely" >}}).
 - **In-circuit readings are approximate:** Parallel paths through the rest of the circuit affect the reading. A suspiciously low ESR reading in-circuit may mean the meter is seeing a parallel low-impedance path, not a miraculously good cap. For definitive results, desolder one lead.
 - **Small caps are out of range:** Caps below about 0.3 µF have too much reactance at the 100 kHz test frequency for the meter to separate ESR from capacitive impedance. For small ceramics, film caps, and low-value electrolytics, an LCR meter is needed.
 - **Temperature affects ESR:** ESR rises at cold temperatures — this is real cap behavior, not meter error. Testing a cold board straight from storage gives higher readings than the same board at room temperature. Let it warm up, or account for the shift.
@@ -54,14 +54,14 @@ An LCR meter measures ESR too, but it is typically more expensive, more complex 
 ## Tips
 
 - Use the audible tone (if available) for rapid screening — probe each cap and listen for the pitch change without looking at the display. The outlier is immediately obvious
-- Keep a reference table of expected ESR values by capacitance and voltage rating. Datasheet ESR specs are specified at rated conditions (usually 120 Hz and 20°C for aluminum electrolytics) — the 100 kHz test frequency ESR is usually lower
+- Keep a reference table of expected ESR values by capacitance and voltage rating. Low-impedance series list impedance at 100 kHz and 20°C, which compares directly. General-purpose parts often give only a loss figure (tan δ) at 120 Hz, and ESR at 100 kHz is usually lower than that implies
 - On boards with rows of identical caps (like a motherboard's CPU VRM), compare ESR readings against each other. You may not know the "correct" value, but the bad cap will stand out from the group
 - Clean oxidized leads before testing — contact resistance between the probe and the cap lead adds directly to the ESR reading
 
 ## Caveats
 
 - **ESR is not the whole story** — A cap can have good ESR but reduced capacitance (partial dry-out). For complete health assessment, also check capacitance out-of-circuit
-- **Test frequency matters more than you might think** — Datasheet ESR is often specified at 120 Hz; meter tests at 100 kHz. The values differ. Some caps (especially tantalum and polymer) have ESR that varies significantly with frequency. The meter's reading is valid for the test frequency, not necessarily for the frequency your circuit uses
+- **Test frequency matters more than you might think** — Some datasheets specify loss at 120 Hz, while the meter tests at 100 kHz. The values differ. Some caps (especially tantalum and polymer) have ESR that varies significantly with frequency. The meter's reading is valid for the test frequency, not necessarily for the frequency your circuit uses
 - **Semiconductor junctions can confuse in-circuit readings** — If the test voltage exceeds ~0.3V (germanium) or ~0.6V (silicon), in-circuit measurements may forward-bias diodes or transistor junctions, creating a low-impedance parallel path that masks the real ESR
 - **"Good ESR" depends on the application** — A 0.5Ω ESR cap is fine in an audio coupling application but may be failing in a 500 kHz switching supply where the datasheet specifies 0.05Ω. Always compare to the spec for the specific part and application
 

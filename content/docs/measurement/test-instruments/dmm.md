@@ -2,10 +2,10 @@
 title: "Digital Multimeter (DMM)"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Digital Multimeter (DMM)
@@ -21,12 +21,12 @@ A DMM measures voltage, current, and resistance, along with secondary functions 
 | Spec | What it means | Why it matters |
 |---|---|---|
 | Counts / Digits | Display resolution. A 6000-count meter reads up to 5999; a 50,000-count reads up to 49999 | More counts = finer resolution. A 6000-count meter on the 6V range resolves 1 mV; a 50,000-count meter resolves 0.1 mV |
-| Basic DC accuracy | Error spec, usually ±(% of reading + counts). Example: ±(0.5% + 3) | This is the confidence interval on any reading. On a 5.000V reading, ±(0.5% + 3) means ±28 mV. For a 3.3V rail, that is ±0.85% — fine for presence checks, marginal for regulation verification |
+| Basic DC accuracy | Error spec, usually ±(% of reading + counts). Example: ±(0.5% + 3) | This is the confidence interval on any reading. On a 5.000V reading, ±(0.5% + 3) means ±28 mV. On a 3.3V rail it is ±19.5 mV, or ±0.6% — fine for presence checks, marginal for regulation verification |
 | True RMS | AC measurement responds to the actual RMS value of the waveform, not just the average rectified value scaled for sine waves | Non-True-RMS meters assume a sine wave. On distorted waveforms (clipped, square, PWM), they read wrong — sometimes dramatically. True RMS reads correctly regardless of waveshape |
 | AC bandwidth | Frequency range over which AC measurements are accurate | Most handheld DMMs are accurate to 1 kHz, some to 100 kHz. Measuring switching ripple at 500 kHz with a 1 kHz-bandwidth meter gives a meaningless underreading |
 | Input impedance | How much the meter loads the circuit. Standard is 10 MΩ on voltage ranges | On low-impedance circuits (<10 kΩ source), 10 MΩ loading is negligible. On high-impedance circuits (>1 MΩ), the meter's input resistance changes the voltage being measured |
-| CAT rating | Safety category and voltage — indicates the fault current the meter can withstand | CAT III-600V means safe for distribution-level measurements up to 600V. CAT III-1000V handles more energy. CAT II is only for plug-in appliance circuits. Higher CAT number = higher fault energy tolerance |
-| LoZ mode | Low input impedance mode (~3–10 kΩ instead of 10 MΩ) | Rejects "ghost voltages" caused by capacitive coupling to nearby live conductors. If a reading disappears in LoZ mode, it was a phantom voltage |
+| CAT rating | Safety category and voltage — indicates the fault current the meter can withstand | CAT III-600V means safe for distribution-level measurements up to 600V. CAT III-1000V handles more energy. CAT II is only for plug-in appliance circuits. Higher CAT number = higher fault energy tolerance. Both the category and the voltage must be enough for the job |
+| LoZ mode | Low input impedance mode (~3–10 kΩ instead of 10 MΩ) | Rejects "ghost voltages" caused by capacitive coupling to nearby live conductors. A reading that disappears in LoZ mode came from a source too weak to drive a few kΩ: usually a phantom voltage, sometimes a real high-impedance signal. On mains wiring, LoZ alone does not prove a circuit dead |
 
 ## Feature Tiers
 
@@ -61,7 +61,7 @@ For most electronics bench work, a mid-range handheld DMM covers daily needs. A 
 - For quick board-level checks, leave the meter in DC voltage mode with auto-range — it is the most common measurement
 - Zero lead resistance before low-ohm measurements using REL (relative) mode
 - When a voltage reading seems wrong, switch to LoZ mode to check for ghost voltages before chasing phantom problems
-- Use the MIN/MAX hold function to capture transient events — it records the highest and lowest readings seen since MIN/MAX was activated
+- Use the MIN/MAX function to capture slow dips and peaks — it records the highest and lowest readings since it was activated. It typically needs about 100 ms, so shorter events need a peak mode or a scope
 - Check the fuse before trusting a current reading of zero — a blown fuse reads open (infinite resistance in current mode) but the meter may just display zero or "OL" without explaining why
 
 ## Caveats
@@ -69,11 +69,11 @@ For most electronics bench work, a mid-range handheld DMM covers daily needs. A 
 - **Accuracy specs are conditional** — The ±(% + counts) spec applies at specific conditions: 23°C ±5°C, <75% RH, within one year of calibration. Outside these conditions, accuracy degrades. Temperature coefficient specs tell you how much
 - **True RMS has a crest factor limit** — True RMS meters specify a maximum crest factor (peak/RMS ratio), typically 3:1 to 5:1. Highly peaked waveforms (like narrow pulses) may exceed this and read low
 - **AC bandwidth is not a cliff** — Accuracy degrades gradually above the rated bandwidth. A meter rated to 1 kHz does not read zero at 2 kHz — it reads something, just not accurately. This is worse than no reading because it looks plausible
-- **CAT rating is not just voltage** — CAT III-600V and CAT II-1000V handle different fault energies despite the lower voltage on CAT III. The CAT category matters more than the voltage number for safety
+- **CAT rating is not just voltage** — CAT III-600V and CAT II-1000V handle different fault energies despite the lower voltage on CAT III. Comparing meters by voltage alone is a mistake, but so is ignoring it: a CAT III-300V meter is not safe on a 480V panel. The meter must meet both the category and the voltage
 
 ## In Practice
 
-- A 3.3V rail that reads 3.28V on a mid-range DMM (±0.7% + 5 counts) could actually be anywhere from 3.23V to 3.33V — the reading is consistent with both in-spec and out-of-spec regulation. Use a bench-grade meter or scope for tighter verification
+- A 3.3V rail that reads 3.28V on a mid-range DMM (±0.7% + 5 counts) could actually be anywhere from 3.25V to 3.31V — for a ±1% rail (3.267–3.333V), the reading is consistent with both in-spec and out-of-spec regulation. Use a bench-grade meter or scope for tighter verification
 - Resistance readings that jump around suggest dirty contacts, intermittent connections, or the meter auto-ranging between scales — clean and retry before concluding the component is bad
 - Current measurements that differ between the mA and A ranges on the same meter are usually due to different shunt resistors and burden voltages affecting the circuit differently
 - If continuity beeps on a connection that should be open, check for parallel paths through the rest of the circuit — the meter sees the total resistance between the probes, not just the single path you are thinking about

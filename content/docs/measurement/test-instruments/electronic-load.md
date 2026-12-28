@@ -2,10 +2,10 @@
 title: "Electronic Load"
 weight: 45
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Electronic Load
@@ -18,7 +18,7 @@ An electronic load draws current from a device under test (DUT) in one of severa
 
 - **Constant Current (CC):** The load maintains a set current regardless of the voltage applied to it (within its operating range). This is the most common mode — testing a power supply's output at 1A, 2A, 3A to verify regulation and thermal behavior.
 - **Constant Resistance (CR):** The load behaves like a fixed resistor, drawing current proportional to applied voltage (I = V/R). Useful for simulating resistive loads and for testing current-limited supplies at various load points.
-- **Constant Voltage (CV):** The load draws whatever current is necessary to hold its input at a set voltage. This simulates a shunt regulator or clamp. Less commonly used but valuable for battery testing (discharge to a cutoff voltage) and for testing current-limited sources.
+- **Constant Voltage (CV):** The load draws whatever current is necessary to hold its input at a set voltage. This simulates a shunt regulator or clamp. Less commonly used but valuable for testing current-limited sources such as chargers and solar panels. It is dangerous on a battery without a current limit.
 - **Constant Power (CP):** The load maintains a set power dissipation (P = V × I). Useful for battery discharge testing at constant power and for characterizing efficiency across a range of conditions.
 
 The key capability is programmability — sweeping current from zero to rated maximum, stepping through load conditions, or generating transient steps to test dynamic response.
@@ -67,9 +67,12 @@ The load behaves like a power resistor. At 10Ω, it draws 1.2A at 12V, 2.4A at 2
 
 The load clamps its input to a set voltage by drawing whatever current is necessary. Use this for:
 
-- Battery discharge to a cutoff voltage (set CV to 3.0V and let the load run until current drops to zero)
 - Testing current-limited sources (the load tries to pull voltage down; the source limits current)
 - Simulating a shunt load or voltage clamp
+- Simulating a battery when testing a charger
+
+> [!WARNING]
+> **Don't discharge a battery in plain CV mode.** Set to 3.0V, the load tries to pull a full 4.2V cell down to 3.0V at once. With 50 mΩ of internal resistance that is about 24A, limited only by the cell and the load, and enough to overheat a lithium cell. Use CC mode with a low-voltage cutoff, or a combined CC+CV mode that starts at a set current. If the load has no cutoff, don't leave it unattended.
 
 ### Constant Power (CP)
 
@@ -109,7 +112,7 @@ The supply's response to these transients — voltage droop, recovery time, ring
 - **The load is not a precision current meter** — readback accuracy is typically ±(0.5% + offset). For precision measurements, use a calibrated DMM or shunt.
 - **CV mode with a stiff voltage source can oscillate** — if both the load and the source are trying to control voltage, the loop may not be stable. Use CC mode when testing stiff voltage sources.
 - **Transient specifications require careful interpretation** — a load's slew rate may only apply under specific conditions. The actual transient shape depends on cabling, DUT impedance, and the load's internal control loop.
-- **Battery testing requires appropriate safety precautions** — high-capacity lithium cells can deliver dangerous currents into a fault. Use the load's voltage limits and current limits as safety backstops.
+- **Battery testing requires appropriate safety precautions** — high-capacity lithium cells can deliver dangerous currents into a fault. Use the load's voltage limits and current limits as safety backstops, put a fuse at the battery terminal, and check polarity before connecting.
 
 ## In Practice
 

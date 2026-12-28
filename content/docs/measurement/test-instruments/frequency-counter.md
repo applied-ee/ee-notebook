@@ -2,10 +2,10 @@
 title: "Frequency Counter"
 weight: 75
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Frequency Counter
@@ -60,8 +60,9 @@ The counter's accuracy is limited by its timebase. From worst to best:
 | Basic crystal (XO) | ±10–50 ppm | Poor (drifts with temperature) | Seconds | Fine for ±0.01% verification |
 | Temperature-compensated (TCXO) | ±0.5–2 ppm | Good | Minutes | Standard for bench counters |
 | Oven-controlled (OCXO) | ±0.01–0.1 ppm | Excellent | 5–30 minutes | Required for precision work |
-| GPS-disciplined (GPSDO) | ±0.001 ppb | Excellent (long-term) | Minutes (lock time) | Transfers atomic standard accuracy |
-| Rubidium/Cesium | ±0.0001 ppb or better | Excellent | Varies | Primary standards |
+| Rubidium | ±0.05 ppb when shipped | Excellent short-term, ages about 0.05 ppb per month | Minutes | Secondary standard, needs occasional calibration |
+| GPS-disciplined (GPSDO) | About ±0.001 ppb averaged over a day | Excellent long-term, worse over seconds | Minutes to hours | Transfers atomic standard accuracy |
+| Cesium | ±0.0005–0.001 ppb | Excellent, no aging | Varies | Primary standard |
 
 For most bench work, a TCXO is adequate. For calibration or production test, OCXO or GPS disciplining is worth the cost.
 
@@ -90,8 +91,8 @@ For most bench work, a TCXO is adequate. For calibration or production test, OCX
 
 ## In Practice
 
-- An MCU that runs slightly slow or fast may have a crystal pulled off frequency by wrong load capacitors — the counter quantifies the error (e.g., "47 ppm high suggests ~1 pF too little load capacitance")
+- An MCU that runs slightly slow or fast may have a crystal pulled off frequency by wrong load capacitors — the counter quantifies the error (e.g., "47 ppm high suggests 2–5 pF too little load capacitance", since typical crystals shift by 9–25 ppm per pF, more at low load capacitance)
 - When debugging clock trees, measuring each stage (oscillator, PLL output, divided clocks) confirms where frequency error is introduced
 - A signal that reads differently each time you measure may have frequency modulation (intentional or not), jitter, or a marginal oscillator — the counter reveals instability that the scope misses
-- For UART bit rate issues, measure the actual baud rate clock — a 115200 baud that's actually 117000 baud (1.6% error) will cause bit errors at long packet lengths
+- For UART bit rate issues, measure the actual baud rate clock — a 115200 baud that's actually 117000 baud (1.6% error) uses up about 15% of a bit by the end of each byte. That works on its own, and packet length doesn't matter because the receiver resynchronizes on every start bit, but it fails if the other end is off by a few percent the opposite way
 - When calibrating other instruments, the frequency counter (with a known-good timebase) is the reference — calibrate the counter first, against GPS or a known standard

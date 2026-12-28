@@ -2,10 +2,10 @@
 title: "Oscilloscope"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Oscilloscope
@@ -62,7 +62,10 @@ Infinite persistence never clears the display — every acquisition adds to the 
 
 ## Gotchas and Limits
 
-- **Bandwidth is −3 dB, not a cutoff:** A 100 MHz scope seeing a 100 MHz signal reads ~30% low in amplitude. At 70% of bandwidth, the error is still ~3%. For accurate amplitude, keep the signal frequency below 1/3 to 1/5 of the scope bandwidth.
+> [!WARNING]
+> **The ground clips are connected to earth and to each other.** Clipping one to any point that isn't at earth potential shorts that point to earth, and on a mains-connected circuit the result can be explosive. Never float the scope by defeating its earth. See [Isolation or Differential]({{< relref "/docs/measurement/safety-high-energy/isolation-differential" >}}).
+
+- **Bandwidth is −3 dB, not a cutoff:** A 100 MHz scope seeing a 100 MHz signal reads ~30% low in amplitude. At 70% of bandwidth, a typical scope still reads 15–18% low. For accurate amplitude, keep the signal frequency below 1/3 to 1/5 of the scope bandwidth.
 - **Probe compensation matters:** A 10× probe that is not compensated shows rounded or overshoot corners on square waves. This is a probe error, not a signal error. Compensate probes every time a different probe is used or the probe setting changes.
 - **AC coupling has a low-frequency limit:** AC coupling blocks DC but also attenuates low frequencies (typically below ~10 Hz). Long-period signals or slowly drifting baselines get distorted. Use DC coupling and offset when possible.
 - **Vertical accuracy is ±3–5%:** Much worse than a DMM. A scope reading of "3.30V" could really be 3.1V–3.5V. Use the scope for waveform shape and timing; use the DMM for accurate voltage.
@@ -73,7 +76,7 @@ Infinite persistence never clears the display — every acquisition adds to the 
 
 - Use DC coupling as the default — it shows the complete signal including DC offset. Switch to AC coupling only when you specifically need to reject a large DC component to see small AC content (like ripple on a DC rail)
 - Trigger on the cleanest, most stable edge available. When observing two signals, trigger on the reference (clock, strobe, enable) rather than the data
-- Use math channels for differential measurements (CH1 − CH2) to see the voltage across a component when neither side is ground-referenced
+- Use math channels for differential measurements (CH1 − CH2) to see the voltage across a component when neither side is at ground. Put a tip on each side and both clips on circuit ground, never on the component. This works only when circuit ground is safe to earth; otherwise use a differential probe
 - Adjust the trigger level to approximately 50% of the waveform amplitude for stable triggering
 - Use single-shot mode for capturing one-time events (power-on sequences, fault conditions, button presses) — set the trigger, arm the scope, then cause the event
 

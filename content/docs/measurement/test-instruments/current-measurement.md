@@ -2,10 +2,10 @@
 title: "Current Measurement & Probing"
 weight: 80
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Current Measurement & Probing
@@ -17,7 +17,7 @@ Voltage is easy to see — put a probe on the node and read the result. Current 
 Current tells you what's actually happening:
 
 - **Power consumption:** Voltage times current equals power. You can't calculate battery life without knowing current draw.
-- **Fault detection:** A short circuit has normal voltage but excessive current. A failed regulator may output correct voltage but pull abnormal current from its input.
+- **Fault detection:** A partial short can leave the voltage nearly normal while the current is far too high. A failed regulator may output correct voltage but pull abnormal current from its input.
 - **Efficiency:** Input power minus output power is loss. Efficiency calculations require current measurements on both sides.
 - **Sleep current:** An embedded system that should draw 10 µA but actually draws 500 µA has a bug. You won't find it by measuring voltage.
 - **Thermal behavior:** Components heat up in proportion to I²R. High current through a PCB trace or connector causes heating that voltage measurement doesn't reveal.
@@ -37,7 +37,7 @@ The DMM interrupts the circuit and measures current through its internal shunt r
 
 **Cons:**
 - Requires breaking the circuit — not always possible or convenient
-- Burden voltage: the meter's shunt drops voltage (10–200 mV typically), which affects the circuit
+- Burden voltage: the meter's shunt drops voltage (tens of mV up to several hundred at full scale; a Fluke 87V drops 720 mV at 400 mA), which affects the circuit
 - Fuse limits: the 10A range may use an unfused input; the mA range has a small fuse. Overcurrent blows the fuse or damages the meter.
 - Average reading: pulsed loads show average current, not peak
 
@@ -50,7 +50,7 @@ Insert a low-value precision resistor in series; measure voltage across it and c
 **Setup:** Choose shunt resistance for adequate voltage drop at expected current (10–100 mV typical) while keeping burden voltage acceptable. Use 4-wire (Kelvin) connections to avoid lead resistance error.
 
 **Pros:**
-- Works at any frequency (see waveform, not just average)
+- Shows the waveform, not just the average, up to the frequency where shunt inductance takes over
 - No fuse limits — size the shunt for your current
 - Can measure DC and AC components simultaneously
 - Permanent installation for ongoing monitoring
@@ -58,7 +58,7 @@ Insert a low-value precision resistor in series; measure voltage across it and c
 **Cons:**
 - Requires access to insert the shunt
 - Burden voltage affects circuit operation
-- Shunt inductance affects high-frequency measurements
+- Shunt inductance affects high-frequency measurements, and low values suffer most: 5 nH exceeds a 10 mΩ shunt's resistance above about 320 kHz. Fast edges then show false spikes
 - Voltage drop times current equals power dissipation in the shunt — can cause heating
 
 **Shunt selection:**
@@ -102,7 +102,7 @@ A clamp that encircles a conductor and measures current through magnetic couplin
 
 **Pros:**
 - Non-contact measurement — no circuit interruption
-- Safe for high-current measurements
+- No connection to the conductor, so it suits high currents, within the clamp's CAT rating
 - Works on existing wiring
 
 **Cons:**
@@ -136,13 +136,16 @@ A specialized probe that outputs a voltage proportional to current, allowing the
 - Non-contact — no circuit interruption
 - See current waveforms, not just DC averages
 - Works on existing wiring
-- Can measure very high currents safely
+- Can measure very high currents
 
 **Cons:**
 - Expensive (especially DC/AC Hall effect probes)
 - Bulky — may not fit in tight spaces
 - Requires demagnetization (degauss) periodically to maintain accuracy
 - Position sensitivity affects readings
+
+> [!WARNING]
+> **Scope current probes are meant for insulated wire.** The Tektronix TCP0030 manual says not to put uninsulated conductors in the probe, and that enamel on a winding doesn't count as insulation. For mains equipment, don't slit a power cord to separate the wires. Use a line splitter made for the purpose.
 
 **Best for:** Power electronics debugging, motor drive current, inrush current, any measurement where you need to see current waveform shape without interrupting the circuit.
 
@@ -178,6 +181,7 @@ Current measurement is easiest when anticipated during design:
 
 ## Tips
 
+- Watch for wake-ups on the µA range — its shunt is around 100 Ω, so a 50 mA radio burst would drop 5V and reset the board. Short the meter with a switch or jumper while the device starts, or use a low-value shunt with an amplifier
 - For µA-level sleep current measurement, use the DMM's µA range (typically 200 µA or 2 mA full scale) and connect in series with the battery or power input
 - When using shunt + scope, set the scope to high-resolution (averaging) mode for cleaner DC measurements
 - Clamp meters work best on single conductors — wrap multiple turns of wire through the clamp to multiply sensitivity (10 turns gives 10× the reading; divide by 10 for actual current)
@@ -193,8 +197,8 @@ Current measurement is easiest when anticipated during design:
 
 ## In Practice
 
-- A device that runs longer on battery than expected may be measuring current with the DMM burden voltage artificially lowering the supply voltage and reducing clock speed or radio power
+- Battery life that is shorter than the measured current predicts may come from the measurement — the DMM's burden voltage lowers the supply, so the device draws less while it is being measured than in real use
 - Motor inrush current that trips a fuse but doesn't show on the ammeter is happening too fast for the meter's averaging — use a current probe and scope to capture the transient
-- A "5A" USB charger that only delivers 3A may have a current limit, or the cable drop may be triggering the load's undervoltage protection
+- A "5A" USB-C charger that only delivers 3A usually has the wrong cable — above 3A, the cable must be electronically marked. Cable drop triggering the load's undervoltage protection is another cause
 - Sleep current that varies from board to board is often a pull-up resistor to a floating or mis-configured GPIO — current measurement identifies which specific board is affected, and which rail shows the extra current
 - When debugging efficiency, measure input current and output current separately — efficiency = (Vout × Iout) / (Vin × Iin). Low efficiency is either high quiescent current or high switching/conduction losses
