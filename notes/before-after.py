@@ -10,6 +10,9 @@ Reasons come from the findings tables in notes/model-review.md.
 import difflib, os, re, subprocess, sys
 
 ALIAS = {
+    'Thévenin & Norton': 'thevenin-norton', 'Energy, Fields & Loads': 'energy-and-loads',
+    "Kirchhoff's Laws": 'kirchhoffs-laws', 'Notation & Schematics': 'notation-schematics',
+    'SI Units & Prefixes': 'si-units-prefixes', 'Watchdogs & Recovery': 'watchdogs-and-recovery',
     'Is My Instrument Rated': 'instrument-ratings', 'Isolation or Differential': 'isolation-differential',
     'Automotive': 'automotive-power-domain',
     'Class AB Output Stage': 'class-ab-output-stage', 'The Complete Linear Architecture': 'complete-linear-architecture',
