@@ -1,6 +1,6 @@
 # Before and After: Debugging, Failure & Repair
 
-89 changes on 20 pages, taken from git (`e3189be` to `cb5acc8`). Pages with an unsafe finding come first. Only the sentences that changed are shown; […] marks text left out. Tick a page once you have checked it.
+96 changes on 20 pages, taken from git (`e3189be` to `a277674`). Pages with an unsafe finding come first. Only the sentences that changed are shown; […] marks text left out. Tick a page once you have checked it.
 
 **Why** lists the findings logged for the page in [model-review.md](../model-review.md), all sessions included.
 
@@ -832,9 +832,80 @@
 
 **Why**
 
+- **Wrong:** "An AMS1117 needs 0.1–0.5 Ω of output capacitor ESR" → The datasheet gives no such range. The owner confirmed that the example is invented, so it now uses an LM1117, which needs at least 10 µF and 0.3–22 Ω *([TI LM1117](https://www.ti.com/lit/ds/symlink/lm1117.pdf))*
 - **Wrong:** "A bad output capacitor "always" shows as a low voltage" → Oscillation can also read high, or look normal on a DMM *(Reasoning)*
 
-### 1. Lesson
+### 1. Example
+
+**Before**
+
+> *(nothing)*
+
+**After**
+
+> An invented case, to show the template filled in:
+
+### 2. LDO output low under load
+
+**Before**
+
+> **Board/Circuit:** Custom sensor board, 3.3 V rail (AMS1117-3.3)
+
+**After**
+
+> **Board/Circuit:** Custom sensor board, 3.3 V rail (LM1117-3.3)
+
+### 3. Root Cause
+
+**Before**
+
+> C12 (22 µF electrolytic on LDO output) had ESR of 15 Ω.
+
+**After**
+
+> C12 (22 µF electrolytic on LDO output) had dried out: 3 µF,
+
+### 4. Root Cause
+
+**Before**
+
+> LDO requires < 0.5 Ω ESR for stability.
+
+**After**
+
+> ESR 45 Ω. LDO requires at least 10 µF and 0.3–22 Ω ESR.
+
+### 5. How Found
+
+**Before**
+
+> Checked LDO datasheet — output cap ESR requirement: 0.1–0.5 Ω
+
+**After**
+
+> Checked LDO datasheet — output cap 10 µF minimum, ESR 0.3–22 Ω
+
+### 6. How Found
+
+**Before**
+
+> Measured C12 ESR — 15 Ω.
+
+**After**
+
+> Measured C12 — 3 µF, ESR 45 Ω.
+
+### 7. Fix
+
+**Before**
+
+> ESR measured 0.15 Ω.
+
+**After**
+
+> ESR measured 1.2 Ω.
+
+### 8. Lesson
 
 **Before**
 
