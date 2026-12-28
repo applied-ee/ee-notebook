@@ -2,10 +2,10 @@
 title: "Change Tracking & Rationale"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Change Tracking & Rationale
@@ -72,7 +72,7 @@ The investment in learning git for hardware projects pays off immediately. The a
 
 Seeing what changed between revisions is essential for change tracking. Several tools support this:
 
-- **KiCad's built-in diff.** Recent versions of KiCad support schematic comparison. The output highlights added, removed, and changed components and connections.
+- **Visual diff tools for KiCad.** KiCad itself only compares a symbol or footprint with its library version. Add-on tools such as KiDiff and KiRI compare two revisions of a design and highlight what was added, removed, or changed.
 - **Visual gerber comparison.** Overlay the gerber files from two revisions and look for differences. Tools like gerbv, KiCad's gerber viewer, or online diff tools can generate overlay or difference images.
 - **BOM comparison.** Export the BOM from both revisions as CSV files and diff them. This reveals added, removed, and changed components. A simple script can automate this comparison.
 - **Git diff.** For text-based design files (KiCad), standard git diff shows line-level changes. This is most useful for schematic files; layout file diffs are harder to interpret as text.
