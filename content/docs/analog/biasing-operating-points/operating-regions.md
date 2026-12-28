@@ -74,7 +74,7 @@ Even before hard clipping, the device's nonlinearity increases near the region b
 
 ### Crossover Distortion
 
-In push-pull output stages (Class AB), the transition between the two output transistors creates a dead zone near zero signal. Both transistors are slightly off during the crossover, causing a notch in the output waveform. The bias current through both output transistors (the quiescent current) is set to minimize this crossover region.
+In a push-pull output stage with no bias (Class B), both transistors are off near zero signal. That dead zone cuts a notch in the output waveform. Class AB adds a quiescent current so that both transistors are slightly *on* through the crossover, which removes the dead zone and leaves a much smaller gain change. Too little bias brings the notch back.
 
 ### Recovery Time
 

@@ -2,10 +2,10 @@
 title: "Linear Regulators"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Linear Regulators
@@ -63,7 +63,7 @@ Linear regulators produce much cleaner output than switching regulators:
 
 Linear regulators need output capacitors for stability and transient response:
 
-- **Stability** — Some regulators (especially older designs) require an output capacitor with minimum ESR for stability. Too little ESR = oscillation. Too much ESR = poor transient response
+- **Stability** — Some regulators (especially older designs) require an output capacitor with minimum ESR for stability. Too little ESR = oscillation. Too much can also cause oscillation, as well as poor transient response, so older datasheets give a range (one TI example is 0.1–20 Ω, see [SLVA115](https://www.ti.com/lit/an/slva115a/slva115a.pdf))
 - **Transient response** — When the load suddenly changes, the output cap supplies (or absorbs) current until the feedback loop catches up. Bigger cap = less voltage excursion during transients
 - **Modern LDOs** — Many recent LDOs are stable with low-ESR ceramic capacitors. Always check the datasheet — the stability requirements vary widely between parts
 
@@ -96,6 +96,6 @@ See [Thermal Reality]({{< relref "/docs/fundamentals/thermal-reality" >}}) for t
 ## In Practice
 
 - A regulator that oscillates typically has the wrong output capacitor ESR — try a different capacitor type or add a small series resistor
-- Output voltage below spec at high load indicates the regulator is in dropout — increase input voltage or reduce the input-output differential
+- Output voltage below spec at high load indicates the regulator is in dropout — increase the input voltage, reduce the load, or use a part with lower dropout
 - A regulator cycling on and off under load is hitting thermal shutdown — improve heatsinking or reduce power dissipation
 - Output that follows input minus a small drop indicates operation below dropout — the regulator is not regulating

@@ -2,10 +2,10 @@
 title: "Energy Over Time"
 weight: 35
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass. Open: supercapacitor ESR against batteries."
+  date: "2026-12-28"
 ---
 
 # Energy Over Time
@@ -84,7 +84,7 @@ Same exponential behavior, but for current in an inductor. After one time consta
 
 Batteries are the most common bulk energy store in project work. The math is simple — the gotchas are in the derating.
 
-- **Wh vs. mAh** — Watt-hours are the honest comparison unit across chemistries and voltages. mAh is charge, not energy: a 3000 mAh cell at 3.7 V (11.1 Wh) holds nearly four times the energy of a 3000 mAh cell at 1.2 V (3.6 Wh). Always convert to Wh when comparing options
+- **Wh vs. mAh** — Watt-hours are the honest comparison unit across chemistries and voltages. mAh is charge, not energy: a 3000 mAh cell at 3.7 V (11.1 Wh) holds about three times the energy of a 3000 mAh cell at 1.2 V (3.6 Wh). Always convert to Wh when comparing options
 - **Basic sizing** — estimate average system current, multiply by desired runtime, and add margin. Example: an MCU drawing 20 mA average plus a sensor drawing 5 mA = 25 mA average. For 24 hours of runtime: 25 mA × 24 h = 600 mAh minimum at the operating voltage
 - **Discharge curve reality** — a "3.7 V" Li-ion cell delivers 4.2 V when full and sags to 3.0 V when empty. Usable capacity depends on the minimum voltage your regulator tolerates — if the regulator drops out at 3.3 V, you lose whatever capacity remains below that point
 - **Derating** — nameplate capacity is measured under ideal conditions (room temperature, low discharge rate, new cell). Design for 70–80% of nameplate to account for age, temperature, and real-world discharge rates
@@ -109,5 +109,5 @@ For a fuller treatment — chemistry trade-offs, cell count, thermal and safety 
 
 - A circuit that works during continuous operation but fails on power-up suggests inrush current issues
 - Voltage droop on a power rail after the supply is disconnected indicates how much holdup time the bulk capacitance provides
-- An inductor making noise or running hot after switching off current indicates inadequate flyback suppression
+- A large voltage spike across the switch when an inductor turns off, or a switch that runs hot or dies, indicates inadequate flyback suppression — the stored energy ends up in the switch, not the coil
 - Time constant mismatches (too slow or too fast) show up as sluggish response or ringing in filter and timing circuits

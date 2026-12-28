@@ -2,10 +2,10 @@
 title: "Diodes"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Diodes
@@ -84,5 +84,5 @@ Zener diodes are designed to operate in reverse breakdown at a specific voltage.
 
 - A diode that measures low resistance in both directions is shorted — replace it
 - A diode that measures high resistance in both directions is open — replace it
-- Forward voltage significantly higher than expected under load suggests the diode is undersized and overheating
+- Forward voltage significantly higher than expected under load suggests too much current for the diode's size, or a poor connection — heating by itself lowers the forward voltage
 - Voltage spikes on the collector of a transistor driving an inductive load indicate missing or failed flyback diode

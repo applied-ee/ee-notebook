@@ -2,10 +2,10 @@
 title: "Frequency Response"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Frequency Response
@@ -74,8 +74,8 @@ This asymptotic approximation is surprisingly useful for quick analysis and sani
 Circuits that aren't designed as filters still have frequency-dependent behavior:
 
 - **Amplifier bandwidth** — Every amplifier rolls off at some frequency. The open-loop gain of an op-amp drops at 20 dB/decade above its dominant pole (often a few Hz)
-- **Parasitic resonances** — Stray capacitance and lead inductance create unintended LC resonances. A decoupling capacitor plus its trace inductance forms a series resonant circuit that can amplify noise at the resonant frequency
-- **Cable capacitance** — A cable driving a high-impedance input forms an RC low-pass filter. A 100 pF/meter cable at 3 meters into a 10 kohm load has a cutoff around 50 kHz
+- **Parasitic resonances** — Stray capacitance and lead inductance create unintended LC resonances. A decoupling capacitor plus its trace inductance forms a series resonant circuit. Its impedance is lowest at resonance and inductive above it, and that inductance can resonate in parallel with another capacitor to give an impedance *peak*, which is where supply noise grows
+- **Cable capacitance** — A cable's capacitance and the *source* impedance form an RC low-pass filter. A 100 pF/meter cable at 3 meters driven from a 10 kohm source has a cutoff around 50 kHz. Driven from 100 ohms, it is around 5 MHz
 - **Power supply impedance** — The output impedance of a power supply rises with frequency (the regulation loop has finite bandwidth). Above the loop bandwidth, supply impedance may resonate with decoupling capacitors
 
 ## Measuring Frequency Response
@@ -87,7 +87,7 @@ Circuits that aren't designed as filters still have frequency-dependent behavior
 
 **Step response (oscilloscope):**
 - Apply a square wave and observe the output
-- Overshoot indicates gain peaking. Ringing indicates underdamped resonance. Slow rise time indicates limited bandwidth
+- Overshoot indicates a Q above 0.5. Large overshoot also means gain peaking, but a Butterworth response (Q = 0.707) overshoots about 4% with no peaking at all. Ringing indicates underdamped resonance. Slow rise time indicates limited bandwidth
 - Quick and qualitative, but doesn't provide precise dB values at each frequency
 
 **Noise injection:**
@@ -106,13 +106,13 @@ Circuits that aren't designed as filters still have frequency-dependent behavior
 
 - **-3 dB is not "half"** — -3 dB is half power, but it's 70.7% of voltage amplitude. -6 dB is half voltage amplitude. The distinction matters when specifying requirements
 - **Gain-bandwidth product assumes single-pole roll-off** — For amplifiers with more complex frequency responses (multiple poles, zeros), GBW is an approximation. Some amplifiers have gain-dependent bandwidth that doesn't follow a simple GBW rule
-- **Measuring bandwidth requires the right instrument bandwidth** — The oscilloscope or probe must have significantly more bandwidth than what's being measured (at least 3-5×). A 100 MHz scope measuring a 50 MHz signal shows a -3 dB error from the scope itself
+- **Measuring bandwidth requires the right instrument bandwidth** — The oscilloscope or probe must have significantly more bandwidth than what's being measured (at least 3-5×). A 100 MHz scope with a single-pole response reads a 50 MHz sine about 1 dB (11%) low, and a 100 MHz sine 3 dB (29%) low
 - **Phase margin is hard to measure directly** — In a closed-loop system, injecting a signal into the feedback loop without breaking it is difficult. Loop-breaking techniques (like Middlebrook's method) exist but require careful setup
 - **Frequency response changes with operating point** — A transistor amplifier's bandwidth depends on its bias current. An op-amp's bandwidth depends on its closed-loop gain. The frequency response measured at one operating point may not apply at another
 
 ## In Practice
 
-- Overshoot on a step response indicates gain peaking — measure the frequency response to locate the resonance
+- Overshoot of more than a few percent on a step response indicates gain peaking — measure the frequency response to locate the resonance
 - Slow rise time compared to calculations suggests bandwidth is limited by the measurement equipment, not the circuit
 - Ringing on pulse waveforms indicates underdamped poles — the ringing frequency matches the resonance frequency
 - Frequency response that varies with signal amplitude suggests nonlinearity or clipping at extremes
