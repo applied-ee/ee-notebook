@@ -2,10 +2,10 @@
 title: "Watchdogs & Recovery"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Watchdogs & Recovery
@@ -61,11 +61,11 @@ When firmware cannot be trusted, the system must not depend on firmware to be sa
 
 Examples of safe state design:
 
-- **Motor drives** -- The enable pin for the motor driver is held inactive by a pull-down resistor. Firmware must actively drive it high to enable the motor. If the MCU resets, the pin goes high-impedance, the pull-down pulls it low, and the motor stops
+- **Motor drives** -- The enable pin for the motor driver is held inactive by a pull-down resistor. Firmware must actively drive it high to enable the motor. If the MCU resets, the pin goes high-impedance, the pull-down pulls it low, and the driver switches off. A crashed MCU that has not reset can still hold the pin high, so this needs the watchdog behind it. And off is not always safe: a motor coasts, and a raised load can fall, unless there is a brake
 - **Heater control** -- The relay or SSR controlling a heating element is normally open, so a reset or a power loss turns the heater off. That alone is not enough: a crashed MCU can freeze with the pin still high, an SSR usually fails shorted, and relay contacts can weld. A heater also needs a watchdog that forces the output off and an independent thermal cutout or thermal fuse in series with the element
 - **Watchdog output** -- Some external watchdog ICs have an output pin that directly controls a system enable signal. If the watchdog expires, it disables the output stage independently of the MCU
 
-The key insight is that safe state is a hardware design decision, not a firmware decision. Firmware that tries to "clean up" during a crash is unreliable by definition -- the crash may have corrupted the very code that does the cleanup.
+The key insight is that safe state is a hardware design decision, not a firmware decision. Pull resistors and normally-open relays only work once the pin is released, by a reset or a loss of power. While a hung CPU keeps driving the pin, only a watchdog or a separate interlock will switch the output off. Firmware that tries to "clean up" during a crash is unreliable by definition -- the crash may have corrupted the very code that does the cleanup.
 
 ## Field Failure Patterns
 
@@ -104,7 +104,7 @@ A botched firmware update that bricks a device in the field is worse than the bu
 - Kick the watchdog from the main loop after verifying all critical tasks have completed — not from a timer ISR
 - Log watchdog resets to non-volatile storage to track recurring failures that would otherwise be invisible
 - Add timeout to all blocking waits — never wait forever for a peripheral, flag, or bus transaction
-- Design hardware so outputs go to safe states when the MCU is in reset, using pull resistors and normally-open relays
+- Design hardware so outputs go to safe states when the MCU is in reset, using pull resistors and normally-open relays, and use a watchdog or a separate interlock for the case where the MCU hangs without resetting
 - For dual-bank bootloaders, implement automatic rollback when the new image triggers a watchdog reset on first boot
 
 ## Caveats
@@ -112,7 +112,7 @@ A botched firmware update that bricks a device in the field is worse than the bu
 - **Kicking the watchdog from a timer ISR defeats its purpose** — The ISR runs independently of the main loop. If the main loop hangs but interrupts are still serviced, the watchdog never fires
 - **The IWDG cannot be disabled once enabled on most parts** — This is by design, but the watchdog must be kicked throughout all code paths including bootloader mode, firmware update, and long flash erase operations
 - **A watchdog reset without logging hides recurring failures** — If firmware does not check the reset cause register and count watchdog resets, a system that crashes daily appears to work
-- **Safe state requires hardware design, not firmware** — Relying on firmware to drive outputs to safe values during a crash is unreliable. Pull resistors, normally-open relays, and hardware enable interlocks provide safety independent of CPU execution
+- **Safe state requires hardware design, not firmware** — Relying on firmware to drive outputs to safe values during a crash is unreliable. Pull resistors and normally-open relays cover a reset or a loss of power, but a hung CPU can go on driving the pin. That case needs a watchdog that disables the output, or an interlock that does not depend on the MCU
 - **Dual-bank bootloaders need a rollback trigger** — Writing a new image to the inactive bank is not enough. The bootloader must detect that the new image failed and revert automatically
 
 ## In Practice

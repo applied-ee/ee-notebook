@@ -2,10 +2,10 @@
 title: "Faults & Exceptions"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Faults & Exceptions
@@ -26,16 +26,17 @@ HardFault is the catch-all. It fires when a more specific fault handler is eithe
 - A fault occurs during the execution of another fault handler (fault escalation)
 - A vector table read fails during exception entry
 
-HardFault has a fixed priority of -1, meaning only NMI and reset can preempt it. If the HardFault handler itself faults (usually because the stack is corrupt), the CPU enters a lockup state -- it holds the reset line active and can only recover via an external reset or power cycle.
+HardFault has a fixed priority of -1, meaning only NMI and reset can preempt it. If the HardFault handler itself faults (usually because the stack is corrupt), the CPU enters a lockup state -- it stops executing instructions until it is reset, an NMI arrives, or a debugger halts it. A running watchdog gets the system out of it.
 
 ## BusFault
 
 A BusFault occurs when a memory transaction fails at the bus level. Common causes:
 
-- **Dereferencing a NULL pointer** -- address 0x00000000 is valid on Cortex-M (it is the start of the vector table in flash), so NULL dereferences often read the initial stack pointer value rather than faulting. However, writes to flash addresses fault because flash is read-only at the bus level
-- **Accessing a peripheral with its clock disabled** -- on most MCUs, reading or writing a peripheral register when the peripheral clock is not enabled returns a bus error. See [Memory Map]({{< relref "/docs/embedded/mcu-architecture/memory-map" >}}) for details on the peripheral address space
+- **Dereferencing a NULL pointer** -- address 0x00000000 is valid on Cortex-M (it is the start of the vector table in flash), so NULL dereferences often read the initial stack pointer value rather than faulting. Writes to flash addresses fault on some parts; on others, such as the STM32F4, the write is dropped and the flash controller sets an error flag
+- **Accessing a peripheral with its clock disabled** -- depends on the vendor. On some MCUs this returns a bus error. On STM32 there is no fault: reads return zero and writes are ignored. See [Memory Map]({{< relref "/docs/embedded/mcu-architecture/memory-map" >}}) for details on the peripheral address space
 - **Accessing unmapped memory** -- any address that does not correspond to flash, SRAM, or a peripheral returns a bus error
-- **DMA accessing an invalid address** -- a misconfigured DMA channel can trigger a BusFault during a transfer
+
+A DMA controller that hits an invalid address does not cause a BusFault. The CPU did not make the access, so the error shows up as a flag (and optionally an interrupt) in the DMA controller.
 
 BusFault can be precise (the faulting instruction is identified in the stacked PC) or imprecise (the fault is reported some time after the offending instruction, due to write buffering). Imprecise bus faults are harder to debug because the stacked PC does not point to the instruction that caused the problem. The BFSR (BusFault Status Register) indicates whether the fault is precise and whether the BFAR (BusFault Address Register) contains a valid address.
 
@@ -44,7 +45,7 @@ BusFault can be precise (the faulting instruction is identified in the stacked P
 UsageFault covers illegal instruction execution and certain arithmetic errors:
 
 - **Undefined instruction** -- the CPU fetched something that does not decode as a valid Thumb instruction. This often means the program counter has been corrupted (wild jump) or the code was compiled for the wrong architecture (e.g., ARM instructions on a Thumb-only core)
-- **Unaligned access** -- accessing a 32-bit value at a non-4-byte-aligned address. The default behavior on Cortex-M3+ is to allow unaligned access (with a performance penalty), but the UNALIGN_TRP bit in the CCR can be set to trap on it
+- **Unaligned access** -- accessing a 32-bit value at a non-4-byte-aligned address. The default behavior on Cortex-M3+ is to allow unaligned access (with a performance penalty), but the UNALIGN_TRP bit in the CCR can be set to trap on it. Load/store-multiple and doubleword instructions (LDM, STM, LDRD, STRD) always fault on an unaligned address, and the compiler may generate them from ordinary C code
 - **Division by zero** -- by default, integer division by zero on Cortex-M3+ returns zero without faulting. Setting the DIV_0_TRP bit in the CCR makes it trigger a UsageFault instead. I always enable this trap; a silent zero from a divide-by-zero masks bugs
 - **Invalid state** -- attempting to execute in ARM state on a Thumb-only processor, or attempting to use a coprocessor instruction without the coprocessor enabled (common when using floating-point on M4F without enabling the FPU)
 
@@ -52,7 +53,7 @@ UsageFault covers illegal instruction execution and certain arithmetic errors:
 
 The MemManage fault fires when the Memory Protection Unit (MPU) detects an access violation. The MPU is a hardware unit that defines memory regions with access permissions (read, write, execute) and privilege levels. When code accesses memory in a way that violates the configured permissions, MemManage fires.
 
-Without the MPU configured, MemManage faults never occur. But with even a minimal MPU configuration, the MPU becomes a powerful debugging tool. Common uses:
+Without the MPU configured, the only thing that raises MemManage is an attempt to execute code from a region the architecture marks as execute-never, such as the peripheral area -- a sign of a wild jump. With even a minimal MPU configuration, the MPU becomes a powerful debugging tool. Common uses:
 
 - Making a guard region below the stack non-accessible, so stack overflow triggers an immediate fault instead of silent corruption
 - Making the NULL page (address 0) non-accessible, so NULL pointer dereferences fault immediately
@@ -99,7 +100,7 @@ A useful fault handler should:
 3. **Log the information** -- Write the fault data to a reserved SRAM region, to backup registers, or to non-volatile memory so it survives the subsequent reset. If a debug UART is available, print it
 4. **Trigger a reset or halt** -- Depending on the application, either reset the system or halt for debugger inspection
 
-A minimal fault handler in C that extracts the stacked PC is straightforward to write, and it transforms fault debugging from "something crashed" to "the instruction at address 0x08001A34 caused a precise bus fault when accessing address 0x40021400." That level of specificity usually leads to a fix within minutes.
+A minimal fault handler in C that extracts the stacked PC is straightforward to write, and it transforms fault debugging from "something crashed" to "the instruction at address 0x08001A34 caused a precise bus fault when accessing address 0x30000000." That level of specificity usually leads to a fix within minutes.
 
 ## MPU as a Defensive Tool
 
@@ -109,7 +110,7 @@ The MPU is underused in bare-metal embedded projects. Configuring it takes a few
 - **NULL pointer guard** -- the bottom of the address space marked no-access. NULL dereferences fault immediately
 - **Peripheral protection** -- peripheral regions accessible only in privileged mode. Accidental peripheral access from the wrong module faults instead of silently clobbering registers
 
-The MPU has a limited number of regions (typically 8 on Cortex-M3/M4, 16 on M7), and region alignment requirements can be restrictive (power-of-two sizes, aligned to their own size on M3/M4). Despite these limitations, even three or four MPU regions covering the stack guard, NULL page, and flash (no-write) catch a meaningful fraction of common bugs.
+The MPU has a limited number of regions (8 on Cortex-M3/M4, 8 or 16 on M7), and region alignment requirements can be restrictive (power-of-two sizes, aligned to their own size on M3/M4). Despite these limitations, even three or four MPU regions covering the stack guard, NULL page, and flash (no-write) catch a meaningful fraction of common bugs.
 
 ## Tips
 
@@ -122,9 +123,9 @@ The MPU has a limited number of regions (typically 8 on Cortex-M3/M4, 16 on M7),
 ## Caveats
 
 - **The default fault handler reveals nothing** — Most startup files define the fault handler as an infinite loop. The system faults, but there is no indication why without a custom handler that reads the stacked PC and fault status registers
-- **Imprecise bus faults point to the wrong instruction** — Write buffer delays mean the stacked PC for an imprecise bus fault is some instruction after the one that caused the write. Disabling the write buffer (DISDEFWRT in the ACTLR) makes all bus faults precise
+- **Imprecise bus faults point to the wrong instruction** — Write buffer delays mean the stacked PC for an imprecise bus fault is some instruction after the one that caused the write. On Cortex-M3/M4, disabling the write buffer (DISDEFWBUF in the ACTLR) makes all bus faults precise, at some cost in speed
 - **Stack overflow does not fault by default** — The stack writes into valid SRAM, corrupting other variables. The resulting symptoms appear unrelated to the stack
-- **NULL pointer dereference may not fault on Cortex-M** — Address 0x00000000 is the start of the vector table and is valid readable memory. Dereferencing NULL reads the initial stack pointer value. Only writes to flash addresses fault at the bus level
+- **NULL pointer dereference may not fault on Cortex-M** — Address 0x00000000 is the start of the vector table and is valid readable memory. Dereferencing NULL reads the initial stack pointer value. Even a write may not fault, depending on the part
 - **Floating-point instructions fault if the FPU is not enabled** — On Cortex-M4F and M7, the FPU is disabled at reset. Any floating-point instruction triggers a UsageFault until the CPACR register is configured
 
 ## In Practice
@@ -132,5 +133,5 @@ The MPU has a limited number of regions (typically 8 on Cortex-M3/M4, 16 on M7),
 - A system that crashes but halts in an infinite loop with no diagnostic output has the default fault handler — add PC and fault register reporting
 - Corrupted global variables or state machine jumps to impossible states suggest stack overflow — enable MPU guard regions or check stack painting
 - A UsageFault immediately after reset on Cortex-M4F/M7 often indicates the FPU was not enabled before floating-point code executed
-- A BusFault when accessing a peripheral typically means the peripheral clock is not enabled — check the clock configuration
+- A BusFault when accessing a peripheral often means the peripheral clock is not enabled — check the clock configuration. On STM32 the same mistake shows up as registers that read zero and ignore writes
 - Faults that only occur intermittently may have imprecise PC values — disable the write buffer temporarily to get precise fault locations
