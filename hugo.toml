@@ -1,4 +1,4 @@
-baseURL = "https://cdeever.github.io/ee-notebook/"
+baseURL = "https://applied-ee.github.io/ee-notebook/"
 languageCode = "en-us"
 title = "EE Notebook"
 theme = "hugo-book"
@@ -17,7 +17,7 @@ enableGitInfo = true
   # Enable search (requires extended Hugo)
   BookSearch = true
   # Repository for commit links
-  BookRepo = "https://github.com/cdeever/ee-notebook"
+  BookRepo = "https://github.com/applied-ee/ee-notebook"
   # Folder for menu resources
   BookMenuBundle = "/menu"
   # Section to use for the homepage
