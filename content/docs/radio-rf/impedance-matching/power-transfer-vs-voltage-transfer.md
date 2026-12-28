@@ -2,10 +2,10 @@
 title: "Power Transfer vs Voltage Transfer"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Power Transfer vs Voltage Transfer
@@ -54,11 +54,11 @@ Once a standard impedance exists, everything is designed around it: connectors, 
 
 ## When Power Transfer Rules Apply
 
-Power transfer matters whenever the transmission line is a significant fraction of a wavelength. At RF frequencies, even short cables are electrically long. A 1-meter cable at 300 MHz is a full wavelength — reflections from impedance mismatches create standing waves, and power bounces back and forth rather than being delivered to the load.
+Power transfer matters whenever the transmission line is a significant fraction of a wavelength. At RF frequencies, even short cables are electrically long. A 1-meter cable at 300 MHz is about one and a half wavelengths (the wave travels at about two-thirds of the speed of light in ordinary coax) — reflections from impedance mismatches create standing waves, and power bounces back and forth rather than being delivered to the load.
 
 At audio frequencies, a 1-meter cable is a tiny fraction of a wavelength (the wavelength of a 20 kHz signal in cable is about 10 km). Reflections don't have time to develop, and the voltage transfer paradigm works fine.
 
-The crossover depends on the application, but as a rough guide: once the cable length exceeds about 1/10 of a wavelength, impedance matching becomes important. For 50-ohm coax, that's about 20 cm at 150 MHz, 7 cm at 430 MHz, and 1.5 cm at 2.4 GHz.
+The crossover depends on the application, but as a rough guide: once the cable length exceeds about 1/10 of a wavelength, impedance matching becomes important. For 50-ohm coax, that's about 13 cm at 150 MHz, 4.6 cm at 430 MHz, and 0.8 cm at 2.4 GHz.
 
 ## The Hybrid Cases
 
@@ -72,17 +72,17 @@ Audio systems operating at RF carrier frequencies (like in audio-over-fiber or d
 
 - Start any interface design by determining whether the system is power-transfer or voltage-transfer dominated — this single decision drives topology choices for the entire signal chain
 - When working with unfamiliar RF connectors or cables, check whether the system impedance is 50 or 75 ohms before assuming the standard 50-ohm convention
-- Use the 1/10-wavelength rule as a quick mental check: if the cable is shorter than lambda/10, voltage-transfer rules apply and matching is unnecessary
+- Use the 1/10-wavelength rule as a quick mental check: if the cable is shorter than lambda/10, the cable itself does not need matching. How much power gets through still depends on the source and load impedances
 - For receive-only systems, relax the matching requirements — a VSWR of 3:1 costs only about 1.25 dB and can save significant design complexity
 
 ## Caveats
 
-- **50% efficiency sounds wasteful, but it's the point** — Maximum power transfer inherently sacrifices half the power in the source. In RF, the alternative (mismatch) is worse because reflected power damages transmitters and creates interference
+- **50% efficiency applies to a conjugate match, not to every RF stage** — Maximum power transfer inherently sacrifices half the power in the source. Real power amplifiers are not matched that way: the output network presents the load that suits the transistor's voltage and current limits, and they can be well over 50% efficient. What does get matched is the line to its load. In RF, the alternative (mismatch) is worse because reflected power damages transmitters and creates interference
 - **"Matched" doesn't mean "same impedance" in general** — Conjugate matching means the reactive parts cancel. If a source has 50 + j25 ohms output impedance, the ideal load is 50 - j25 ohms, not 50 + j25
 - **Power transfer rules do not apply to DC power supplies** — A bench supply with 0.01-ohm output impedance driving a 10-ohm load is not "mismatched." It's doing exactly what a voltage source should do. The maximum power transfer theorem describes an optimization, not a requirement
 - **The 50-ohm standard is a convention, not physics** — Some systems use 75, 93, 100, 150, or 300 ohms. The matching principle is the same regardless of the characteristic impedance
 - **Receive systems can tolerate more mismatch than transmit systems** — A 3:1 VSWR on a receive antenna wastes about 25% of available signal power, which is only about 1.25 dB. The same mismatch on a transmitter wastes real watts and generates heat
-- **Mixing paradigms at an interface causes problems** — Driving a 50-ohm transmission line from a high-impedance audio output creates reflections. The cable doesn't know it's carrying audio — it only knows the impedances are wrong for its characteristic impedance
+- **Mixing paradigms at an interface causes problems** — At audio frequencies a few meters of 50-ohm cable is not a 50-ohm load. It is a capacitor of about 100 pF per meter, which can roll off the treble of a high-impedance source. At RF, or on very long lines, the same mismatch causes reflections
 
 ## In Practice
 

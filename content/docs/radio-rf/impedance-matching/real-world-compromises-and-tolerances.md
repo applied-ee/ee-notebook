@@ -2,10 +2,10 @@
 title: "Real-World Compromises & Tolerances"
 weight: 70
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Real-World Compromises & Tolerances
@@ -74,7 +74,7 @@ This is the practical question that matters most. The answer depends on the appl
 
 For a transmitter, VSWR 1.5:1 is a common practical target. This corresponds to about 4% reflected power (0.18 dB mismatch loss) — barely detectable. Most transmitters can handle this without power reduction or risk of damage.
 
-For a receiver, VSWR 3:1 costs only 1.25 dB of signal — less than the loss in a typical connector or a meter of coax at UHF. Unless the system is noise-limited and every fraction of a dB matters, a 3:1 match on a receive antenna is fine.
+For a receiver, VSWR 3:1 costs only 1.25 dB of signal — about what 3-4 meters of RG-58 loses at 430 MHz. Unless the system is noise-limited and every fraction of a dB matters, a 3:1 match on a receive antenna is fine.
 
 ## The Cost of Chasing Perfection
 
@@ -84,7 +84,7 @@ There's a real cost to over-optimizing a match:
 
 **Component count and PCB space.** More matching sections mean more components, more PCB area, and more manufacturing cost. In high-volume consumer electronics, every additional 0402 component matters.
 
-**Sensitivity to variation.** A perfectly tuned matching network is like a perfectly balanced rock — any perturbation makes it worse. A slightly detuned match is more robust because it's already off the peak, and small perturbations don't change the behavior much. This is counterintuitive but important in production.
+**Sensitivity to variation.** A perfectly tuned matching network sits at the bottom of a rounded dip: any perturbation makes it worse, but small ones hardly matter. Starting from a match that is already off, the same perturbation can cost much more. So aim production designs at the center, and get robustness from a low-Q network, which makes the dip wide.
 
 ## Tuning and Trimming in Production
 
@@ -109,7 +109,7 @@ The choice depends on volume, cost target, and how much variation the design can
 
 ## Caveats
 
-- **X7R capacitors have no place in matching networks** — Their capacitance changes with voltage (piezoelectric effect), temperature, and DC bias. A 10 pF X7R capacitor with 5V DC bias might actually be 7 pF. Use C0G/NP0 for matching
+- **X7R capacitors have no place in matching networks** — Their capacitance changes with DC bias (the ferroelectric dielectric saturates), temperature, and age. A 10 pF X7R capacitor with 5V DC bias might actually be 7 pF. Use C0G/NP0 for matching
 - **"Good enough" is a legitimate engineering decision** — Spending a week optimizing a match from VSWR 1.5 to 1.2 saves 0.1 dB. If the cable loss is 1 dB and the connector loss is 0.3 dB, that 0.1 dB improvement is invisible in the system budget
 - **The antenna impedance measured today will change tomorrow** — Environmental changes (snow on the antenna, wind changing its shape, corrosion at connections) shift the impedance over time. Design for robustness across expected variations, not for perfection at one moment
 - **Simulation doesn't capture all environmental effects** — EM simulation tools model idealized geometry. They don't know about the connector that's 2 degrees off-axis, the solder blob on the ground plane, or a hand cupping the device. Bench measurement is essential

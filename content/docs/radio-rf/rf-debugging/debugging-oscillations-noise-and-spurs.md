@@ -2,10 +2,10 @@
 title: "Debugging Oscillations, Noise & Spurs"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Debugging Oscillations, Noise & Spurs
@@ -86,7 +86,7 @@ When facing an oscillation, spur, or noise problem, resist the urge to randomly 
 
 - **Ferrite beads on supply rails**: A ferrite bead in series with VCC to each active stage adds impedance at RF (hundreds of ohms) while passing DC with minimal resistance (typically 0.1-0.5 ohms). This isolates stages from each other through the power supply.
 
-- **RC snubbers on amplifier outputs**: A series RC (10 ohm + 100 pF is a starting point) from the output to ground attenuates high-frequency gain without significantly affecting the in-band signal. This is a common fix for operational amplifier oscillation and also works for RF amplifiers.
+- **RC snubbers on amplifier outputs**: A series RC (10 ohm + 100 pF is a starting point) from the output to ground attenuates high-frequency gain. This is a common fix for operational amplifier oscillation. It only spares the wanted signal if that signal is far below the oscillation frequency: at 100 MHz this network already puts about 19 ohms across the output. On an RF amplifier, use much smaller capacitors, or a resistor in series or shunt that the matching accounts for.
 
 - **Layout changes**: Sometimes the only fix is a board respin. Moving a trace, adding ground vias, widening a ground plane connection, or adding shielding walls between stages can eliminate coupling that no component change can fix.
 
@@ -96,7 +96,7 @@ When facing an oscillation, spur, or noise problem, resist the urge to randomly 
 
 If the circuit simulates correctly but oscillates on the board, the problem is almost certainly layout or construction, not the schematic. Simulation does not model:
 
-- Parasitic inductance of traces and vias (typically 0.5-1 nH per mm of trace, 0.1-0.5 nH per via)
+- Parasitic inductance of traces and vias (typically 0.3 nH per mm of trace over a close ground plane and up to 1 nH per mm without one, and about 1.3 nH for a via through a 1.6 mm board)
 - Coupling between adjacent traces (depends on spacing, parallel length, and dielectric)
 - Ground plane impedance and resonance
 - Component lead inductance and parasitic capacitance
@@ -114,7 +114,7 @@ When the schematic is proven (by simulation or previous builds) but the board do
 ## Caveats
 
 - **Oscillation that disappears when probing** — This is real — the probe capacitance suppresses the oscillation. Try near-field probing instead, or observe the spectrum analyzer while not touching the board
-- **Temperature-dependent oscillation** — An amplifier that is stable at room temperature may oscillate when warm because transistor gain increases at higher temperatures (for BJTs) or device parasitics shift. Test across the expected temperature range
+- **Temperature-dependent oscillation** — An amplifier that is stable at room temperature may oscillate when cold or warm, because gain, bias current, and device parasitics all shift. RF gain at a fixed current usually rises as a transistor gets colder, so cold is often the worst case, unless the bias current climbs with heat. Test across the expected temperature range
 - **Spur hunting at the wrong frequency** — If the spectrum analyzer span is too narrow, spurs outside the visible range will be missed. Start with a wide span (full range of the analyzer) before zooming in
 - **Confusing the fix with the problem** — Adding a ferrite bead that shifts an oscillation from 800 MHz to 1.2 GHz has not fixed anything — it has moved the problem. Verify that the oscillation is gone, not just moved
 - **Intermittent oscillation from mechanical stress** — Board flex, connector pressure, or thermal cycling can change parasitic capacitance enough to trigger or suppress an oscillation. If a problem comes and goes with handling, suspect a mechanical interaction

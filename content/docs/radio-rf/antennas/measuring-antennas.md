@@ -2,10 +2,10 @@
 title: "Measuring Antennas Without a Lab"
 weight: 70
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Measuring Antennas Without a Lab
@@ -75,7 +75,7 @@ This is the hard one. Measuring a radiation pattern requires:
 2. The ability to rotate the antenna under test in azimuth and elevation
 3. An environment free of reflections (open field or anechoic chamber)
 
-**The far-field distance** (minimum measurement distance) is: d_min = 2 * D^2 / lambda, where D is the largest antenna dimension. For a half-wave dipole at 146 MHz (D ~ 1 m, lambda ~ 2 m), d_min is about 1 meter. For a 1-meter dish at 10 GHz (lambda ~ 3 cm), d_min is about 67 meters. Getting into the far field is easy for small antennas and hard for large ones.
+**The far-field distance** (minimum measurement distance) is: d_min = 2 * D^2 / lambda, where D is the largest antenna dimension. For a half-wave dipole at 146 MHz (D ~ 1 m, lambda ~ 2 m), d_min works out to about 1 meter. But for antennas this small the formula is not enough: the distance must also be several wavelengths, so 6 meters or more here. For a 1-meter dish at 10 GHz (lambda ~ 3 cm), d_min is about 67 meters. Getting into the far field is easy for small antennas and hard for large ones.
 
 **Practical approaches without a chamber:**
 

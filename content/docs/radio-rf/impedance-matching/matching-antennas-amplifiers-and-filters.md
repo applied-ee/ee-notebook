@@ -2,10 +2,10 @@
 title: "Matching Antennas, Amplifiers & Filters"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Matching Antennas, Amplifiers & Filters
@@ -18,7 +18,7 @@ An antenna's impedance at the feedpoint is complex: Z_ant = R_ant + jX_ant. The 
 
 A half-wave dipole at resonance has an impedance of about 73 + j0 ohms in free space. A quarter-wave monopole over a perfect ground plane is about 36 + j0 ohms. But "in free space" and "over a perfect ground plane" don't exist in practice. Real antennas might present 35 + j22, 120 - j45, or worse, depending on installation.
 
-The matching challenge with antennas is that the impedance varies with frequency. A dipole might be 73 + j0 at 146 MHz, but 90 + j40 at 148 MHz and 60 - j35 at 144 MHz. The matching network needs to provide an acceptable match across the operating bandwidth, not just at center frequency.
+The matching challenge with antennas is that the impedance varies with frequency. A dipole might be 73 + j0 at 146 MHz, but 77 + j15 at 148 MHz and 69 - j15 at 144 MHz. The matching network needs to provide an acceptable match across the operating bandwidth, not just at center frequency.
 
 **Practical approach:**
 

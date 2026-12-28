@@ -2,10 +2,10 @@
 title: "Antenna Tuning & Trimming"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Antenna Tuning & Trimming
@@ -99,10 +99,10 @@ The VNA (or its simpler cousin, the antenna analyzer) is the essential tool for 
 Antenna tuning is inherently iterative. Cut a little, measure, cut a little more, measure again. The key is to change only one thing at a time and measure the effect. Changing two things simultaneously makes it impossible to know what caused what.
 
 For a wire dipole, the iterations might be:
-1. Cut to calculated length (10% long). Measure: resonant at 138 MHz, target is 146 MHz.
-2. Trim 2 cm from each arm. Measure: resonant at 141 MHz. Moving in the right direction.
-3. Trim 1.5 cm from each arm. Measure: resonant at 144.5 MHz. Close.
-4. Trim 0.5 cm from each arm. Measure: resonant at 146.2 MHz. Good enough.
+1. Cut about 6% longer than calculated. Measure: resonant at 138 MHz, target is 146 MHz.
+2. Trim 1.5 cm from each arm. Measure: resonant at 142 MHz. Moving in the right direction.
+3. Trim 1 cm from each arm. Measure: resonant at 145 MHz. Close.
+4. Trim 0.3 cm from each arm. Measure: resonant at 145.9 MHz. Good enough.
 5. Check impedance: 68 + j2 ohms. VSWR to 50 ohms is about 1.4:1. Acceptable for most purposes.
 
 For a PCB antenna with a matching network, the iteration is different:
@@ -118,7 +118,7 @@ When physical length is constrained, loading coils and capacitance hats allow th
 
 **Loading coils** add series inductance, which cancels some of the antenna's capacitive reactance (from being electrically short). The coil makes the antenna resonate at a lower frequency without increasing its length. The penalty is reduced efficiency — the coil has loss resistance, and the current distribution on the antenna is non-optimal. A center-loaded HF mobile whip might be 50% of the efficiency of a full-size antenna; a base-loaded one might be 25%.
 
-Coil placement matters: a coil at the center of the antenna is more efficient than one at the base, because it allows more of the antenna to carry current. A coil at the very tip is most efficient but mechanically impractical.
+Coil placement matters: a coil at the center of the antenna is more efficient than one at the base, because it allows more of the antenna to carry current. Moving it further up helps for a while, but it needs more inductance (and so has more loss) the higher it goes. At the very tip it does almost nothing, because almost no current flows there.
 
 **Capacitance hats** are horizontal conductors at the top of a vertical antenna (or the tips of a dipole) that increase the end capacitance. They allow higher current on the antenna element (by reducing the end effect), which increases radiation resistance and efficiency. A capacitance hat can be a disc, a set of radial spokes, or just a horizontal wire. The improvement in efficiency can be 2-4 dB compared to a plain shortened antenna.
 
@@ -143,6 +143,7 @@ The safest approach is to first optimize the antenna itself (maximize radiation 
 - **The cable is part of the measurement** -- if the cable is not calibrated out, the VNA shows the impedance at the VNA port, not at the antenna feedpoint; the cable transforms the impedance; always calibrate at the antenna end
 - **Good VSWR does not mean good antenna** -- a lossy matching network or a lossy loading coil can produce VSWR 1:1 while wasting most of the power as heat; check efficiency independently if possible
 - **Environmental coupling changes during tuning** -- the body, the metal workbench, and nearby equipment all affect the antenna during measurement; step back from the antenna, use a remote readout if possible, and do not touch the antenna while measuring
+- **Never trim or touch an antenna that could be transmitting** -- the voltage at the ends of an antenna can burn skin, even at modest power; disconnect the transmitter, not just stop talking, before going near it. For outdoor antennas, see the warning on [Antenna Height & Placement Effects]({{< relref "/docs/radio-rf/propagation/antenna-height-and-placement" >}})
 - **Trimming is one-directional** -- if the cut overshoots (too short), extension pieces, loading, or a new element are needed; be conservative with each trim increment
 
 ## In Practice

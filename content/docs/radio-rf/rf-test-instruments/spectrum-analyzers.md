@@ -2,10 +2,10 @@
 title: "Spectrum Analyzers"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Spectrum Analyzers
@@ -18,13 +18,13 @@ The classic spectrum analyzer is essentially a superheterodyne receiver that sca
 
 This architecture has been the workhorse of RF measurement for decades. The sweep approach means it captures one frequency at a time, which makes it inherently slow for wide spans but capable of excellent dynamic range. A good benchtop swept analyzer might offer 100+ dB of dynamic range — the ability to see a tiny signal sitting next to a much larger one.
 
-The resolution bandwidth (RBW) filter defines how narrow each frequency slice is. A typical analyzer offers RBW settings from a few Hz to several MHz. The tradeoff is fundamental: narrower RBW reveals weaker signals buried in noise, but each sweep takes longer because the filter needs time to settle at each point. A 1 Hz RBW sweep across 1 GHz could take hours. A 1 MHz RBW sweep across the same range finishes in milliseconds but misses low-level signals.
+The resolution bandwidth (RBW) filter defines how narrow each frequency slice is. A typical analyzer offers RBW settings from a few Hz to several MHz. The tradeoff is fundamental: narrower RBW reveals weaker signals buried in noise, but each sweep takes longer because the filter needs time to settle at each point. The time goes as span divided by RBW squared: a 1 kHz RBW sweep across 1 GHz takes about 40 minutes, and a 1 Hz sweep would take decades. A 1 MHz RBW sweep across the same range finishes in milliseconds but misses low-level signals.
 
 ## FFT-Based Analyzers
 
 Modern spectrum analyzers often digitize the input and compute the spectrum using FFT (Fast Fourier Transform). This approach captures an entire bandwidth simultaneously — every frequency at once, rather than one at a time. The advantages are speed and the ability to capture transient events that a swept analyzer would miss.
 
-The limitation is the analog-to-digital converter (ADC). The ADC's dynamic range, sample rate, and linearity set hard limits on performance. A 14-bit ADC provides roughly 84 dB of spurious-free dynamic range in theory, but real-world performance is lower. High-end FFT analyzers use advanced ADCs and processing to approach the performance of swept analyzers, but low-cost tools are notably limited.
+The limitation is the analog-to-digital converter (ADC). The ADC's dynamic range, sample rate, and linearity set hard limits on performance. A 14-bit ADC provides roughly 84 dB of signal-to-noise ratio in theory, but real-world performance is lower. High-end FFT analyzers use advanced ADCs and processing to approach the performance of swept analyzers, but low-cost tools are notably limited.
 
 Many modern analyzers combine both approaches: FFT for narrow spans and real-time capture, swept-tuned for wide spans and high dynamic range.
 
@@ -76,11 +76,11 @@ When connecting a signal to a spectrum analyzer, the common things to check incl
 
 ## Caveats
 
-- **Overloading the input** — Spectrum analyzers have maximum input levels (typically +30 dBm for benchtop, +10 dBm for low-cost). Exceeding this damages the input mixer. Always use an attenuator when measuring transmitters
+- **Overloading the input** — Spectrum analyzers have maximum input levels (typically +30 dBm for benchtop, +10 dBm for low-cost). Exceeding this damages the input mixer. Always use an attenuator when measuring transmitters. DC can destroy the input too: many analyzers are rated for 0 V DC, so check the marking beside the connector and use a DC block when the signal sits on a bias or supply
 - **RBW hiding signals** — If the RBW is wider than the spacing between two signals, they merge into one blob. Narrow the RBW before concluding that a signal is "clean"
 - **Sweep speed artifacts** — Setting the sweep too fast with a narrow RBW produces amplitude errors and false readings. Most analyzers warn about uncalibrated sweeps, but low-cost tools may not
 - **Input impedance assumptions** — Spectrum analyzers are 50-ohm instruments. Connecting them to a 75-ohm cable or a high-impedance circuit introduces a mismatch error of about 0.2 dB (50/75 ohm) or much worse for arbitrary impedances
-- **Cable loss is real** — A 3-foot RG-174 cable at 1 GHz loses about 1.5 dB. That loss makes the signal look weaker than it actually is. Characterize cables or use short, low-loss connections
+- **Cable loss is real** — A 3-foot RG-174 cable at 1 GHz loses about 1 dB. That loss makes the signal look weaker than it actually is. Characterize cables or use short, low-loss connections
 - **Confusing analyzer artifacts with real signals** — Every analyzer generates its own internal spurious responses. If a signal disappears when the center frequency is changed but the same input is maintained, it might be an analyzer artifact, not a real signal
 
 ## In Practice

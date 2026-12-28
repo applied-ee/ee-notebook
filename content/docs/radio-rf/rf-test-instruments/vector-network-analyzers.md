@@ -2,10 +2,10 @@
 title: "Vector Network Analyzers"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Vector Network Analyzers
@@ -62,7 +62,7 @@ The calibration plane is the physical point where the calibration standards were
 
 ## The NanoVNA: Affordable VNA Capability
 
-The NanoVNA and its successors (NanoVNA-H4, NanoVNA V2 Plus4, SAA2N) have made VNA measurements accessible to hobbyists and learners for $30-100. These instruments cover DC to 1.5 GHz (original) or up to 4.4 GHz (V2 Plus4) and provide genuine two-port S-parameter measurements with Smith chart display, marker functions, and calibration.
+The NanoVNA and its successors (NanoVNA-H4, NanoVNA V2 Plus4, SAA2N) have made VNA measurements accessible to hobbyists and learners for $30-100. These instruments cover DC to 1.5 GHz (original) or up to 4.4 GHz (V2 Plus4) and provide genuine S11 and S21 measurements (they drive only port 1, so S22 and S12 mean turning the device around) with Smith chart display, marker functions, and calibration.
 
 NanoVNA capabilities and limitations:
 
@@ -83,7 +83,7 @@ Common VNA measurement tasks on the hobbyist and learning bench:
 
 - **Antenna VSWR**: Sweep the frequency range and look for the dip in S11 where the antenna is resonant. A good antenna shows return loss better than 10 dB across the desired bandwidth. See [Antenna Tuning Experiments]({{< relref "/docs/radio-rf/practical-rf-projects/antenna-tuning-experiments" >}}) for hands-on examples.
 - **Filter characterization**: Measure S21 to see the passband shape, insertion loss, and stopband rejection. Measure S11 to see the input match.
-- **Cable loss**: Connect the cable as a through device. S21 shows the loss at each frequency. A 10-foot RG-58 cable might show 1 dB loss at 100 MHz and 3 dB at 1 GHz.
+- **Cable loss**: Connect the cable as a through device. S21 shows the loss at each frequency. A 10-foot RG-58 cable might show 0.4 dB loss at 100 MHz and 1.7 dB at 1 GHz.
 - **Matching network verification**: Design a matching network on paper or in simulation, build it, and measure. The Smith chart shows exactly where the impedance lands.
 
 ## VNA vs Spectrum Analyzer vs Oscilloscope
@@ -113,7 +113,8 @@ Common VNA measurement tasks on the hobbyist and learning bench:
 - **Measuring through adapters** — Every adapter between the calibration plane and the DUT adds uncorrected loss and phase shift. Minimize adapters, or calibrate at the DUT reference plane
 - **Port extension is not calibration** — Port extension mathematically shifts the reference plane by adding electrical delay, but it does not correct for cable loss or mismatch. It is a useful approximation, not a substitute for proper calibration
 - **The NanoVNA display is small** — Use PC software (NanoVNA-Saver, NanoVNA-QT) for serious analysis. The built-in display is adequate for quick checks but makes it easy to misread markers and miss details
-- **Phase noise limits close-in measurements** — The NanoVNA's oscillator phase noise means S11 measurements very close to a deep null (better than 40 dB return loss) become unreliable. The instrument's noise floor limits what can be resolved
+- **Calibration limits deep nulls** — A VNA can't measure a match better than the 50 ohm load it was calibrated with, plus the directivity left over after calibration. On a NanoVNA, return loss readings beyond about 30-40 dB say more about the calibration load than about the device
+- **Never connect a transmitter or a powered circuit to a VNA port** — The ports expect milliwatts at most, and a transmitter keyed into one destroys it. Discharge a long outdoor antenna before connecting it, since static on the wire can do the same, and don't measure near an active transmitting antenna
 
 ## In Practice
 

@@ -2,10 +2,10 @@
 title: "Probing Without Destroying the Circuit"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Probing Without Destroying the Circuit
@@ -24,11 +24,11 @@ Every probe adds capacitance to the node it touches. The effect depends on the c
 | 1 pF (active probe) | 100 MHz | 1.6 k-ohm | Minimal loading |
 | 1 pF (active probe) | 1 GHz | 160 ohm | Moderate loading |
 
-For a tuned circuit like a bandpass filter or oscillator tank, even 1-2 pF of added capacitance shifts the resonant frequency. A filter tuned to 100 MHz with a total tank capacitance of 10 pF sees a 10% shift (down to about 95 MHz) when 1 pF is added with a probe. That shift can move the passband enough to completely change the circuit's behavior — making the measurement meaningless because the circuit is no longer operating as it normally would.
+For a tuned circuit like a bandpass filter or oscillator tank, even 1-2 pF of added capacitance shifts the resonant frequency. A filter tuned to 100 MHz with a total tank capacitance of 10 pF sees a 5% shift (down to about 95 MHz) when 1 pF is added with a probe. That shift can move the passband enough to completely change the circuit's behavior — making the measurement meaningless because the circuit is no longer operating as it normally would.
 
 ## Ground Lead Inductance: The Antenna Problem
 
-The ground connection is often worse than the probe tip. A standard oscilloscope probe ground lead is about 6 inches of wire with an alligator clip — roughly 20-25 nH of inductance. At 100 MHz, 25 nH has an impedance of about 16 ohms. Combined with the probe's 12 pF capacitance, the ground lead and probe form a series resonant circuit somewhere around 100-300 MHz.
+The ground connection is often worse than the probe tip. A standard oscilloscope probe ground lead is about 6 inches of wire with an alligator clip — roughly 150 nH of inductance. At 100 MHz, that has an impedance of about 94 ohms. Combined with the probe's 12 pF capacitance, the ground lead and probe form a series resonant circuit at around 100-150 MHz.
 
 At resonance, the probe rings violently. Large overshoots and oscillations appear on every edge, and the probe becomes an efficient antenna, both radiating energy from the circuit and picking up ambient RF. The waveform on screen looks terrible, but the circuit might be perfectly fine — the problem is entirely in the measurement.
 

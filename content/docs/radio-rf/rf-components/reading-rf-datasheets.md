@@ -2,10 +2,10 @@
 title: "Reading RF Datasheets"
 weight: 70
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Reading RF Datasheets
@@ -100,7 +100,7 @@ Many RF devices are conditionally stable — they are stable for some source and
 
 **Rollett stability factor (K):** If K > 1 and |Delta| < 1 at all frequencies, the device is unconditionally stable. If K < 1 at any frequency, the device is conditionally stable at that frequency.
 
-**Stability circles:** Some datasheets plot circles on the Smith chart showing the region of source or load impedances that cause instability. Any impedance inside the circle causes oscillation.
+**Stability circles:** Some datasheets plot circles on the Smith chart showing the region of source or load impedances that cause instability. The unstable region can be inside or outside the circle; the datasheet should mark which. An impedance in that region makes oscillation possible, not certain.
 
 If the device is conditionally stable:
 - Check what impedance ranges cause instability

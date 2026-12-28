@@ -2,10 +2,10 @@
 title: "Broadband vs Narrowband Matching"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Broadband vs Narrowband Matching
@@ -29,12 +29,12 @@ This is a fundamental limitation of simple reactive matching. It can't be avoide
 Concrete examples help. At 144 MHz, matching 50 to 200 ohms with an L-network (Q = 1.73):
 
 - Fractional bandwidth: about 58% (BW ~ 83 MHz)
-- Usable range: roughly 102 to 186 MHz (for VSWR < 2:1)
+- Usable range: roughly 105 to 175 MHz (for VSWR < 2:1)
 
 At 144 MHz, matching 50 to 1000 ohms with an L-network (Q = 4.36):
 
 - Fractional bandwidth: about 23% (BW ~ 33 MHz)
-- Usable range: roughly 128 to 161 MHz
+- Usable range: roughly 131 to 155 MHz
 
 The higher the impedance ratio, the narrower the bandwidth. This is why matching a short antenna (which might present 5 + j200 ohms) is inherently narrowband — the impedance transformation ratio is extreme.
 
@@ -71,7 +71,7 @@ Transmission-line transformers (baluns) are particularly useful. They use the pr
 
 A purely resistive matching network — resistive pads or attenuators — provides frequency-independent matching. A resistive pi-pad can match any two impedances from DC to daylight. The catch: it dissipates power. A lot of power.
 
-A minimum-loss resistive pad matching 50 to 200 ohms has about 6 dB of insertion loss — three quarters of the power is wasted as heat. For receive-only applications where signal power is plentiful (or noise performance isn't critical), this can be acceptable. For transmitters, it's almost never acceptable.
+A minimum-loss resistive pad matching 50 to 200 ohms has about 11.4 dB of insertion loss — 93% of the power is wasted as heat. For receive-only applications where signal power is plentiful (or noise performance isn't critical), this can be acceptable. For transmitters, it's almost never acceptable.
 
 Resistive matching is used in test setups, receiver input pads, and situations where flatness across frequency is more important than efficiency. It's also used when the impedance to be matched is unpredictable — a resistive pad attenuates reflections in both directions, making the source and load appear better matched to each other even if neither is matched to the pad's impedance.
 
@@ -89,7 +89,7 @@ Two-section approach with intermediate impedance Z_mid = sqrt(50 * 450) = 150 oh
 - Section 1: 50 to 150, Q = sqrt(3-1) = 1.41
 - Section 2: 150 to 450, Q = sqrt(3-1) = 1.41
 - Each section bandwidth: about 71%
-- Combined usable bandwidth: wider than the single-section case by roughly 2x
+- Combined usable bandwidth: wider than the single-section case by roughly 2-3x (for VSWR < 2:1)
 
 This is the same principle behind multi-section quarter-wave transformers used in microwave engineering. The more sections, the flatter the passband — at the cost of more components and more total length.
 

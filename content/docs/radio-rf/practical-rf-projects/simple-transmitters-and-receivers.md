@@ -2,10 +2,10 @@
 title: "Simple Transmitters & Receivers"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Simple Transmitters & Receivers
@@ -25,7 +25,7 @@ What makes this a good learning project:
 
 The practical challenge: getting the oscillator to start reliably and produce a clean signal. Common problems include insufficient feedback (oscillator will not start), excessive feedback (distorted output with strong harmonics), and crystal heating (frequency drift as the crystal warms up). A good oscillator starts within milliseconds of power application and settles to a stable frequency within a few seconds.
 
-Crystal oscillator output is rich in harmonics — the square-ish waveform at the collector or drain contains energy at the fundamental and all odd harmonics. A 7 MHz oscillator produces significant energy at 21, 35, 49 MHz and beyond. A low-pass filter after the oscillator is essential to avoid transmitting on harmonic frequencies.
+Crystal oscillator output is rich in harmonics — the square-ish waveform at the collector or drain contains energy at the fundamental and its harmonics. A symmetrical square wave has only odd ones, but a real transistor waveform is lopsided and has even ones too. A 7 MHz oscillator produces significant energy at 14, 21, 28, 35 MHz and beyond. A low-pass filter after the oscillator is essential to avoid transmitting on harmonic frequencies.
 
 ## Simple AM Transmitter
 
@@ -84,16 +84,16 @@ RF transmission is regulated everywhere. Before transmitting, the legal framewor
 
 | Regulation | What It Allows | Limits |
 |---|---|---|
-| FCC Part 15 (US) | Unlicensed intentional radiators | Extremely low power: ~200 uV/m at 3 meters (roughly microwatts) at HF |
+| FCC Part 15 (US) | Unlicensed intentional radiators | Extremely low power: 30 uV/m at 30 meters from 1.7 to 30 MHz; 100-200 uV/m at 3 meters from 30 to 960 MHz |
 | Amateur radio license (US) | Licensed operation on specific bands | Up to 1.5 kW PEP on many bands; requires passing an exam |
 | ISM bands | Unlicensed operation at specific frequencies | 915 MHz, 2.4 GHz, 5.8 GHz with power and modulation restrictions |
-| Part 15 low-power broadcast | AM broadcast band transmitters | ~200 foot range, specific technical requirements |
+| Part 15 low-power broadcast | AM broadcast band transmitters | 100 mW input to the final stage, 3 meters total of antenna, feedline and ground lead |
 
 For learning, the safest approach is:
 
 1. **Use a dummy load** for all transmitter testing. No antenna means no radiation (in theory — in practice, even a dummy load radiates a little).
 2. **Get a ham radio license** (Technician class in the US) for legal transmission privileges on amateur bands. The exam is straightforward.
-3. **Start with receiving** — all receiving is legal, and the same RF behavior concepts apply to receiving as to transmitting.
+3. **Start with receiving** — receiving broadcast and amateur signals needs no license (some other signals are protected by law), and the same RF behavior concepts apply to receiving as to transmitting.
 
 ## What Building vs Buying Teaches
 
@@ -136,6 +136,6 @@ Each project builds on the concepts from the previous one and connects to the fu
 ## In Practice
 
 - An oscillator that refuses to start or starts intermittently typically shows no AC signal at the collector/drain while DC bias voltages appear normal — checking for RF activity with a scope probe or near-field sniffer confirms whether oscillation is present
-- Strong harmonics from an unfiltered crystal oscillator appear as distinct spectral lines at odd multiples of the fundamental on an SDR waterfall or spectrum analyzer, often only 10-15 dB below the fundamental
+- Strong harmonics from an unfiltered crystal oscillator appear as distinct spectral lines at multiples of the fundamental on an SDR waterfall or spectrum analyzer, often only 10-15 dB below the fundamental
 - AM over-modulation manifests as audible distortion and visible broadening of the signal on a spectrum display, with splatter extending hundreds of kHz beyond the normal signal bandwidth
 - LO radiation from a direct conversion receiver is detectable as a steady carrier on a nearby SDR tuned to the LO frequency, confirming mixer-to-antenna coupling

@@ -2,10 +2,10 @@
 title: "Reflections, Diffraction & Multipath"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Reflections, Diffraction & Multipath
@@ -95,11 +95,11 @@ Practical systems use several approaches to cope with multipath:
 - **Reflections are not always bad** — In indoor environments, reflections fill in coverage behind obstacles; a room with metal walls might have better average coverage than one with RF-absorbing walls, even though the metal room has worse multipath variation
 - **Frequency-selective fading is why high data rates are hard** — Wider bandwidth means more susceptibility to frequency-selective fading; this is a fundamental tradeoff: higher data rates require more bandwidth, which makes the channel harder to equalize
 - **People are RF absorbers and reflectors** — A human body absorbs and scatters 2.4 GHz signals significantly; a person standing between transmitter and receiver can cause 10-15 dB of additional loss; indoor propagation models that ignore people are optimistic
-- **Symmetry is rare in multipath environments** — The path from A to B may have different multipath characteristics than from B to A if the environments around the two antennas differ; do not assume link quality is symmetric
+- **The path is symmetric, but the link often is not** — On the same frequency and with the same antennas, the path from A to B has exactly the same loss and fading as from B to A. Link quality can still differ, because noise, interference, transmit power, and receiver sensitivity differ at the two ends
 
 ## In Practice
 
 - Monitoring RSSI on a WiFi or Bluetooth link while slowly sliding the receiver across a table reveals the spatial fading pattern — signal strength visibly oscillates over distances of a few centimeters at 2.4 GHz
 - A wireless link that drops intermittently in a room full of people but works reliably in the same room empty points to body absorption and multipath changes as the root cause
 - When a spectrum analyzer connected to a fixed antenna shows signal level fluctuations of 10-20 dB without any change at the transmitter, multipath fading from environmental movement (doors, people, vehicles) is the likely explanation
-- Testing a link in both directions and observing different RSSI values confirms asymmetric multipath — the environment around each antenna contributes differently to the channel
+- Testing a link in both directions and observing different RSSI values points to different transmit powers, RSSI calibration, antennas, or frequencies, or to fading between the two tests — the multipath itself is the same in both directions

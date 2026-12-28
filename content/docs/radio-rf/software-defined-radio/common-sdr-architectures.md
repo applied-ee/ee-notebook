@@ -2,10 +2,10 @@
 title: "Common SDR Architectures"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Common SDR Architectures
@@ -54,7 +54,7 @@ The RTL-SDR is remarkably capable for its price. It can receive FM broadcast, am
 
 ### HackRF One
 
-- **Architecture:** Single-conversion, wideband
+- **Architecture:** Dual-conversion, wideband (a mixer moves the signal to about 2.6 GHz, then a transceiver chip converts it to baseband I/Q)
 - **Frequency range:** 1 MHz - 6 GHz
 - **ADC/DAC:** 8-bit, 20 MHz bandwidth
 - **Dynamic range:** ~48 dB

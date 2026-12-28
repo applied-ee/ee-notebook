@@ -301,7 +301,7 @@
   },
   {
     "term": "APT",
-    "definition": "Automatic Picture Transmission; analog image format broadcast by NOAA weather satellites at 137 MHz.",
+    "definition": "Automatic Picture Transmission; analog image format broadcast by NOAA weather satellites at 137 MHz until the last one was shut down in 2025.",
     "anchor": "apt",
     "aliases": [
       "Automatic Picture Transmission"

@@ -2,10 +2,10 @@
 title: "Weather, Materials & Environment"
 weight: 70
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Weather, Materials & Environment
@@ -18,14 +18,14 @@ Rain is the most significant weather impairment for RF links, but only above abo
 
 | Frequency | Light rain (2 mm/hr) | Moderate rain (12 mm/hr) | Heavy rain (50 mm/hr) |
 |-----------|---------------------|-------------------------|----------------------|
-| 5 GHz | ~0 dB/km | ~0 dB/km | 0.01 dB/km |
-| 10 GHz | 0.02 dB/km | 0.1 dB/km | 0.5 dB/km |
-| 20 GHz | 0.1 dB/km | 1.0 dB/km | 5 dB/km |
-| 40 GHz | 0.5 dB/km | 3 dB/km | 12 dB/km |
-| 60 GHz | 1 dB/km | 5 dB/km | 18 dB/km |
-| 80 GHz | 1.5 dB/km | 7 dB/km | 22 dB/km |
+| 5 GHz | ~0 dB/km | 0.01 dB/km | 0.2 dB/km |
+| 10 GHz | 0.03 dB/km | 0.3 dB/km | 1.7 dB/km |
+| 20 GHz | 0.2 dB/km | 1.3 dB/km | 6 dB/km |
+| 40 GHz | 0.8 dB/km | 4 dB/km | 13 dB/km |
+| 60 GHz | 1.5 dB/km | 6 dB/km | 17 dB/km |
+| 80 GHz | 2 dB/km | 7 dB/km | 19 dB/km |
 
-For a 1 km backhaul link at 38 GHz, heavy rain adds roughly 10 dB of loss on top of free-space path loss. This must be included in the link budget as rain margin. Telecom engineers use local rainfall statistics (often expressed as rain rate exceeded for 0.01% of the year) to calculate the required margin for a given availability target. A link designed for 99.99% availability in a rainy climate might need 15-20 dB more margin than one in an arid region.
+For a 1 km backhaul link at 38 GHz, heavy rain adds roughly 12 dB of loss on top of free-space path loss. This must be included in the link budget as rain margin. Telecom engineers use local rainfall statistics (often expressed as rain rate exceeded for 0.01% of the year) to calculate the required margin for a given availability target. A link designed for 99.99% availability in a rainy climate might need 15-20 dB more margin than one in an arid region.
 
 Rain also depolarizes signals — the asymmetric shape of falling raindrops (oblate spheroids, not teardrops) rotates the polarization of the wave slightly. This affects systems that use orthogonal polarizations to carry separate data streams, as rain-induced cross-polarization creates interference between the streams.
 
@@ -55,15 +55,17 @@ Trees and vegetation absorb RF energy, and the effect increases with frequency:
 
 | Frequency | Loss through moderate tree canopy (10 m depth) |
 |-----------|------------------------------------------------|
-| 400 MHz | 3-5 dB |
-| 900 MHz | 5-10 dB |
-| 2.4 GHz | 10-20 dB |
-| 5 GHz | 15-30 dB |
-| 28 GHz | 30-50 dB |
+| 400 MHz | ~3-4 dB |
+| 900 MHz | ~4-5 dB |
+| 2.4 GHz | ~6 dB |
+| 5 GHz | ~7 dB |
+| 28 GHz | ~12 dB |
+
+These come from Weissberger's model for dry trees in leaf. Real measurements scatter widely around it, and wet foliage can be considerably worse.
 
 The loss comes from absorption by water in leaves and branches, plus scattering from trunk and branch structures. Deciduous trees show strong seasonal variation — a tree that adds 15 dB of loss in summer may add only 5 dB in winter when bare. This creates links that work reliably in winter and fail in summer, which is confusing to diagnose without considering seasonal foliage.
 
-Dense forest is extremely challenging for higher frequencies. A 5 GHz WiFi link through 50 meters of forest may experience 30-60 dB of excess loss beyond free-space path loss. For applications in forested environments (wildlife monitoring, trail cameras, forestry operations), lower frequencies (sub-GHz) are strongly preferred.
+Dense forest is extremely challenging for higher frequencies. A 5 GHz WiFi link through 50 meters of forest may experience 20 dB or more of excess loss beyond free-space path loss. For applications in forested environments (wildlife monitoring, trail cameras, forestry operations), lower frequencies (sub-GHz) are strongly preferred.
 
 ## Material RF Properties
 
@@ -129,7 +131,7 @@ Several environmental factors change with time:
 - **Wet anything is worse than dry** — Water has a dielectric constant of 80, which means it strongly reflects and absorbs RF; wet concrete, wet soil, wet wood, and wet vegetation all attenuate signals much more than their dry counterparts; if a link fails intermittently, check whether it correlates with rain or recent watering
 - **Low-E glass is an invisible RF wall** — Modern energy-efficient windows have metallic coatings that reflect RF as effectively as a metal sheet; if a signal must pass through modern glazing, test the actual glass — do not assume it behaves like old single-pane windows
 - **Seasonal foliage changes are real and large** — A link that works in winter may fail in summer due to 10-15 dB of additional tree absorption; design for the worst-case season, not the season of initial testing
-- **Rain fade calculations need local climate data** — A 38 GHz link in Arizona needs far less rain margin than one in Seattle; use local rainfall statistics, not generic values, for link budget calculations
+- **Rain fade calculations need local climate data** — What counts is how hard it rains in short bursts, not the yearly total. Seattle has many hours of light rain, while Arizona gets brief, violent summer storms, so the drier place does not automatically need less margin; use local rain-rate statistics, not annual rainfall
 - **Ice on the antenna is worse than ice in the path** — Detuning from ice on the antenna elements can cost 3-10 dB, while ice in the air path has negligible effect at most frequencies; protect the antenna, not the air space
 - **Soil moisture affects ground-mounted and buried antennas dramatically** — A ground-plane antenna on wet soil has different impedance and radiation characteristics than on dry soil; if the antenna is at or near ground level, expect performance to vary with weather
 

@@ -2,10 +2,10 @@
 title: "SDR-Based Experiments"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # SDR-Based Experiments
@@ -20,7 +20,7 @@ What is observed and learned:
 
 - **The spectrum display shows the FM signal's bandwidth**: A mono FM broadcast signal occupies about 150 kHz. With stereo pilot tone and subcarriers, the occupied bandwidth extends to 200+ kHz. This is visible directly on the spectrum display — the signal is not a single spike but a wide hump.
 - **FM deviation**: The width of the signal changes with modulation. During quiet passages, the signal narrows. During loud passages, it widens. This is frequency modulation — the carrier frequency moves up and down with the audio signal, and the amount of movement (deviation) determines the bandwidth.
-- **Adjacent channel signals**: Neighboring stations are visible, and it is possible to observe how close they are in frequency. In the US, FM stations are spaced 200 kHz apart (even channels only in most markets), and the gaps between them are clearly visible.
+- **Adjacent channel signals**: Neighboring stations are visible, and it is possible to observe how close they are in frequency. In the US, FM stations are spaced 200 kHz apart (88.1, 88.3 and so on, with stations in the same area kept further apart), and the gaps between them are clearly visible.
 - **Multipath effects**: Moving the antenna may reveal signal strength variations and, in extreme cases, distortion caused by multipath — the signal arriving via two paths with different delays.
 
 The demodulation is handled by the SDR software. For WBFM (wideband FM), the software applies an FM discriminator — a function that converts frequency variations back into amplitude variations (audio). Most SDR software includes stereo FM decoding and RDS (Radio Data System) decoding, which extracts station name and song title information embedded in the FM signal.
@@ -42,23 +42,23 @@ What is learned:
 - **Signal strength vs distance**: Aircraft close overhead produce strong signals; aircraft near the horizon produce weak ones. The signal drops with distance following free-space path loss plus any atmospheric effects.
 - **Pulsed signal structure**: ADS-B messages are 112-microsecond pulse-position-modulated bursts. On a spectrum analyzer or waterfall display, they appear as brief flashes.
 
-## NOAA Weather Satellite Image Reception
+## Weather Satellite Image Reception
 
-NOAA polar-orbiting weather satellites (NOAA 15, 18, and 19) transmit Automatic Picture Transmission (APT) images at 137 MHz as they pass overhead. A pass takes about 12-15 minutes, and with an SDR and a simple antenna, receiving and decoding the satellite image directly is possible.
+The classic version of this project used the NOAA satellites' analog APT images at 137 MHz. NOAA 15 and 19, the last ones sending it, were shut down in August 2025, so that no longer works. The Russian Meteor-M satellites send digital images (LRPT) in the same band as they pass overhead; check which one is active before planning a pass. A pass takes about 12-15 minutes, and with an SDR and a simple antenna, receiving and decoding the satellite image directly is possible.
 
 Setup:
 
 1. RTL-SDR with a 137 MHz antenna — a V-dipole (two legs at 120 degrees, each about 54 cm) works well
-2. Software: SDR# with WXtoImg plugin, or SatDump
+2. Software: SatDump
 3. Satellite pass prediction: use a website like n2yo.com or an app like Look4Sat
-4. Record the 137.1, 137.62, or 137.9125 MHz signal during the satellite pass
-5. Decode the recording with APT decoding software
+4. Record the signal (usually 137.1 or 137.9 MHz) during the satellite pass
+5. Decode the recording with SatDump's Meteor LRPT pipeline
 
 What is learned:
 
 - **Doppler shift**: As the satellite approaches, its signal is shifted higher in frequency (about +3 kHz at 137 MHz). As it recedes, the frequency shifts lower. This is observable in real time on the SDR waterfall display. The software must track this shift for clean decoding.
 - **Signal strength profile**: The signal starts weak as the satellite appears above the horizon, grows to maximum at maximum elevation, and fades as it drops below the horizon. The shape of this curve depends on the maximum elevation angle — a pass directly overhead (90 degrees) produces a strong, sustained signal; a low-elevation pass (20 degrees) is weaker and shorter.
-- **Antenna polarization**: NOAA satellites transmit right-hand circular polarization (RHCP). A linearly polarized antenna (like a dipole) loses 3 dB compared to a matched RHCP antenna (like a turnstile or QFH). Testing this by comparing a dipole to a purpose-built QFH antenna reveals the difference in image quality.
+- **Antenna polarization**: These satellites transmit right-hand circular polarization (RHCP). A linearly polarized antenna (like a dipole) loses 3 dB compared to a matched RHCP antenna (like a turnstile or QFH). Testing this by comparing a dipole to a purpose-built QFH antenna reveals the difference in image quality.
 - **The reward is tangible**: Receiving an image of the local geographic region from a satellite 850 km above using $25 of equipment is genuinely thrilling and deeply motivating for further RF learning.
 
 ## ISM Band Observation
@@ -89,7 +89,7 @@ What is learned:
 
 One of the most practical SDR applications is comparing antennas. The procedure:
 
-1. Identify a stable signal source: a broadcast FM station, a known beacon, or a NOAA weather satellite pass.
+1. Identify a stable signal source: a broadcast FM station, a known beacon, or a weather satellite pass. Turn AGC off and keep the gain the same throughout, or the receiver will hide the difference.
 2. Connect antenna A and record the signal level (use the SDR software's signal strength indicator or record a short segment).
 3. Switch to antenna B and repeat the measurement as quickly as possible (to minimize signal variation).
 4. Compare the signal levels. The difference is the gain difference between the antennas.
@@ -129,7 +129,7 @@ Working with an SDR quickly reveals its limitations — and understanding those 
 - **Dynamic range problems**: Tuning near a strong broadcast FM station causes the noise floor to rise and spurious signals to appear. The ADC is overloaded, creating intermodulation products. The solution is a bandpass filter or attenuator, but understanding why the problem occurs teaches ADC dynamic range concepts.
 - **Image frequencies**: Some SDR architectures (particularly the RTL-SDR in direct sampling mode) produce image frequencies — phantom signals at mirror frequencies. Learning to identify and ignore images is a practical skill.
 - **Frequency accuracy**: An uncalibrated RTL-SDR may be off by 50-100 ppm (50-100 kHz at 1 GHz). Calibrating against a known signal (like a broadcast station or GPS-disciplined reference) teaches the importance of frequency accuracy.
-- **Quantization noise**: The 8-bit ADC in an RTL-SDR produces visible quantization noise that raises the noise floor. Comparing this to a 14-bit Airspy demonstrates the relationship between ADC resolution and receiver sensitivity.
+- **Quantization noise**: The 8-bit ADC in an RTL-SDR produces visible quantization noise that raises the noise floor. Comparing this to a 12-bit Airspy demonstrates the relationship between ADC resolution and receiver sensitivity.
 
 ## Tips
 
@@ -151,5 +151,5 @@ Working with an SDR quickly reveals its limitations — and understanding those 
 
 - Strong-signal overload from a nearby FM broadcast station appears as a raised noise floor and phantom signals scattered across the entire SDR bandwidth — inserting an FM bandstop filter causes the noise floor to drop and the phantom signals to vanish
 - Swapping between two antennas while receiving the same stable signal (such as a broadcast FM station) shows a clear difference in signal strength on the SDR's S-meter or waterfall brightness, directly demonstrating relative antenna gain
-- Dropped samples from CPU overload appear as periodic vertical gaps or glitches in the waterfall display and audible pops or clicks in the demodulated audio
+- Dropped samples from CPU overload appear as horizontal gaps or glitches in the waterfall display and audible pops or clicks in the demodulated audio
 - An uncalibrated SDR's frequency offset is visible when tuning to a known FM station and observing that the signal peak is displaced from the expected center frequency by tens of kHz

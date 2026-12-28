@@ -189,6 +189,26 @@ Run on 2026-12-28. The two pages checked in the pilot are not repeated. 16 of th
 
 Run on 2026-12-28. The eight amplifier pages checked in the pilot are not repeated. 20 of the 30 pages had at least one finding; 9 of the 30 are index pages.
 
+### Radio & RF
+
+| Subsection | Pages checked | Unsafe | Wrong | Misleading | Imprecise | Per page |
+|---------|---------------|--------|-------|------------|-----------|----------|
+| RF Fundamentals | 7 | 0 | 9 | 4 | 2 | 2.1 |
+| Transmission Lines | 8 | 0 | 18 | 4 | 4 | 3.2 |
+| Impedance Matching | 8 | 0 | 12 | 3 | 2 | 2.1 |
+| Antennas | 9 | 0 | 6 | 2 | 3 | 1.2 |
+| RF Layout & PCB Design | 9 | 0 | 9 | 1 | 2 | 1.3 |
+| RF Components | 7 | 0 | 5 | 2 | 1 | 1.1 |
+| Propagation | 7 | 1 | 3 | 2 | 3 | 1.3 |
+| RF Test Instruments | 5 | 0 | 5 | 3 | 2 | 2.0 |
+| Software-Defined Radio | 8 | 0 | 7 | 3 | 3 | 1.6 |
+| RF Debugging | 4 | 0 | 4 | 3 | 0 | 1.8 |
+| Practical RF Projects | 7 | 0 | 13 | 3 | 2 | 2.6 |
+| Section index | 1 | 0 | 0 | 0 | 0 | 0.0 |
+| **Total** | **80** | **1** | **91** | **30** | **24** | **1.8** |
+
+Run on 2026-12-28. The two pages checked in the pilot are not repeated. 60 of the 80 pages had at least one finding.
+
 ### Before and After
 
 Every change, old text and new, with the reason and a box to tick:
@@ -199,6 +219,7 @@ Every change, old text and new, with the reason and a box to tick:
 - [Fundamentals](changes/2026-12-28-fundamentals.md)
 - [Analog Electronics and Appendix](changes/2026-12-28-analog.md)
 - [Audio & Signal Processing](changes/2026-12-28-audio.md)
+- [Radio & RF](changes/2026-12-28-radio.md)
 
 ## Findings
 
@@ -678,6 +699,157 @@ The order table asks for the 2 appendix files with Fundamentals. That session mi
 | 2026-12-28 | *Frequency-Domain View* | Quiet room to rock concert is a million to one in power | That is 60 dB. From 30–40 dB to 110 dB is 10 million or more | Calculated | Imprecise | Fixed |
 | 2026-12-28 | *Time-Domain Signals* | A 1 kHz square wave through 5 kHz looks almost sinusoidal | The 3rd and 5th harmonics still pass, so it looks like a rounded square. It takes about 1–2 kHz | Calculated | Wrong | Fixed |
 
+### Radio & RF Findings
+
+| Date | Page | Claim | What is wrong | Evidence | Severity | Status |
+|------|------|-------|---------------|----------|----------|--------|
+| 2026-12-28 | *Frequency vs Wavelength* | FR4 has an effective dielectric constant of about 4.4, so 14.3 cm at 1 GHz | That is the bulk value, right for stripline. Microstrip sees about 3.3, so 16.5 cm | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Lumped vs Distributed Systems* | 1 cm at 1 GHz is past the λ/10 boundary | The page works it out as 0.061 λ. λ/10 is 1.65 cm | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Phase, Delay & Timing in Physical Space* | A 15 cm PCB trace at 1 GHz is half a cycle behind | That is free space. On FR4 microstrip it is about 0.9 of a cycle | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Phase, Delay & Timing in Physical Space* | A 15 cm ground clip at 500 MHz is 45 degrees | A quarter of 60 cm: 90 degrees | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Skin Effect & Proximity Effect* | The bottom of a trace carries less current than the top | On microstrip the current crowds onto the bottom, facing the plane. The page says so further down | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Skin Effect & Proximity Effect* | Use thin "flash gold" for low loss | In ENIG the thin gold sits on lossy, often magnetic, nickel, and the current then flows in the nickel | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *When Short Wires Stop Being Short* | 10 cm at 1 kHz is 0.000003 λ; 10 cm reaches λ/10 at 600 MHz in free space; 5 cm at 1 GHz is nearly a third of a wavelength | 0.0000003 λ, 300 MHz, and a sixth | Calculated | Wrong | Fixed |
+| 2026-12-28 | *When Short Wires Stop Being Short* | A thicker wire has more inductance per length | Less, though only slightly | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *When Short Wires Stop Being Short* | 6.3 Ω of reactance changes a 50 Ω termination by 12% | It adds at right angles, so the magnitude changes by under 1%. The return loss is still about 24 dB | Calculated | Misleading | Fixed |
+| 2026-12-28 | *When Short Wires Stop Being Short* | Probe ground lead of "3 cm" resonates at 500 MHz as a quarter-wave antenna | The lead is 10–15 cm, and its inductance rings with the probe capacitance at about 100–150 MHz | Calculated; *Ground Connection* | Wrong | Fixed |
+| 2026-12-28 | *When Short Wires Stop Being Short* | A via through 1.6 mm has 0.2–0.5 nH, so 12–31 Ω at 10 GHz | About 1.3 nH, so about 80 Ω | Calculated | Wrong | Fixed |
+| 2026-12-28 | *When Short Wires Stop Being Short* | Unused 0402/0603 pads are resonant stubs at GHz | A pad about 1 mm long resonates at tens of GHz. Below that it is extra shunt capacitance | Calculated; reasoning | Misleading | Fixed |
+| 2026-12-28 | *Why RF Problems Feel Non-Local* | 75 cm at 100 MHz is a half-wavelength antenna | A quarter wavelength | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Why RF Problems Feel Non-Local* | A hand near a circuit adds 100 pF, 16 Ω at 100 MHz | The 100 pF is body to ground. The hand couples through a few pF in series with it | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Why RF Problems Feel Non-Local* | Two traces 0.2 mm apart for 1 cm have 0.5–1 pF between them | That is high. Over a close ground plane it is nearer 0.1 pF | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Cables as Components* | Coax loss table: RG-58 is 18 dB per 100 m at 1 GHz, and so on | Those are dB per 100 feet, so 3.3 times too low. RG-58 is about 56 and RG-174 about 105. The examples built on them are wrong too | [Würth ANE016](https://www.we-online.com/components/media/o714718v410%20ANE016a%20EN.pdf), [cable table](https://www.febo.com/reference/cable_data.html); Calculated | Wrong | Fixed |
+| 2026-12-28 | *Cables as Components* | F connector: DC to 1 GHz | At least 2.15 GHz, which its own "satellite" use needs | [Wikipedia, F connector](https://en.wikipedia.org/wiki/F_connector) | Wrong | Fixed |
+| 2026-12-28 | *Cables as Components* | Mixing 50 and 75 Ω connectors gives 6 dB return loss | 14 dB. Also on *Characteristic Impedance* | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Cables as Components* | Return loss that improves on a shorter cable shows loss was hiding a mismatch | It gets worse. Less loss hides less | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Cables as Components* | A coil of coax acts as an inductor to the signal | Only to common-mode current on the outside of the shield. The signal inside is not affected | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Cables as Components* | A perfect 50 Ω load can look like 40 + j15 at the end of a cable | Not through 50 Ω cable. The load must be off 50 Ω at that frequency, or the cable must be | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Characteristic Impedance* | USB and PCIe are 100 Ω differential | USB is 90 Ω, and PCIe 85 or 100 Ω | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Characteristic Impedance* | Microstrip on 0.2 mm FR4: 0.3 mm is 50 Ω, 0.15 mm is 75, 0.45 mm is 37 | About 58, 81 and 45 Ω. 50 Ω needs about 0.38 mm. Also on *Coax, Twisted Pair, Microstrip & Stripline* | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Characteristic Impedance* | 50 feet of RG-58 has 1.5 Ω in the centre and 0.5 Ω in the shield | About 0.5 and 0.2 Ω | Calculated; reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Characteristic Impedance* | 10% narrower adds 5 Ω; two loosely coupled 55 Ω traces make 100 Ω | About 3.5 Ω, and 110 Ω | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Coax, Twisted Pair, Microstrip & Stripline* | The same coax loss table | Same error, per 100 feet | [Würth ANE016](https://www.we-online.com/components/media/o714718v410%20ANE016a%20EN.pdf), [cable table](https://www.febo.com/reference/cable_data.html) | Wrong | Fixed |
+| 2026-12-28 | *Coax, Twisted Pair, Microstrip & Stripline* | RG-58 carries other modes from 11 GHz | From about 33 GHz. Loss makes it useless long before that | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Measuring Transmission Lines* | Z0 from V_source measured into a matched load | The formula needs the open-circuit voltage, which is twice that | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Measuring Transmission Lines* | Water ingress shows as a gradual impedance rise | Water raises the capacitance, so it lowers Z0. A gradual rise is usually series resistance | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Measuring Transmission Lines* | A deep S11 null is a stub resonance | A null in S11 is a good match. A stub shows as a null in S21 | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Measuring Transmission Lines* | Ringing period is twice the propagation delay | Four times, with a low-impedance driver and an open end | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Measuring Transmission Lines* | A series-terminated line shows two steps at the load | One full step at the load. The two steps are at the source | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Measuring Transmission Lines* | TDR below 50 ps gives sub-millimetre resolution | By the page's own figures, 35 ps gives 2.5 mm. It takes under about 14 ps | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Reflections, Standing Waves & VSWR* | An open 15 cm trace rings at 560 MHz | About 280 MHz. The far end reflects upright and the driver inverted, so a cycle takes two round trips | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Reflections, Standing Waves & VSWR* | Terminate rather than slow the edge | A slower edge is a real fix when the receiver allows it. If the edge is long next to the delay, the line stops ringing | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Termination Strategies* | Series termination gives a half-then-full staircase at the far end | The far end sees one full step. The staircase is at the source and along the line | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Termination Strategies* | Two 50 Ω resistors to ground terminate only the common mode | They terminate both, as the page's own tip says | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Termination Strategies* | A charged AC-termination capacitor is ineffective until the next edge | That is its normal idle state, and it terminates the next edge. The limit is a time constant too short for the round trip | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Termination Strategies* | Standing waves reach twice the source voltage; the receiver sees half | Twice the incident wave. It is half only when the source impedance equals the line | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *What Makes a Transmission Line* | 50 Ω microstrip is 370 nH/m and 150 pF/m, 0.44c | About 300 nH/m and 120 pF/m, 0.55c, as other pages here say | Calculated | Wrong | Fixed |
+| 2026-12-28 | *What Makes a Transmission Line* | λ/10 on FR4: 8.5 cm at 100 MHz, 0.85 cm at 1 GHz | 16.5 cm and 1.65 cm. The whole table is half what it should be | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Broadband vs Narrowband Matching* | A minimum-loss pad from 50 to 200 Ω loses 6 dB, three quarters of the power | 11.4 dB, or 93% | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Broadband vs Narrowband Matching* | VSWR under 2 from 102–186 MHz (200 Ω) and 128–161 MHz (1000 Ω) | 105–175 and 131–155 MHz. Two sections to 450 Ω give nearly three times the width, not two | Calculated, sweeping the network | Imprecise | Fixed |
+| 2026-12-28 | *Matching Antennas, Amplifiers & Filters* | A 146 MHz dipole is 90 + j40 at 148 MHz | About 77 + j15. The change was nearly three times too fast | Calculated; reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Power Transfer vs Voltage Transfer* | λ/10 in 50 Ω coax is 20 cm at 150 MHz; 1 m is a full wave at 300 MHz | Those leave out the velocity factor: 13 cm, and one and a half waves | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Power Transfer vs Voltage Transfer* | 50% efficiency is the point of RF matching; short cables need no matching | Real power amplifiers present a chosen load and beat 50%. Below λ/10 the line needs no matching, but power transfer still depends on source and load | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Power Transfer vs Voltage Transfer* | An audio output driving 50 Ω line creates reflections | Not at audio, as the page says earlier. The cable just looks like a capacitor | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Real-World Compromises & Tolerances* | X7R loses capacitance with voltage by the piezoelectric effect | It is ferroelectric saturation of the dielectric | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Real-World Compromises & Tolerances* | A slightly detuned match is more robust | A perfect match is the flattest point, so small shifts cost least there. What helps is lower Q | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Real-World Compromises & Tolerances* | 1.25 dB is less than a connector or a metre of coax at UHF | A connector is about 0.1 dB, and a metre of RG-58 about 0.35 dB at 430 MHz | [cable table](https://www.febo.com/reference/cable_data.html); Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Simple Matching Networks* | Component table: 50 to 75 Ω and 50 to 300 Ω rows | 38.8 nH and 10.3 pF; 2.54 µH and 169 pF. The other rows are right | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Simple Matching Networks* | Pi network: R_virtual = R_low(Q² + 1), and the shunt elements combine | R_high/(Q² + 1), below both ends, and the two series elements combine | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Simple Matching Networks* | The series element can go on either side | For two resistances the shunt element always goes across the higher one. The two solutions swap L and C | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Simple Matching Networks* | Loss comes from component Q, not network Q; a pi gives any Q | Loss is roughly network Q over component Q. A pi or T can only raise Q above the L-network value | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Simple Matching Networks* | The nearest E24 values to 9.6 pF are 8.2 and 10 | 9.1 is an E24 value | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Smith Chart Intuition* | 200 Ω to 50 Ω by series C, then shunt L | A series part from r = 4 never reaches the g = 1 circle. It is shunt L, then series C | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Smith Chart Intuition* | Inductive means electrically short, capacitive means long | The other way round, as *Antenna Tuning Experiments* and *Matching Antennas* say | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Why Mismatches Cause Reflections* | A lossy matched cable has low return loss | High return loss. Low would mean a bad match | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Antenna Tuning & Trimming* | A loading coil at the tip is most efficient | Almost no current flows at the tip, so a coil there does almost nothing. Above the centre is about best | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Antenna Tuning & Trimming* | Trimming example: 10% long, 138 MHz, then 2, 1.5 and 0.5 cm | 138 MHz is 6% long. The cuts that fit are 1.5, 1.0 and 0.3 cm per arm | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Common Antenna Types* | Axial helix bandwidth 15–25% | Usually given as a circumference of 3/4 to 4/3 of a wavelength, about 55% | [US 5,081,469](https://patents.google.com/patent/US5081469A/en) | Imprecise | Fixed |
+| 2026-12-28 | *Ground Planes & Counterpoise* | 40 × 30 mm is about a credit card; losing 3–6 dB is half to a quarter of the power | A card is 85 × 54 mm. 3–6 dB is half to three quarters lost | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Measuring Antennas Without a Lab* | The far field of a 146 MHz dipole starts at 1 m | 2D²/λ is not enough for small antennas. It must also be several wavelengths, so 6 m or more | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Polarization & Orientation* | HF systems typically use circular polarization | Most use linear antennas and accept the fading | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Radiation Resistance & Efficiency* | 1 mm copper wire: 0.08 Ω/m at DC and 0.26 at 100 MHz | 0.021 and 0.83 | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Radiation Resistance & Efficiency* | Chu table: Q of 5 at ka = 0.5 and 15 at 0.3 | 10 and 40 by the formula above it. ka is 2π times the radius in wavelengths, not the size in wavelengths | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Radiation Resistance & Efficiency* | A 1/10-wave monopole has 2 Ω, a 1/50-wave antenna 0.005 Ω | About 4 Ω and 0.08 Ω. The efficiency of the tiny one stays under 1% because its loading coil loses far more than 1 Ω | Calculated; reasoning | Wrong | Fixed |
+| 2026-12-28 | *Radiation Resistance & Efficiency* | Going from 4 to 32 radials gains 3–6 dB | True of short verticals. For a full quarter wave, the notebook's own ground-loss table gives about 1 dB | Calculated | Misleading | Fixed |
+| 2026-12-28 | *What an Antenna Actually Does* | A 7 MHz dipole has an aperture of 218 m² | About 240 | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Common Layout Mistakes That Kill RF Performance* | 90 Ω trace: 8 dB return loss at every point along it | 10.9 dB, and only at its two ends | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Common Layout Mistakes That Kill RF Performance* | 50 × 50 mm planes in FR4 first resonate at 2 GHz | About 1.4 GHz | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Return Paths & Ground Strategy* | Return current spreads over three trace widths, from 100 MHz | The height sets the spread: about 80% lies within three heights either side. It starts well below 100 MHz | Calculated; reasoning | Misleading | Fixed |
+| 2026-12-28 | *RF Connectors & Transitions* | SMA handles 0.5–1 W at 18 GHz | About 100 W by one reference. Published ratings vary a lot | [RF Essentials](https://rfessentials.com/resources/connector-power-handling/); a [Fairview article](https://www.fairviewmicrowave.com/blog/SMA-Coaxial-Connector-Power-Handling---Features.html) gives both 1 W and 100 W | Wrong | Fixed |
+| 2026-12-28 | *RF Connectors & Transitions* | Precision BNC reaches 11 GHz | BNC is given as DC to 4 GHz. TNC, its threaded relative, goes higher | [Wikipedia, BNC](https://en.wikipedia.org/wiki/BNC_connector) | Wrong | Fixed |
+| 2026-12-28 | *RF Connectors & Transitions* | At 2.4 GHz, RG-316 loses 0.9 dB/m, RG-58 0.6, LMR-240 0.35, semi-rigid 0.7 | About 1.4, 1.0, 0.42 and 1.1. The first two were 1 GHz figures | [Würth ANE016](https://www.we-online.com/components/media/o714718v410%20ANE016a%20EN.pdf), [cable table](https://www.febo.com/reference/cable_data.html); Calculated | Wrong | Fixed |
+| 2026-12-28 | *Shielding & Isolation Techniques* | −100 dBm is 0.01 pW | 0.1 pW | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Shielding & Isolation Techniques* | Doubling the distance gains 6–9 dB in the near field | 12–18 dB for fields falling as 1/r² to 1/r³. 6 dB is the far field | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Shielding & Isolation Techniques* | A 20 × 20 mm can first resonates at 5–7 GHz | About 10.6 GHz empty. The board and parts inside bring it down | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Shielding & Isolation Techniques* | A 2.5 mm hole has more area than a 0.5 × 10 mm slot | They are the same, about 5 mm² | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Via Placement & Stitching* | A via through 62 mil has 0.7–1.0 nH | About 1.3 nH by the formula on the page | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Via Placement & Stitching* | A 52 mil via stub resonates around 18 GHz | About 27 GHz bare. Pads and antipads pull it lower | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Mixers & Frequency Translation* | Passive mixer IP3 is 1–10 dB above the LO drive, and also equal to it | Two figures on one page. A few dB above is usual | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Mixers & Frequency Translation* | The maximum safe RF input is 5–10 dB below the LO drive | That is where it compresses. Damage is a separate, higher rating | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Oscillators & Phase Noise* | OCXO stability ±0.01–0.1 ppb | Typically ±1–100 ppb. Ageing alone is about 10 ppb a year | [Wikipedia, Crystal oven](https://en.wikipedia.org/wiki/Crystal_oven); *Frequency Counter* | Wrong | Fixed |
+| 2026-12-28 | *Oscillators & Phase Noise* | A wider PLL loop lets through more VCO noise; shoulders mean the loop is too wide | A wider loop suppresses more VCO noise and passes more reference noise. Shoulders usually mean too little phase margin | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Reading RF Datasheets* | Any impedance inside a stability circle causes oscillation | The unstable side can be inside or outside, and it only makes oscillation possible | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *RF Amplifiers & Gain Blocks* | PGA-103+: 20 dB, NF 0.5, P1dB +16.5 dBm | At 1 GHz and 5 V: 16.2 dB, 0.6 dB, +22.5 dBm | [Datasheet](https://www.minicircuits.com/pdfs/PGA-103+.pdf) | Wrong | Fixed |
+| 2026-12-28 | *Switches, Attenuators & Couplers* | PIN diode switches work from DC | At low frequency the diode rectifies instead of acting as a resistor | [Wikipedia, PIN diode](https://en.wikipedia.org/wiki/PIN_diode) | Wrong | Fixed |
+| 2026-12-28 | *Switches, Attenuators & Couplers* | A T/R switch needs 120 dB; −10 dBm damages many LNAs | A receiver that is off during transmit only has to survive. −10 dBm overloads most LNAs, but damage usually starts higher | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Antenna Height & Placement Effects* | Recommends roofs, towers and raising a telescoping mast, with no hazard named | A mast touching a power line kills people. Outdoor antennas also need lightning grounding, and transmitting ones an exposure check | [NC Dept. of Labor](https://www.labor.nc.gov/electrical-and-overhead-powerlines) (10 feet, more above 50 kV), [47 CFR 97.13](https://www.law.cornell.edu/cfr/text/47/97.13) | Unsafe | Fixed |
+| 2026-12-28 | *Antenna Height & Placement Effects* | 15 m of RG-58 at 2.4 GHz loses 12 dB | About 15 dB | [cable table](https://www.febo.com/reference/cable_data.html); Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Frequency-Dependent Propagation* | 25 mm/hr rain costs 5 dB/km at 10 GHz and 15 at 20 GHz | About 0.7 and 2.8 | [ITU-R P.838-3](https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.838-3-200503-I!!PDF-E.pdf); Calculated | Wrong | Fixed |
+| 2026-12-28 | *Frequency-Dependent Propagation* | Everything below 1 GHz is less than one 5G millimetre-wave channel | Not at 24–48 GHz, where channels stop at 400 MHz. Only the 57–71 GHz band has wider ones | [Wikipedia, 5G NR bands](https://en.wikipedia.org/wiki/5G_NR_frequency_bands) | Imprecise | Fixed |
+| 2026-12-28 | *Near-Field vs Far-Field* | Far field: 1.5 m at 433 MHz, 1.2 m at 915, 2 m at 2.4 GHz, 8 m for a 30 cm dish | 2D²/λ gives 3 cm, 14 cm, 16 cm and 3.5 m, and the first three are then set by wavelength. The page later says 3.5 m itself | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Reflections, Diffraction & Multipath* | Multipath differs from A to B and from B to A | The channel is reciprocal. Noise, power and receivers differ | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Weather, Materials & Environment* | Rain table at 10 and 20 GHz; 10 dB for 1 km at 38 GHz | Heavy rain at 10 GHz is 1.7 dB/km, not 0.5 | [ITU-R P.838-3](https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.838-3-200503-I!!PDF-E.pdf); Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Weather, Materials & Environment* | 10 m of trees costs 10–20 dB at 2.4 GHz and 30–50 at 28 GHz | A common model gives about 6 and 12 dB. Measurements spread widely | [Wikipedia, Weissberger's model](https://en.wikipedia.org/wiki/Weissberger%27s_model); Calculated | Misleading | Fixed |
+| 2026-12-28 | *Weather, Materials & Environment* | Arizona needs far less rain margin than Seattle | Margin follows short heavy bursts, not yearly totals. Seattle gets drizzle and Arizona gets storms | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Directional Couplers & Power Meters* | Forgetting 2 dB of cable loss makes the reading 2 dB high | 2 dB low | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Directional Couplers & Power Meters* | dBm is 1 mW into 50 Ω; reflected over forward power is the reflection coefficient | dBm is a power, whatever the impedance. The ratio is the coefficient squared | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Spectrum Analyzers* | A 1 Hz sweep over 1 GHz takes hours | About 80 years. 1 kHz takes 40 minutes | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Spectrum Analyzers* | 3 feet of RG-174 at 1 GHz loses 1.5 dB; 14 bits give 84 dB of spurious-free range | 1 dB; and 84 dB is signal-to-noise, not spurious-free range | [Würth ANE016](https://www.we-online.com/components/media/o714718v410%20ANE016a%20EN.pdf); Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Spectrum Analyzers* | Overload covers only RF power | DC also destroys many inputs. Check the DC rating or use a DC block | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Using Oscilloscopes at RF* | The standard probe ground lead is 20–25 nH, 15 Ω at 100 MHz | A 15 cm lead is about 150 nH, 94 Ω, and rings near 120 MHz. Also on *Probing Without Destroying* | Calculated; *Ground Connection* | Wrong | Fixed |
+| 2026-12-28 | *Vector Network Analyzers* | The NanoVNA makes full two-port measurements | It drives one port, so it gives S11 and S21. For S22 and S12, turn the part round | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Vector Network Analyzers* | 10 feet of RG-58 loses 1 dB at 100 MHz and 3 at 1 GHz | About 0.4 and 1.7 | [Würth ANE016](https://www.we-online.com/components/media/o714718v410%20ANE016a%20EN.pdf), [cable table](https://www.febo.com/reference/cable_data.html); Calculated | Wrong | Fixed |
+| 2026-12-28 | *Vector Network Analyzers* | Phase noise limits deep S11 nulls | Calibration does: the quality of the 50 Ω load and the directivity left over | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Vector Network Analyzers* | No word on what must not be connected | A transmitter, or static on a long outdoor antenna, can destroy the ports | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Debugging Oscillations, Noise & Spurs* | Vias are 0.1–0.5 nH and traces 0.5–1 nH/mm | About 1.3 nH through a 1.6 mm board, and about 0.3 nH/mm over a close plane | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Debugging Oscillations, Noise & Spurs* | BJT gain rises with heat, so warm amplifiers oscillate | β rises, but at a fixed current RF gain falls. Many amplifiers are least stable cold | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Debugging Oscillations, Noise & Spurs* | 10 Ω and 100 pF to ground on an RF output spares the wanted signal | At 100 MHz that is about 19 Ω across the output. It only suits signals far below the oscillation | Calculated | Misleading | Fixed |
+| 2026-12-28 | *Field-Expedient RF Measurement* | A #47 lamp glows dimly at 1 W and brightly at 5 W | It is rated 6.3 V, 150 mA: 0.95 W. 5 W burns it out and leaves the transmitter with no load | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Field-Expedient RF Measurement* | Compare antennas by SDR signal level | Only with automatic gain control off. AGC hides the difference. Also on *SDR-Based Experiments* | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Probing Without Destroying the Circuit* | 1 pF added to 10 pF shifts 100 MHz by 10%, to 95 MHz | 5% | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Probing Without Destroying the Circuit* | Six inches of ground lead is 20–25 nH | About 150 nH | Calculated; *Ground Connection* | Wrong | Fixed |
+| 2026-12-28 | *Common SDR Architectures* | HackRF One is single-conversion | It mixes to about 2.6 GHz, then converts that to baseband: two conversions | [HackRF docs](https://hackrf.readthedocs.io/en/latest/hardware_components.html) | Wrong | Fixed |
+| 2026-12-28 | *I/Q Signals & Quadrature* | Q is the signal times +sin, and s = I + jQ | That pair gives a mirrored spectrum. Q needs −sin | Calculated | Wrong | Fixed |
+| 2026-12-28 | *I/Q Signals & Quadrature* | The R820T tuner does quadrature conversion | It gives one low IF. The RTL2832U makes I and Q digitally | [Airspy R2](https://airspy.com/airspy-r2/), same tuner family; Reasoning | Wrong | Fixed |
+| 2026-12-28 | *I/Q Signals & Quadrature* | QPSK is used in GPS and early LTE; on retuning, images jump | The GPS civil signal is BPSK, and LTE still uses QPSK. An image moves smoothly, the wrong way | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *I/Q Signals & Quadrature* | Gain imbalance stretches each cluster into an ellipse | It stretches the whole constellation. Clusters smeared along an arc point to phase noise | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Sampling Theory at RF* | 65–75 MHz sampled at 20 MSPS lands cleanly at 5–15 MHz | 20 MSPS only holds 0–10 MHz, and the band folds onto itself at 70 MHz. 32 MSPS works, giving 1–11 MHz | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Sampling Theory at RF* | A signal that does not move on retuning is an alias | An alias moves at the wrong rate or the wrong way. One that never moves is made inside the receiver | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Sampling Theory at RF* | A 1-bit converter reaches 16 bits by oversampling and decimation | That needs noise shaping as well. Oversampling alone gives half a bit per doubling | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Practical SDR Tools & Workflows* | Decode NOAA APT images at 137 MHz | The last APT satellite was shut down on August 19, 2025. Meteor-M LRPT is the usual replacement | [NOAA](https://ospo.noaa.gov/operations/poes/status.html), [Wikipedia, APT](https://en.wikipedia.org/wiki/Automatic_picture_transmission) | Wrong | Fixed |
+| 2026-12-28 | *SDR as a Learning Instrument* | NOAA 15, 18 and 19 send APT; it is a good first project | All are shut down. The page now points to Meteor-M | [NOAA](https://ospo.noaa.gov/operations/poes/status.html), [Wikipedia, APT](https://en.wikipedia.org/wiki/Automatic_picture_transmission) | Wrong | Fixed |
+| 2026-12-28 | *SDR as a Learning Instrument* | LRPT is at 1.7 GHz | LRPT is at 137 MHz. HRPT is at 1.7 GHz | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *SDR as a Learning Instrument* | Decode and read pager messages; receiving is generally legal | US law protects messages sent over a common carrier, except tone-only pages. Reading strangers' pages can be a crime | [18 USC 2510(16)](https://www.law.cornell.edu/uscode/text/18/2510), [2511](https://www.law.cornell.edu/uscode/text/18/2511) | Misleading | Fixed |
+| 2026-12-28 | *SDR as a Learning Instrument* | FM broadcast is vertically polarized | Often circular or mixed in the US | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Antenna Tuning Experiments* | The dipole resonates at 152 MHz until trimmed | Trimming raises the frequency, so it starts low, at 139.5 MHz as in the page's own table | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Antenna Tuning Experiments* | Start at 53 cm per leg for 146 MHz | That is nearly 9% long. 51 cm is 5% long and gives the 139.5 MHz in the table | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Antenna Tuning Experiments* | A 73 Ω dipole shows over 20 dB return loss; 38 + j5 Ω shows 11 | 14.6 and 16.6 dB. Several other values did not match their impedances | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Antenna Tuning Experiments* | Impedance peaks at half a wavelength above ground | At about a third of a wavelength, near 98 Ω over a perfect ground | Calculated from the image antenna | Wrong | Fixed |
+| 2026-12-28 | *Antenna Tuning Experiments* | 25.7 cm is a 292 MHz monopole, "about half that" for 2 m | About double: 49 cm | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Antenna Tuning Experiments* | A 15 cm monopole at 146 MHz is 60% of full size, −j150 Ω, tuned by 0.16 µH | 15 cm is 30%. 60% is 31 cm, about −j270 Ω and 0.29 µH | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Antenna Tuning Experiments* | Trimming moves the point clockwise | Counterclockwise. Removing inductive reactance is like lowering the frequency | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Enclosure Effects on RF Systems* | The lowest cavity mode is where the longest side is half a wavelength; 1.6 and 2.7 GHz | It depends on the two longest sides. 1.8 and 2.9 GHz by the formula on the page | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Enclosure Effects on RF Systems* | A 1 mm gap leaks at GHz | The length of the gap matters, not its width | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Lessons Learned from Real Builds* | Receiving is legal everywhere | Not so. See the pager row. Also on *Simple Transmitters & Receivers* | [18 USC 2511](https://www.law.cornell.edu/uscode/text/18/2511) | Wrong | Fixed |
+| 2026-12-28 | *RF Mistakes & Postmortems* | 10 cm of trace is 10 nH | About 30 nH over a close plane, up to 100 without one | Calculated | Wrong | Fixed |
+| 2026-12-28 | *RF Mistakes & Postmortems* | A 300 MHz transistor "still had 6–8 dB" at 430 MHz | Current gain is below 1 above fT. Power gain can last a little longer | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *RF Mistakes & Postmortems* | A 30 mm slot is close to a 62.5 mm half wave | It is half of that. FR4 on the slot shortens the half wave to roughly 38 mm, which is why 30 mm still radiates | Calculated | Wrong | Fixed |
+| 2026-12-28 | *SDR-Based Experiments* | Receive NOAA APT images | Shut down in 2025 | [NOAA](https://ospo.noaa.gov/operations/poes/status.html), [Wikipedia, APT](https://en.wikipedia.org/wiki/Automatic_picture_transmission) | Wrong | Fixed |
+| 2026-12-28 | *SDR-Based Experiments* | A 14-bit Airspy | 12-bit | [Airspy R2](https://airspy.com/airspy-r2/) | Wrong | Fixed |
+| 2026-12-28 | *SDR-Based Experiments* | Dropped samples show as vertical gaps; US FM uses even channels | Horizontal, since time runs down the waterfall. US stations use odd tenths | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Simple Transmitters & Receivers* | Part 15 allows 200 µV/m at 3 m at HF | That is the 216–960 MHz limit. At 1.7–30 MHz it is 30 µV/m at 30 m | [47 CFR 15.209](https://www.law.cornell.edu/cfr/text/47/15.209) | Wrong | Fixed |
+| 2026-12-28 | *Simple Transmitters & Receivers* | Oscillator harmonics are the odd ones | A real collector waveform is lopsided, so the 2nd harmonic is usually there too. 14 MHz is an amateur band as well | Reasoning | Misleading | Fixed |
+
 ### Outside the Pilot Pages
 
 Found while searching for repeats or settling a lead. Not counted in the pilot rate.
@@ -691,7 +863,7 @@ Found while searching for repeats or settling a lead. Not counted in the pilot r
 | *Measurement and Perception* (lead) | A filter does not hide the harmonics at 1 kHz: twenty fit below 20 kHz. Loop gain is higher at 1 kHz, so there is less distortion to see | Wrong | Fixed |
 | *Is My Instrument Rated* | "The CAT category matters more than the voltage number." Both must be met. Missed in the pilot, found again on the DMM page | Unsafe | Fixed |
 | *ESD & Transients* | Never says not to wear a wrist strap around exposed high voltage. The [ESD Association](https://www.esda.org/esd-overview/esd-fundamentals/part-3-basic-esd-control-procedures-and-materials/) sets the limit at 250 V. Open since the pilot | Unsafe | Fixed |
-| *Cables as Components*, *Coax, Twisted Pair, Microstrip, Stripline* | Coax loss tables: RG-174 at 1 GHz is 33 dB per 100 m, but the datasheet gives 32 dB per 100 **feet**. The other rows look mislabeled the same way, about 3.3 times too low | Wrong | Open: check every row in the Radio & RF session |
+| *Cables as Components*, *Coax, Twisted Pair, Microstrip, Stripline* | Coax loss tables: RG-174 at 1 GHz is 33 dB per 100 m, but the datasheet gives 32 dB per 100 **feet**. The other rows look mislabeled the same way, about 3.3 times too low | Wrong | Fixed |
 | *Watchdogs & Recovery* (Embedded) | "A crashed MCU cannot leave the heater on." The pin can freeze high, an SSR usually fails shorted, and contacts weld. A heater needs its own thermal cutout | Unsafe | Fixed |
 | Glossary, *Impedance matching* | Called critical in audio. Same point as on *Thévenin & Norton* | Misleading | Fixed |
 | *Antenna Tuning & Trimming* (Radio & RF) | Dipole length 142.5/f given as "each arm"; it is the whole antenna. Same as on *Formula Reference* | Wrong | Fixed |
@@ -700,13 +872,15 @@ Found while searching for repeats or settling a lead. Not counted in the pilot r
 | *Noise & Signal Quality* (Audio) | A-weighted SNR is "always" higher. Same as on *Measurement & Perception* | Imprecise | Fixed |
 | *Formula Reference* (Appendix) | Even harmonics warm, odd ones harsh. Same as on *Measurement & Perception* | Misleading | Fixed |
 | Glossary: *DNL*, *R-2R ladder*, *Even harmonics*, *Odd harmonics* | Same errors as on the Audio pages | Wrong | Fixed |
+| *Power Integrity* (Digital) | A 6-inch probe ground lead has about 10 nH. It is about 150 nH, as on *Ground Connection* | Wrong | Fixed |
+| Glossary: *APT* | Says NOAA satellites still send it. The last was shut down in August 2025 | Wrong | Fixed |
 | *Grounding and Shielding* (Retro) | Says to connect audio shields at the source end only. AES48 bonds both ends to the chassis; see *Balanced vs Unbalanced* | Misleading | Open: settle in the Retro & Legacy session |
 
 ### Open
 
 Left as they are, because no source could be opened or the choice is the owner's.
 
-- **RF exposure and RF burns** — a second search found no page. It is a real gap; someone has to decide what to write.
+- **RF exposure and RF burns** — *Antenna Height & Placement Effects* and *Antenna Tuning & Trimming* now carry a short warning. There is still no page on it; someone has to decide what to write.
 - **CRT anode listed under "100V–800V+"** (*Voltage & Energy Domain*) — believed to be tens of kilovolts, beyond any ordinary meter. No source opened. **Safety question for the engineer review.**
 - **CAT I and scope probes** (*Is My Instrument Rated*) — whether CAT I still exists in current IEC 61010, and whether common 10× probes are CAT I or CAT II.
 - **"Never charge unattended without a protection circuit"** (*Power Source Selection*) — implies that unattended charging is fine with one.
@@ -743,6 +917,14 @@ Added by the Audio session:
 
 - **A 1 GS/s oscilloscope measures jitter "down to about 1 ns"** (*Clocking & Jitter*) — interpolation should do better, but how much depends on the scope. No source opened.
 - **Networked audio adds 1–10 ms** (*Latency & Throughput*) — Dante can be set lower. The manufacturer's page gave nothing usable.
+
+Added by the Radio session:
+
+- **Monopole impedance on a small ground plane or a few radials** (*Ground Planes & Counterpoise*, *Antenna Tuning Experiments*) — both give 40–50 Ω. Flat quarter-wave radials are often said to give about 20–25 Ω, which is why they are bent down. No source opened gives the figure.
+- **Height table** (*Antenna Tuning Experiments*) — the impedances are presented as measurements but do not follow theory in the lowest row. Only the return loss, which follows from them, was corrected. Are they real data?
+- **DDR4 and PCIe held to VSWR 1.3:1** (*Reflections, Standing Waves & VSWR*) — no source found.
+- **ADL5544 and QPA9419 figures** (*RF Amplifiers & Gain Blocks*) — the datasheets would not download.
+- **SMA power rating** (*RF Connectors & Transitions*) — sources disagree, from about 1 W to 100 W at microwave frequencies. The page now gives one and says to check.
 
 ## Starting a Session
 

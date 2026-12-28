@@ -2,10 +2,10 @@
 title: "Oscillators & Phase Noise"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Oscillators & Phase Noise
@@ -35,7 +35,7 @@ Quartz crystal resonators have Q values of 10,000 to 100,000+ — hundreds of ti
 |------|-------------|-----------|-------------|----------|
 | Basic crystal oscillator | XO | +/- 20-50 ppm | Good | General clocking, non-critical RF |
 | Temperature-compensated | TCXO | +/- 0.5-2 ppm | Good | GPS, cellular, portable radios |
-| Oven-controlled | OCXO | +/- 0.01-0.1 ppb | Excellent | Lab instruments, base stations |
+| Oven-controlled | OCXO | +/- 1-100 ppb | Excellent | Lab instruments, base stations |
 | Voltage-controlled crystal | VCXO | +/- 20-50 ppm (pullable) | Good | PLL references, clock recovery |
 
 Crystal oscillators operate at fixed frequencies, typically from 1 MHz to about 200 MHz. Higher frequencies are achieved using overtone crystals (3rd, 5th harmonic) or by multiplying the crystal frequency.
@@ -98,7 +98,7 @@ A PLL combines the spectral purity of a crystal reference with the tunability of
 4. **VCO:** Produces the output frequency, tuned by the control voltage
 5. **Dividers:** Programmable dividers on the reference and VCO paths set the output frequency as a rational fraction of the reference
 
-Within the PLL's loop bandwidth, the output phase noise tracks the reference oscillator (multiplied by 20*log10(N), where N is the division ratio). Outside the loop bandwidth, the output phase noise is that of the free-running VCO. The loop filter bandwidth is the design tradeoff: wider bandwidth improves close-in phase noise (tracking the reference) but allows more VCO noise at larger offsets.
+Within the PLL's loop bandwidth, the output phase noise tracks the reference oscillator (multiplied by 20*log10(N), where N is the division ratio). Outside the loop bandwidth, the output phase noise is that of the free-running VCO. The loop filter bandwidth is the design tradeoff: wider bandwidth suppresses the VCO's noise out to larger offsets, but passes more of the reference and phase detector noise. The best bandwidth is about where the two contributions cross.
 
 Modern PLL synthesizer ICs (such as the TI LMX2594, Analog Devices ADF4351, or MAX2871) integrate the PFD, dividers, and sometimes the VCO into a single chip, requiring only an external reference, loop filter, and output matching.
 
@@ -120,7 +120,7 @@ Modern PLL synthesizer ICs (such as the TI LMX2594, Analog Devices ADF4351, or M
 
 ## In Practice
 
-- A PLL that shows elevated phase noise shoulders symmetric about the carrier at the loop bandwidth frequency indicates that the loop filter bandwidth is too wide, allowing VCO noise to dominate close-in
+- A PLL that shows elevated phase noise shoulders symmetric about the carrier at the loop bandwidth frequency usually indicates too little phase margin in the loop, which makes it peak near its bandwidth. A bandwidth set far from the point where reference and VCO noise cross can also raise a shoulder
 - An oscillator whose frequency drifts slowly over minutes after power-on is exhibiting thermal settling — crystal oscillators and OCXOs require warmup time before reaching specified stability
 - Tapping or vibrating the bench near a VCO and observing a frequency shift on the spectrum analyzer confirms microphonic sensitivity, which is common in discrete LC oscillators with air-core inductors
 - Spurious tones at multiples of the PLL reference frequency appearing in the output spectrum indicate reference spur leakage through the loop filter, suggesting insufficient filtering or poor layout isolation

@@ -2,10 +2,10 @@
 title: "Frequency vs Wavelength"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Frequency vs Wavelength
@@ -70,7 +70,7 @@ The wavelength in the table above is for free space. Inside materials, signals t
 
 **lambda_medium = lambda_free_space / sqrt(epsilon_r)**
 
-For FR4 PCB material (epsilon_r approximately 4.4), the wavelength is roughly half the free-space value. At 1 GHz, the wavelength in FR4 is about 14.3 cm instead of 30 cm. This means the lambda/10 boundary for PCB traces is about 1.4 cm — even more constraining.
+For FR4 PCB material (epsilon_r approximately 4.4), the wavelength is roughly half the free-space value. At 1 GHz, the wavelength in FR4 is about 14.3 cm instead of 30 cm for a buried trace (stripline). A trace on the surface (microstrip) has part of its field in air and sees an effective constant of about 3.3, so its wavelength is about 16.5 cm. This means the lambda/10 boundary for PCB traces is about 1.4-1.7 cm — even more constraining.
 
 For coaxial cable, the dielectric (often PTFE or polyethylene) similarly shortens the wavelength. A cable with a velocity factor of 0.66 has a wavelength that is 66% of the free-space value.
 
@@ -85,7 +85,7 @@ This is an important detail that is easy to forget: the lambda/10 rule applies t
 
 ## Caveats
 
-- **Free-space wavelength is not the wavelength on a PCB** — FR4 has an effective dielectric constant around 4.4, which shortens wavelengths by about half. Electrical length calculations must use the medium's velocity factor
+- **Free-space wavelength is not the wavelength on a PCB** — FR4 has a dielectric constant around 4.4 (effectively about 3.3 for microstrip), which shortens wavelengths by about half. Electrical length calculations must use the medium's velocity factor
 - **Lambda/10 is approximate, not a hard boundary** — Some situations require stricter thresholds (lambda/20 for precision phase-sensitive work), and some tolerate lambda/8. It is a guideline for when to start analyzing, not a pass/fail criterion
 - **Parasitic effects scale with frequency, not just size** — A 1 nH inductance is negligible at 1 MHz (6 milliohm) but significant at 1 GHz (6.3 ohm). The same physical structure becomes a different electrical element at different frequencies
 - **Component self-resonant frequencies hide in datasheets** — A 100 nF ceramic capacitor might self-resonate at 20 MHz. Above that frequency, it behaves as an inductor. The impedance vs. frequency curve matters, not just the capacitance value

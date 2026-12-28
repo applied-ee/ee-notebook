@@ -2,10 +2,10 @@
 title: "Frequency-Dependent Propagation"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Frequency-Dependent Propagation
@@ -18,7 +18,7 @@ A few broad rules hold across the spectrum:
 
 **Lower frequencies = longer range, better penetration, larger antennas.** Waves with long wavelengths diffract around obstacles, penetrate buildings, and propagate beyond the horizon via ground wave or ionospheric reflection. But they require physically large antennas (a quarter-wave at 1 MHz is 75 meters) and bandwidth is scarce — the entire AM broadcast band is only 1 MHz wide.
 
-**Higher frequencies = shorter range, more directional, smaller antennas, wider bandwidth.** Short wavelengths do not diffract well, are absorbed by walls and rain, and are limited to line-of-sight. But small antennas can be highly directional, and there is vastly more bandwidth available. The entire usable spectrum below 1 GHz is less bandwidth than a single 5G millimeter-wave channel.
+**Higher frequencies = shorter range, more directional, smaller antennas, wider bandwidth.** Short wavelengths do not diffract well, are absorbed by walls and rain, and are limited to line-of-sight. But small antennas can be highly directional, and there is vastly more bandwidth available. A single 5G millimeter-wave channel can be 400 MHz wide, nearly half of the entire spectrum below 1 GHz, and in the 60 GHz band up to 2 GHz.
 
 This tradeoff is the central tension in radio system design. Every frequency choice is a compromise.
 
@@ -52,7 +52,7 @@ UHF signals interact strongly with the built environment. Urban propagation invo
 
 Above 3 GHz, propagation becomes increasingly directional and sensitive to environmental conditions. Signals are blocked by most building materials and vegetation. Line-of-sight is essential.
 
-Atmospheric effects become significant. Rain attenuates signals noticeably above about 10 GHz — a phenomenon called rain fade. At 10 GHz, moderate rain (25 mm/hr) adds roughly 5 dB/km of attenuation. At 20 GHz, the same rain adds about 15 dB/km. This must be accounted for in link budgets for outdoor microwave links.
+Atmospheric effects become significant. Rain attenuates signals noticeably above about 10 GHz — a phenomenon called rain fade. At 10 GHz, moderate rain (25 mm/hr) adds roughly 0.7 dB/km of attenuation. At 20 GHz, the same rain adds about 3 dB/km. This must be accounted for in link budgets for outdoor microwave links.
 
 The 60 GHz oxygen absorption line deserves special mention: atmospheric oxygen absorbs RF energy strongly around 60 GHz, with peak attenuation of about 15 dB/km even in clear air. This limits 60 GHz links to very short range but provides inherent security — the signal does not propagate far enough to be intercepted at a distance.
 

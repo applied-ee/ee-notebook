@@ -2,10 +2,10 @@
 title: "Return Paths & Ground Strategy"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Return Paths & Ground Strategy
@@ -18,7 +18,7 @@ At DC, current returns through the ground plane along the path of least resistan
 
 At RF, the picture changes entirely. Return current flows in the ground plane directly beneath the signal trace — mirroring the signal path. This happens because the mutual inductance between the signal trace and the return path is minimized when they are as close together as possible. At high frequency, inductance dominates over resistance, so the current follows the path of least inductance, not least resistance.
 
-The return current is concentrated in a strip roughly three times the trace width, centered directly below the signal trace. At 100 MHz and above, this concentration is strong enough that the signal trace and its return effectively behave as a tightly coupled pair — a transmission line.
+The return current is concentrated in a strip centered directly below the signal trace. The height above the plane sets its width: about 80% of the current flows within three dielectric heights either side. The concentration begins around a megahertz or below, and well before 100 MHz it is strong enough that the signal trace and its return effectively behave as a tightly coupled pair — a transmission line.
 
 ## What Happens When the Return Path Is Interrupted
 

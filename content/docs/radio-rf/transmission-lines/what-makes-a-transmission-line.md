@@ -2,10 +2,10 @@
 title: "What Makes a Transmission Line"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # What Makes a Transmission Line
@@ -49,10 +49,10 @@ For a lossless line, these two parameters determine everything:
 This is the essential model: a transmission line is an infinite chain of tiny inductors in series and tiny capacitors to ground (or the return conductor). A signal entering one end charges the first capacitor through the first inductor, then the second, then the third — a wave propagates down the line at finite speed, drawing a fixed ratio of voltage to current set by Z0.
 
 For a typical 50 ohm microstrip on FR4:
-- L is approximately 350-400 nH/m
-- C is approximately 140-160 pF/m
-- sqrt(L/C) = sqrt(370 nH / 150 pF) = approximately 50 ohm
-- Propagation velocity: 1 / sqrt(370e-9 x 150e-12) = approximately 1.3 x 10^8 m/s (about 0.44c)
+- L is approximately 300 nH/m
+- C is approximately 120 pF/m
+- sqrt(L/C) = sqrt(300 nH / 120 pF) = approximately 50 ohm
+- Propagation velocity: 1 / sqrt(300e-9 x 120e-12) = approximately 1.67 x 10^8 m/s (about 0.55c)
 
 ## When a PCB Trace Becomes a Transmission Line
 
@@ -62,13 +62,13 @@ The practical threshold depends on the signal bandwidth and the trace length:
 
 | Signal bandwidth | Lambda/10 on FR4 microstrip | Treat traces longer than this as transmission lines |
 |-----------------|---------------------------|-----------------------------------------------------|
-| 10 MHz | 85 cm | Nearly never an issue on a PCB |
-| 100 MHz | 8.5 cm | Long traces, board-to-board connections |
-| 500 MHz | 1.7 cm | Most traces need impedance control |
-| 1 GHz | 0.85 cm | Every trace matters |
-| 5 GHz | 1.7 mm | Even component pads and vias matter |
+| 10 MHz | 165 cm | Nearly never an issue on a PCB |
+| 100 MHz | 16.5 cm | Long traces, board-to-board connections |
+| 500 MHz | 3.3 cm | Most traces need impedance control |
+| 1 GHz | 1.65 cm | Every trace matters |
+| 5 GHz | 3.3 mm | Even component pads and vias matter |
 
-For digital signals, the relevant bandwidth is set by the rise time, not the clock frequency. A 50 MHz clock with 1 ns rise time has significant energy up to about 350 MHz (f_knee approximately 0.35 / t_rise). At 350 MHz on FR4, the lambda/10 boundary is about 2.5 cm. Any trace longer than 2.5 cm carrying that clock signal should be treated as a transmission line.
+For digital signals, the relevant bandwidth is set by the rise time, not the clock frequency. A 50 MHz clock with 1 ns rise time has significant energy up to about 350 MHz (f_knee approximately 0.35 / t_rise). At 350 MHz on FR4, the lambda/10 boundary is about 4.7 cm. Any trace longer than that carrying that clock signal should be treated as a transmission line.
 
 This is why modern high-speed digital design (DDR memory, PCIe, USB 3.x) uses all the same impedance-controlled routing techniques as RF — the edge rates push the effective bandwidth into the territory where every trace is a transmission line.
 

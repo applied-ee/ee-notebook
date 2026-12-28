@@ -2,10 +2,10 @@
 title: "Measuring Transmission Lines"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Measuring Transmission Lines
@@ -70,14 +70,15 @@ A regular oscilloscope cannot directly measure impedance or reflection coefficie
 
 **Step response testing.** Drive one end of a line with a fast pulse generator and observe the waveform at both ends:
 - At the source: look for reflected bumps arriving after the round-trip time
-- At the load: look for the characteristic two-step waveform of a series-terminated line, or ringing of an unterminated line
+- At the load: look for one clean full step (series-terminated line), or ringing (unterminated line)
+- At the source: a series-terminated line shows the characteristic two-step waveform, half amplitude first and full amplitude one round trip later
 - The delay between the incident and reflected pulses gives the cable length (if the velocity factor is known) or the velocity factor (if the length is known)
 
 **Impedance estimation.** With a known source impedance (typically 50 ohm from a pulse generator), the voltage of the initial step on the line reveals Z0:
 
 V_initial = V_source x Z0 / (Z_source + Z0)
 
-If V_source is 1 V (into the matched load) and V_initial is 0.5 V, Z0 = Z_source = 50 ohm. If V_initial is higher, Z0 > Z_source. This is rough but can give a quick sanity check.
+V_source is the open-circuit voltage. Many generators display the voltage into 50 ohm, which is half of it. If V_source is 1 V open-circuit and V_initial is 0.5 V, Z0 = Z_source = 50 ohm. If V_initial is higher, Z0 > Z_source. This is rough but can give a quick sanity check.
 
 **Bandwidth limitations.** An oscilloscope's bandwidth limits what is observable. A 100 MHz scope misses fast reflections and small impedance discontinuities. For meaningful transmission line work, at least 1 GHz bandwidth is needed, and ideally a sampling scope or TDR option.
 
@@ -105,12 +106,14 @@ This is a quick bench technique when a TDR or VNA is not available.
 
 | Measurement observation | Likely cause |
 |------------------------|-------------|
-| S11 shows deep null at specific frequency | Quarter-wave resonance in a stub or open trace |
-| TDR shows gradual impedance rise along cable | Water ingress increasing dielectric constant of outer conductor |
+| S11 shows deep null at specific frequency | Good match at that frequency — for example, two reflections canceling |
+| S21 shows deep null at specific frequency | Open stub a quarter wave long |
+| TDR shows gradual impedance rise along cable | Series resistance of the conductors, adding up along a thin or long cable |
+| TDR shows impedance dip along part of the cable | Water ingress (raises the capacitance) or a crushed section |
 | S21 shows increasing loss with frequency | Normal conductor and dielectric loss (check against spec) |
 | S21 shows sudden loss at specific frequency | Resonant absorption — connector issue or trapped cavity mode |
 | TDR shows impedance bump at connector | Damaged or improperly installed connector |
-| Ringing on digital signal at specific frequency | Unterminated trace, ringing period = 2x propagation delay |
+| Ringing on digital signal at specific frequency | Unterminated trace, ringing period = 4x propagation delay |
 | High S11 across band with ripple | Multiple reflections from cascaded mismatches |
 
 ## Tips
@@ -124,7 +127,7 @@ This is a quick bench technique when a TDR or VNA is not available.
 
 - **VNA calibration drifts** — Temperature changes, cable flexure, and connector wear all degrade calibration accuracy; recalibrating whenever anything in the setup changes is essential
 - **Probe loading changes the measurement** — Connecting an oscilloscope probe to a transmission line adds capacitance (5-15 pF for a passive probe) that changes the impedance at the measurement point
-- **TDR rise time limits spatial resolution** — A TDR with a 200 ps step can resolve features about 15 mm apart on FR4; closer features blur together, and for sub-millimeter resolution, sub-50 ps rise times or frequency-domain techniques are required
+- **TDR rise time limits spatial resolution** — A TDR with a 200 ps step can resolve features about 15 mm apart on FR4; closer features blur together, and 35 ps gets to about 2.5 mm, and sub-millimeter resolution needs rise times under about 14 ps or frequency-domain techniques
 - **Cable loss masks load mismatch** — A lossy cable attenuates the reflected wave twice (once on the way out, once on the way back); a badly mismatched load on a long, lossy cable may show an acceptable return loss at the source
 - **SMA connectors have a torque specification** — SMA connectors must be tightened to 5-8 in-lb (0.56-0.90 N-m) with a torque wrench; hand-tight connections have inconsistent contact resistance that produces measurement artifacts, especially above 6 GHz
 - **Open and short calibration standards are not perfect** — They have their own parasitic capacitance and inductance, which is accounted for in the calibration model; using an unknown open (like an unconnected cable end) as a calibration standard introduces systematic error

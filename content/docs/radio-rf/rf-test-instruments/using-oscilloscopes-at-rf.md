@@ -2,10 +2,10 @@
 title: "Using Oscilloscopes at RF"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Using Oscilloscopes at RF
@@ -33,7 +33,7 @@ The probe is often the weakest link. A standard 10:1 passive probe is rated for 
 
 At 100 MHz, 12 pF of probe capacitance has an impedance of about 133 ohms. If the circuit being probed has a source impedance of 50 ohms, the probe loads it significantly — the voltage at the probe tip drops, and the circuit behavior changes. At 500 MHz, that 12 pF looks like 27 ohms, essentially shorting out many RF circuits.
 
-The ground lead makes things worse. The standard ground clip and wire that come with every oscilloscope probe form an inductor of roughly 20-25 nH. At 100 MHz, this inductance has an impedance of about 15 ohms and resonates with the probe capacitance somewhere in the 100-300 MHz range. At resonance, the ground lead rings, creating overshoot and oscillation artifacts that look like they are part of the signal but are entirely probe-induced.
+The ground lead makes things worse. The standard ground clip and wire that come with every oscilloscope probe form an inductor of roughly 100-150 nH (about 1 nH per mm). At 100 MHz, 150 nH has an impedance of about 94 ohms, and it resonates with the probe capacitance at around 100-150 MHz. At resonance, the ground lead rings, creating overshoot and oscillation artifacts that look like they are part of the signal but are entirely probe-induced.
 
 ## Active Probes: The RF Solution
 
@@ -46,10 +46,10 @@ Typical active probe characteristics:
 | Input capacitance | 10-15 pF | 0.5-2 pF |
 | Bandwidth | 100-500 MHz | 1-8 GHz |
 | Input resistance | 10 M-ohm | 50 k-ohm to 1 M-ohm |
-| Ground inductance | 20-25 nH (clip lead) | 1-3 nH (integrated tip) |
+| Ground inductance | 100-150 nH (clip lead) | 1-3 nH (integrated tip) |
 | Price | $20-100 | $500-5,000+ |
 
-The cost is the main barrier. For occasional RF probing, a compromise is to use a passive probe with the ground clip removed, replaced by a short spring ground contact directly on the board. This reduces ground inductance from 25 nH to perhaps 3-5 nH and significantly cleans up the measurement at frequencies below 300 MHz.
+The cost is the main barrier. For occasional RF probing, a compromise is to use a passive probe with the ground clip removed, replaced by a short spring ground contact directly on the board. This reduces ground inductance from around 150 nH to perhaps 3-5 nH and significantly cleans up the measurement at frequencies below 300 MHz.
 
 ## What Oscilloscopes Are Useful For at RF
 

@@ -2,10 +2,10 @@
 title: "Ground Planes & Counterpoise"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Ground Planes & Counterpoise
@@ -64,12 +64,12 @@ For small wireless devices operating at 900 MHz, 2.4 GHz, or 5.8 GHz, the PCB gr
 
 **Typical requirements for a 2.4 GHz chip antenna:**
 
-- Minimum ground plane size: 40 mm x 30 mm (about the size of a credit card)
+- Minimum ground plane size: 40 mm x 30 mm (about half the length and width of a credit card)
 - Keep-out zone: no copper (ground or traces) within 2-3 mm of the antenna element
 - Antenna placement: at the PCB edge or corner, not in the center
 - Ground plane must be continuous under the rest of the PCB (no slots or breaks near the antenna)
 
-These dimensions are not arbitrary. At 2.4 GHz, a quarter wavelength is about 31 mm. The ground plane needs to be at least this large to function as an effective reflector. A PCB that's only 20 mm x 15 mm (common in tiny IoT sensors) simply doesn't have enough ground plane for a 2.4 GHz antenna to work well. The efficiency penalty can be 3-6 dB — half to a quarter of the power is lost.
+These dimensions are not arbitrary. At 2.4 GHz, a quarter wavelength is about 31 mm. The ground plane needs to be at least this large to function as an effective reflector. A PCB that's only 20 mm x 15 mm (common in tiny IoT sensors) simply doesn't have enough ground plane for a 2.4 GHz antenna to work well. The efficiency penalty can be 3-6 dB — half to three-quarters of the power is lost.
 
 **Common PCB antenna layout mistakes:**
 

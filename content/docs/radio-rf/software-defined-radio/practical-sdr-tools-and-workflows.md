@@ -2,10 +2,10 @@
 title: "Practical SDR Tools & Workflows"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Practical SDR Tools & Workflows
@@ -124,7 +124,7 @@ Beyond general SDR applications, several tools decode specific protocols:
 
 - **dump1090 / tar1090:** ADS-B aircraft transponder decoding (1090 MHz). Shows aircraft positions on a map in real time. Works with RTL-SDR out of the box.
 - **rtl_433:** Decodes hundreds of ISM band devices — weather stations, tire pressure monitors, door sensors, thermometers — at 433 MHz and 915 MHz.
-- **WXtoImg / SatDump:** Decode weather satellite imagery from NOAA APT (137 MHz) and Meteor-M LRPT satellites.
+- **SatDump:** Decodes weather satellite imagery, including Meteor-M LRPT (137 MHz). WXtoImg, found in many older guides, only handled NOAA APT, and the last APT satellite was shut down in August 2025.
 - **multimon-ng:** Decodes POCSAG pager messages, AFSK, DTMF, and other common protocols from audio or I/Q input.
 - **Direwolf:** APRS (Automatic Packet Reporting System) decoding for amateur radio position and messaging.
 - **inspectrum:** Offline I/Q file analysis tool that displays I/Q data as a waterfall with measurement cursors. Good for reverse-engineering unknown signals.

@@ -2,10 +2,10 @@
 title: "Switches, Attenuators & Couplers"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Switches, Attenuators & Couplers
@@ -20,7 +20,7 @@ An RF switch routes signals between two or more paths. Common applications inclu
 
 | Technology | Frequency Range | Insertion Loss | Isolation | Switching Speed | Power Handling |
 |-----------|----------------|----------------|-----------|-----------------|----------------|
-| PIN diode | DC - 40+ GHz | 0.3-1.5 dB | 30-60 dB | 1-100 us | High (watts) |
+| PIN diode | ~1 MHz - 40+ GHz | 0.3-1.5 dB | 30-60 dB | 1-100 us | High (watts) |
 | GaAs FET | DC - 30 GHz | 0.3-2 dB | 20-50 dB | 1-50 ns | Moderate |
 | SOI CMOS | DC - 6 GHz | 0.3-1.5 dB | 20-40 dB | 10-100 ns | Moderate |
 | MEMS | DC - 40+ GHz | 0.1-0.5 dB | 40-60+ dB | 5-100 us | Low-Moderate |
@@ -37,7 +37,7 @@ An RF switch routes signals between two or more paths. Common applications inclu
 
 **Insertion loss:** The signal loss through the switch when it is on. Every dB of switch insertion loss in a receiver's signal path before the LNA degrades noise figure. In a transmitter, it wastes power.
 
-**Isolation:** The attenuation between the input and output when the switch is off. If switching between transmit and receive, isolation determines how much transmit power leaks into the receiver during transmit. For a +20 dBm transmitter and a -100 dBm receive sensitivity, at least 120 dB of isolation is needed — more than any single switch provides. Multiple switches in series, combined with physical separation and filtering, are necessary.
+**Isolation:** The attenuation between the input and output when the switch is off. If switching between transmit and receive, isolation determines how much transmit power leaks into the receiver during transmit. For a +20 dBm transmitter and a -100 dBm receive sensitivity, the two are 120 dB apart. If the receiver has to work while transmitting, that much isolation is needed — more than any single switch provides — and it takes filtering and physical separation too. If the receiver is simply off during transmit, the isolation only has to keep the leakage below what the LNA can survive.
 
 **Switching speed:** The time between the control signal transition and the RF path being settled. Matters for time-division systems (TDD) where transmit and receive alternate rapidly.
 
@@ -117,7 +117,7 @@ A directional coupler has four ports: input, output (through), coupled, and isol
 ## Caveats
 
 - **Switch insertion loss before the LNA directly degrades receiver noise figure** — A 0.5 dB T/R switch in front of the LNA adds 0.5 dB to the system noise figure. Choose the lowest-loss switch for this position
-- **Switch isolation is not infinite — plan for leakage** — A T/R switch with 30 dB isolation means transmit power leaks into the receive path at -30 dB below transmit level. For a +20 dBm transmitter, that is -10 dBm leaking into the receiver — enough to damage many LNAs
+- **Switch isolation is not infinite — plan for leakage** — A T/R switch with 30 dB isolation means transmit power leaks into the receive path at -30 dB below transmit level. For a +20 dBm transmitter, that is -10 dBm leaking into the receiver — enough to overload most LNAs, though damage usually starts higher (check the absolute maximum input). At higher transmit power the same 30 dB is not enough to protect the LNA
 - **Attenuator power handling is often only 0.25 W or 0.5 W for SMD parts** — A 50-ohm SMD attenuator rated for 0.25 W will overheat at +24 dBm input. Check the power rating and derate for temperature
 - **Coupler directivity limits measurement accuracy** — With 15 dB directivity, the isolated port is only 15 dB below the coupled port. This limits VSWR measurement accuracy, especially for loads near 50 ohms where the reflected power is small
 - **Wilkinson dividers only work well at the design frequency** — The quarter-wave sections are frequency-specific. Off-frequency, the isolation between output ports degrades. For broadband splitting, use resistive dividers or multi-section Wilkinson designs

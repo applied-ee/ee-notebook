@@ -2,10 +2,10 @@
 title: "Lumped vs Distributed Systems"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Lumped vs Distributed Systems
@@ -59,7 +59,7 @@ Consider a 1 cm microstrip trace on FR4 (effective dielectric constant approxima
 **At 1 GHz:**
 - Wavelength in medium: approximately 16.5 cm
 - Electrical length: 1 / 16.5 = 0.061 wavelengths = 22 degrees
-- This trace is getting significant. It is past the lambda/10 boundary. Phase shift and impedance effects are measurable. Controlled impedance routing is needed.
+- This trace is getting significant. It is approaching the lambda/10 boundary (1.65 cm). Phase shift and impedance effects are measurable. Controlled impedance routing is needed.
 
 **At 10 GHz:**
 - Wavelength in medium: approximately 1.65 cm

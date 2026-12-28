@@ -2,10 +2,10 @@
 title: "Shielding & Isolation Techniques"
 weight: 70
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Shielding & Isolation Techniques
@@ -14,7 +14,7 @@ RF energy goes where physics dictates, not where the designer intends. Shielding
 
 ## Why Shielding Matters
 
-In a radio receiver, the input signal might be -100 dBm (0.01 picowatts). The local oscillator might be at +7 dBm (5 milliwatts). That is a 107 dB difference. If even a tiny fraction of the LO energy leaks into the receiver input, it overwhelms the signal. Similarly, digital switching noise from a microcontroller's clock harmonics can fall right on the receive frequency if not contained.
+In a radio receiver, the input signal might be -100 dBm (0.1 picowatts). The local oscillator might be at +7 dBm (5 milliwatts). That is a 107 dB difference. If even a tiny fraction of the LO energy leaks into the receiver input, it overwhelms the signal. Similarly, digital switching noise from a microcontroller's clock harmonics can fall right on the receive frequency if not contained.
 
 Shielding is not about perfect isolation — it is about enough isolation. A 40 dB shield reduces a +7 dBm interferer to -33 dBm, which might still be too strong for a sensitive receiver. A 60 dB shield reduces it to -53 dBm, which might be acceptable with additional filtering. The required isolation depends on the signal levels and sensitivity of the system.
 
@@ -47,7 +47,7 @@ Guard traces and rings are most effective against electric field coupling (capac
 
 ## Physical Separation
 
-Sometimes the best isolation strategy is simply distance. Electromagnetic field strength falls off with distance — near-field coupling drops as 1/r^2 to 1/r^3, and far-field as 1/r. Doubling the distance between an aggressor and a victim reduces coupling by 6-9 dB in the near field.
+Sometimes the best isolation strategy is simply distance. Electromagnetic field strength falls off with distance — near-field coupling drops as 1/r^2 to 1/r^3, and far-field as 1/r. Doubling the distance between an aggressor and a victim reduces coupling by 12-18 dB in the near field, and by 6 dB in the far field.
 
 Practical separation guidelines for mixed RF/digital boards:
 
@@ -71,7 +71,7 @@ Any opening in a shield leaks electromagnetic energy. The rule of thumb: an aper
 
 A ventilation hole, a gap in a shield can seam, or a slot for a cable can all be apertures. Multiple small holes leak less than one large hole of the same total area — this is why perforated screens are used for ventilation in shielded enclosures.
 
-Long, narrow slots are worse than round holes of the same area. A 0.5 mm x 10 mm slot in a shield can leaks much more at high frequency than a 2.5 mm diameter round hole, even though the hole has more area. The slot's 10 mm dimension sets its effective antenna length.
+Long, narrow slots are worse than round holes of the same area. A 0.5 mm x 10 mm slot in a shield can leaks much more at high frequency than a 2.5 mm diameter round hole, even though the areas are the same. The slot's 10 mm dimension sets its effective antenna length.
 
 ## Feedthrough Capacitors and Filtered Connectors
 
@@ -107,7 +107,7 @@ The transition frequency is not sharp. In practice, for RF work above 100 MHz, a
 - **A shield can without sufficient ground vias is a resonant cavity** — The can itself becomes an enclosure that resonates at frequencies related to its dimensions; without good grounding, it amplifies RF energy inside rather than containing it
 - **Snap-on shield lids leak more than soldered cans** — The mechanical contact points have small gaps that function as slot apertures; for critical isolation, specify soldered construction or add conductive gaskets
 - **Guard traces without vias are floating antennas** — A guard trace connected to ground at only two distant points has high impedance between them at RF; it picks up noise and re-radiates it; stitch to ground every 2-3 mm at GHz frequencies
-- **Shield can resonances can fall on the operating frequency** — A 20 mm x 20 mm shield can has a first resonance around 5-7 GHz depending on height and fill; if the circuit operates near that frequency, the shield amplifies instead of attenuating; add absorber material or partition the can
+- **Shield can resonances can fall on the operating frequency** — A 20 mm x 20 mm shield can has a first resonance around 10.6 GHz when empty, and lower with a board and components inside; a 40 mm x 40 mm can starts around 5.3 GHz; if the circuit operates near that frequency, the shield amplifies instead of attenuating; add absorber material or partition the can
 - **Slots in shield seams are worse than holes** — A 0.5 mm gap running the length of a shield can seam is an efficient slot antenna; ensure seam continuity with solder or conductive gaskets
 
 ## In Practice

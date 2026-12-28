@@ -110,7 +110,8 @@ def main():
         name = os.path.splitext(os.path.basename(path))[0]
         if name == '_index':
             name = os.path.basename(os.path.dirname(path))
-        rows = sorted(why.get(name, []) if path.startswith('content') else [], key=lambda r: ORDER[r[0]])
+        names = dict.fromkeys([name] + ([slug(m.group(1))] if m else []))  # filename, then title
+        rows = sorted([r for n_ in names for r in why.get(n_, [])] if path.startswith('content') else [], key=lambda r: ORDER[r[0]])
         pages.append((path, m.group(1) if m else path, rows, blocks))
     pages.sort(key=lambda p: (min([ORDER[r[0]] for r in p[2]] or [9]), p[0]))
     n = sum(len(p[3]) for p in pages)

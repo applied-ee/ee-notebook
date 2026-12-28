@@ -2,10 +2,10 @@
 title: "Directional Couplers & Power Meters"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Directional Couplers & Power Meters
@@ -40,7 +40,7 @@ Practical directivity ranges:
 ## Common Uses of Directional Couplers
 
 - **Transmitter monitoring**: Place a coupler between the transmitter output and antenna. The coupled port feeds a power meter or spectrum analyzer, showing the transmitter's output level without disconnecting the antenna.
-- **VSWR measurement**: Use two couplers (or a dual-directional coupler) to sample both forward and reverse power simultaneously. The ratio of reverse to forward power gives the reflection coefficient, from which VSWR is calculated.
+- **VSWR measurement**: Use two couplers (or a dual-directional coupler) to sample both forward and reverse power simultaneously. The square root of the ratio of reverse to forward power gives the magnitude of the reflection coefficient, from which VSWR is calculated.
 - **Test points in amplifier chains**: A coupler between amplifier stages allows monitoring of the signal without adding a probe or breaking the impedance match.
 - **Feedback sampling**: Some automatic level control (ALC) circuits use a coupler to sample the output and feed a control loop.
 
@@ -71,7 +71,7 @@ Modern diode sensors use multiple diode paths and digital correction to extend t
 
 ## Power Measurement Units
 
-RF power is universally expressed in dBm — decibels referenced to 1 milliwatt into 50 ohms. This logarithmic scale makes it easy to add gains and subtract losses across a signal chain.
+RF power is universally expressed in dBm — decibels referenced to 1 milliwatt. It is a power, whatever the impedance; only converting it to volts needs one, usually 50 ohms. This logarithmic scale makes it easy to add gains and subtract losses across a signal chain.
 
 | dBm | Milliwatts | Watts | Context |
 |---|---|---|---|
@@ -122,7 +122,7 @@ This setup allows measurement of transmitter output power, harmonic content (on 
 - **Power sensor zeroing** — Diode power sensors have offset voltages that drift with temperature. Zero the sensor (disconnect the input and set the reading to zero) before each measurement session. Thermal sensors also need zeroing
 - **Exceeding sensor power rating** — Power sensors have maximum input ratings, typically +20 to +30 dBm. A 5 W transmitter outputs +37 dBm — directly connecting it to a sensor rated for +20 dBm will destroy the sensor. Always calculate the expected power and use appropriate attenuation
 - **Connector mismatch** — Mixing connector types (SMA, BNC, N-type) with adapters adds reflection and loss at each junction. For serious power measurements, use the same connector type throughout and keep adapters to a minimum
-- **Forgetting cable loss** — A 20 dB attenuator followed by 2 dB of cable loss gives 22 dB total attenuation. If the attenuator is corrected for but the cable is forgotten, the reading is 2 dB high. Characterize or estimate all losses in the measurement path
+- **Forgetting cable loss** — A 20 dB attenuator followed by 2 dB of cable loss gives 22 dB total attenuation. If the attenuator is corrected for but the cable is forgotten, the reading is 2 dB low. Characterize or estimate all losses in the measurement path
 
 ## In Practice
 

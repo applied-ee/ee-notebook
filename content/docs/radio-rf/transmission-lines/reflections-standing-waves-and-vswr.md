@@ -2,10 +2,10 @@
 title: "Reflections, Standing Waves & VSWR"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Reflections, Standing Waves & VSWR
@@ -99,7 +99,7 @@ For a single pulse or step edge (rather than a continuous wave), reflections app
 
 The round-trip time is 2L/v, where L is the line length and v is the propagation velocity. On a 15 cm PCB trace (v approximately 1.7 x 10^8 m/s for FR4 microstrip), the round trip is about 1.8 ns. On a 1-meter coax cable (v approximately 2 x 10^8 m/s), it is about 10 ns.
 
-On digital signals, these reflections appear as ringing — the signal overshoots, undershoots, and oscillates around the final value. The ringing frequency is determined by the round-trip time. For a 15 cm unterminated trace, ringing occurs at about 560 MHz (1 / 1.8 ns). If this frequency is near the bandwidth of the receiver, it can cause false triggering or data errors.
+On digital signals, these reflections appear as ringing — the signal overshoots, undershoots, and oscillates around the final value. The ringing frequency is determined by the round-trip time. With a low-impedance driver and an open far end, the reflection inverts at the driver each time, so one full cycle takes two round trips. For a 15 cm unterminated trace, ringing occurs at about 280 MHz (1 / 3.6 ns). If this frequency is near the bandwidth of the receiver, it can cause false triggering or data errors.
 
 ## Multiple Reflections and Cascade Effects
 
@@ -130,7 +130,7 @@ Most RF transmitters include protection circuits that reduce power or shut down 
 - When measuring VSWR, always sweep across the full operating bandwidth rather than spot-checking the center frequency — mismatch can vary dramatically over even a few percent of bandwidth
 - Use TDR in addition to VSWR measurements to pinpoint the location of impedance discontinuities rather than relying on a single aggregate number
 - For transmitter protection, set the VSWR fold-back threshold conservatively (2:1 or lower) to prevent reflected power from stressing the output stage
-- On digital designs, if ringing is observed, treat it as an impedance matching problem and add proper termination rather than trying to fix it with filtering or slew-rate limiting
+- On digital designs, if ringing is observed, treat it as an impedance matching problem and add proper termination. Slowing the edge also works, if the receiver can accept it: once the rise time is long compared with the round-trip delay, the line stops ringing
 
 ## Caveats
 

@@ -2,10 +2,10 @@
 title: "Sampling Theory at RF"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Sampling Theory at RF
@@ -32,7 +32,7 @@ This is exactly what an SDR does: the analog front end downconverts the signal o
 
 Here is where RF sampling gets interesting. Given a bandpass signal — one that occupies a narrow band centered on a high frequency — it is possible to deliberately sample below the Nyquist rate for the center frequency and use aliasing to fold the signal down to a lower frequency.
 
-Consider a signal centered at 70 MHz with 10 MHz bandwidth (occupying 65-75 MHz). The Nyquist rate for the highest frequency is 150 MHz. But sampling at just 20 MSPS aliases the 65-75 MHz band down to 5-15 MHz — perfectly captured with no information loss, as long as nothing else occupies the 5-15 MHz alias band.
+Consider a signal centered at 70 MHz with 10 MHz bandwidth (occupying 65-75 MHz). The Nyquist rate for the highest frequency is 150 MHz. But sampling at just 32 MSPS aliases the 65-75 MHz band down to 1-11 MHz — perfectly captured with no information loss, as long as nothing else reaches the ADC that would alias there too. The rate has to be chosen: the whole band must sit between two neighboring multiples of half the sample rate (here 64 and 80 MHz). At 20 MSPS it would not work, because 70 MHz is such a multiple, and the band would fold onto itself there.
 
 Conditions for bandpass sampling to work:
 - The signal bandwidth must be less than half the sample rate (B < fs/2)
@@ -83,7 +83,7 @@ The rule: every factor of 4 in oversampling provides approximately 6 dB of SNR i
 | 64x | ~18 dB (+3 effective bits) |
 | 256x | ~24 dB (+4 effective bits) |
 
-This is why some SDR architectures deliberately oversample. A 1-bit sigma-delta ADC sampling at hundreds of MHz, combined with digital decimation filtering, can achieve 16+ effective bits of resolution at a much lower output sample rate. This is common in modern receiver ICs.
+This is why some SDR architectures deliberately oversample. A 1-bit sigma-delta ADC sampling at hundreds of MHz, combined with noise shaping (feedback that pushes the quantization noise out of band) and digital decimation filtering, can achieve 16+ effective bits of resolution at a much lower output sample rate. This is common in modern receiver ICs.
 
 For a practical example: an 8-bit RTL-SDR sampling at 2.4 MSPS has about 48 dB of instantaneous dynamic range across the full 2.4 MHz bandwidth. If only 10 kHz of bandwidth is needed for an FM channel, the effective oversampling is 240x. The decimation process narrows the noise bandwidth and provides roughly 24 dB of processing gain, bringing the effective dynamic range to about 72 dB for that 10 kHz channel — much more usable.
 
@@ -119,7 +119,7 @@ At 100 MHz with 1 ps of jitter, the SNR ceiling is about 64 dB. No amount of ADC
 
 ## In Practice
 
-- When an unexpected signal appears in the passband and does not shift with retuning, it is likely an alias of an out-of-band signal folding through inadequate anti-alias filtering
+- When an unexpected signal appears in the passband and moves the wrong way or by the wrong amount on retuning, it is likely an alias of an out-of-band signal folding through inadequate anti-alias filtering. A signal that stays at the same spot on the display wherever the receiver is tuned is generated inside it
 - A noise floor that drops noticeably when narrowing the SDR software bandwidth (without changing sample rate) demonstrates processing gain from decimation in real time
 - Spurious tones that remain at fixed positions relative to the input signal regardless of decimation settings indicate ADC nonlinearity (SFDR limitation), not quantization noise
 - Replacing the SDR's stock oscillator with an external low-jitter clock and observing a cleaner noise floor around strong signals confirms that clock phase noise was the limiting factor
