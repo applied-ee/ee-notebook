@@ -24,7 +24,7 @@ An MPU running Linux has many layers of hardware and software between an externa
 
 **Interrupts** go through the kernel's interrupt framework — acknowledge, top-half handler, then schedule a bottom-half — before anything reaches user space. This overhead is typically 5-20 microseconds even in the best case.
 
-The combined effect: measured GPIO toggle latency on a stock Raspberry Pi 4 shows an average around 5-10 microseconds from user space, but occasional spikes beyond 500 microseconds. Under heavy I/O load, spikes exceeding a millisecond are observable. Plotting a latency histogram reveals a sharp peak at typical latency and a long, fat tail. That tail is fundamentally different from the MCU world where worst-case timing is deterministic and in the datasheet. See [Determinism & Timing]({{< relref "/docs/embedded/real-time-concepts/determinism-and-timing" >}}) for how MCUs handle this differently.
+The combined effect, as a rough picture for a board like the Raspberry Pi 4 (not measured here): typical latency from user space in the range of microseconds to tens of microseconds, with occasional spikes of hundreds of microseconds, and possibly more than a millisecond under heavy I/O load. A latency histogram would be expected to show a sharp peak at typical latency and a long, fat tail. That tail is fundamentally different from the MCU world where worst-case timing is deterministic and in the datasheet. See [Determinism & Timing]({{< relref "/docs/embedded/real-time-concepts/determinism-and-timing" >}}) for how MCUs handle this differently.
 
 ## PREEMPT_RT
 
@@ -32,7 +32,7 @@ PREEMPT_RT, for years a separate patch set, is the most significant software imp
 
 The key change is making nearly all kernel code preemptible. Stock kernels have non-preemptible regions (spinlock-held sections) that can block high-priority threads. PREEMPT_RT converts most spinlocks to sleeping mutexes with priority inheritance, and converts most interrupt handlers to schedulable kernel threads. A high-priority real-time thread can preempt nearly anything.
 
-The practical result is substantial. On a Raspberry Pi 4, worst-case latency under heavy load drops from 1-2 milliseconds (stock kernel) to under 80 microseconds (PREEMPT_RT) — a 10-20x improvement. The cost: slight throughput reduction from additional context switches, and not all drivers are RT-safe.
+The practical result can be substantial: worst-case latency under heavy load may drop from the order of a millisecond on a stock kernel to the order of 100 microseconds. These are rough expectations, not measurements. The real numbers depend on the board, kernel, drivers and load, so measure them on the actual system with `cyclictest`, under realistic load. The cost: slight throughput reduction from additional context switches, and not all drivers are RT-safe.
 
 PREEMPT_RT was merged into mainline Linux piece by piece, and since version 6.12 it can be enabled without any patches on x86, arm64 and RISC-V. Vendor kernels for SBCs are often older and still need the patch set. Yocto and Buildroot both support building PREEMPT_RT kernels. See [RTOS Fundamentals]({{< relref "/docs/embedded/real-time-concepts/rtos-fundamentals" >}}) for how dedicated real-time operating systems compare.
 
