@@ -367,7 +367,7 @@ Ranges from -1 to +1. \(\Gamma = 0\) means matched (no reflection). \(\Gamma = +
 
 $$MTBF = \frac{1}{f_{clk} \cdot f_{data} \cdot T_w \cdot e^{-t_r / \tau}}$$
 
-Where \(f_{clk}\) = destination clock frequency, \(f_{data}\) = asynchronous data transition rate, \(T_w\) = metastability vulnerability window, \(t_r\) = available resolution time (clock period minus setup time), \(\tau\) = flip-flop resolution time constant. Higher clock frequencies dramatically reduce MTBF. A two-stage synchronizer in modern 28 nm at 200 MHz easily achieves MTBF \(\gg 10^{15}\) years; at 1 GHz the same synchronizer might yield MTBF of only months.
+Where \(f_{clk}\) = destination clock frequency, \(f_{data}\) = asynchronous data transition rate, \(T_w\) = metastability vulnerability window, \(t_r\) = available resolution time (clock period minus setup time), \(\tau\) = flip-flop resolution time constant. Higher clock frequencies dramatically reduce MTBF. A two-stage synchronizer in modern 28 nm at 200 MHz easily achieves MTBF \(\gg 10^{15}\) years; at 1 GHz it depends on how much of the 1 ns period is left to resolve: 0.8 ns is still ample, while 0.3 ns gives only months.
 
 ---
 

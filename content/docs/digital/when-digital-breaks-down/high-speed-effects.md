@@ -2,10 +2,10 @@
 title: "High-Speed Effects"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # High-Speed Effects
@@ -22,7 +22,7 @@ A digital signal transitions from LOW to HIGH (or HIGH to LOW) over a finite tim
 
 The frequency content of a signal is determined by its transitions, not its fundamental frequency. The bandwidth of a trapezoidal waveform:
 
-- Spectrum is flat up to f_knee1 = 1 / (pi x T_period)
+- The envelope is flat up to f_knee1 = 1 / (pi x t_pulse), where t_pulse is the pulse width (half the period for a square wave)
 - Rolls off at -20 dB/decade above f_knee1
 - Second knee at f_knee2 = 1 / (pi x t_rise)
 - Rolls off at -40 dB/decade above f_knee2
@@ -40,7 +40,7 @@ When the rise time is comparable to or shorter than the signal's propagation tim
 - The ground plane is not just a return path — it's part of the transmission line structure
 - Radiation increases (the board is an unintentional antenna)
 
-**The 1/6 wavelength rule:** When a trace length exceeds 1/6 of the signal's wavelength (at the knee frequency), transmission line effects become significant. For a 1 ns rise time (f_knee ≈ 350 MHz, wavelength ≈ 19 inches on FR4), any trace longer than ~3 inches needs SI attention.
+**The 1/6 wavelength rule:** When a trace length exceeds 1/6 of the signal's wavelength (at the knee frequency), transmission line effects become significant. For a 1 ns rise time (f_knee ≈ 350 MHz, wavelength ≈ 17 inches on FR4), any trace longer than ~3 inches needs SI attention.
 
 ## Crosstalk at High Speed
 
@@ -69,7 +69,7 @@ At high speed, every trace is a transmission line with a characteristic impedanc
 
 **Differential impedance** is typically targeted at 100 ohm (two traces forming a differential pair). The impedance depends on trace width, spacing, and dielectric geometry.
 
-**Why 50 ohm?** It's a compromise between minimum attenuation (which favors higher impedance) and maximum power handling (which favors lower impedance). For coaxial cable, the minimum attenuation impedance is ~77 ohm and the maximum power impedance is ~30 ohm; 50 ohm is a practical midpoint that became the standard.
+**Why 50 ohm?** It's a compromise between minimum attenuation (which favors higher impedance) and maximum power handling (which favors lower impedance). For air-filled coaxial cable, the minimum attenuation impedance is ~77 ohm (about 50 ohm with solid polyethylene) and the maximum power impedance is ~30 ohm; 50 ohm is a practical midpoint that became the standard.
 
 **Impedance discontinuities at high speed:**
 - **Connectors** — Most board-to-board and cable connectors have characteristic impedances that differ from 50 ohm. The transition from trace to connector and back creates reflections. High-quality connectors are impedance-matched
@@ -81,7 +81,7 @@ At high speed, every trace is a transmission line with a characteristic impedanc
 
 At very high frequencies (multi-GHz), the PCB material itself attenuates the signal.
 
-**Dielectric loss:** The FR4 dielectric absorbs electromagnetic energy, and the loss increases with frequency. At 1 GHz, a 10-inch FR4 trace might lose 3-5 dB. At 10 GHz, the loss can be 10-20 dB — the signal is dramatically attenuated. Low-loss dielectrics (Megtron, Rogers) reduce this for high-speed designs.
+**Dielectric loss:** The FR4 dielectric absorbs electromagnetic energy, and the loss increases with frequency. At 1 GHz, a 10-inch FR4 trace might lose 2-3 dB, counting both dielectric and copper loss. At 10 GHz, the loss can be 10-20 dB — the signal is dramatically attenuated. Low-loss dielectrics (Megtron, Rogers) reduce this for high-speed designs.
 
 **Skin effect:** At high frequencies, current flows only in a thin layer (the "skin depth") on the surface of the conductor. This increases the effective resistance and thus the attenuation. Skin depth at 1 GHz in copper is about 2 um — much thinner than a typical PCB trace.
 
@@ -119,7 +119,7 @@ Fast edges radiate electromagnetic energy. The PCB traces act as antennas, and t
 - **Ground bounce is a high-speed effect** — Simultaneous switching of many outputs creates high dI/dt current transients that cause ground bounce. This is not a power supply problem — it's an inductance problem in the ground path
 - **Decoupling and signal integrity are coupled** — Power rail noise from switching transients modulates the output voltage of every driver. A driver with 100 mV ground bounce has its output shifted by 100 mV, directly reducing noise margin. PI and SI must be designed together
 - **"It passed simulation" is not enough** — SI simulation models ideal trace geometry and nominal component values. Real boards have manufacturing tolerances (±10% trace width, ±5% dielectric constant). Margin analysis across these tolerances is necessary for reliable design
-- **Probing high-speed signals is itself a high-speed problem** — A standard oscilloscope probe adds 8-12 pF and 5-10 nH to the node. This changes the signal enough to mask the actual behavior
+- **Probing high-speed signals is itself a high-speed problem** — A standard oscilloscope probe adds 8-12 pF to the node, and its clip lead puts 100-150 nH in the ground path (5-10 nH with a ground spring). This changes the signal enough to mask the actual behavior
 
 ## In Practice
 

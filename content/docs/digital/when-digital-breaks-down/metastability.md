@@ -2,10 +2,10 @@
 title: "Metastability"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Metastability
@@ -36,13 +36,13 @@ Downstream logic that receives a metastable signal may:
 - Interpret it as HIGH (if the metastable voltage is above the input threshold)
 - Interpret it as LOW (if below)
 - Interpret it differently at different inputs (if the voltage is in the uncertain region between V_IL and V_IH)
-- Oscillate or latch up if the input is in the linear region of the downstream gate
+- Oscillate or draw extra supply current if the input is in the linear region of the downstream gate
 
 The last case is the most dangerous — metastability can propagate through a chain of logic, causing widespread corruption.
 
 ## Metastability Resolution Time
 
-The probability that a flip-flop remains metastable decreases exponentially with time. Each additional nanosecond of resolution time reduces the probability by a large factor (typically 10x to 1000x, depending on the process). The decay rate depends on the flip-flop technology — faster processes resolve more quickly. This exponential decay is why synchronizers work: a two-stage synchronizer gives one full clock period for resolution, which is usually enough to reduce the failure probability to negligibly small values.
+The probability that a flip-flop remains metastable decreases exponentially with time. Each additional nanosecond of resolution time reduces the probability by a factor of e^(1 ns / tau): roughly 30x for older logic with tau around 0.3 ns, and hundreds of millions or more for modern processes with tau in the tens of picoseconds. The decay rate depends on the flip-flop technology — faster processes resolve more quickly. This exponential decay is why synchronizers work: a two-stage synchronizer gives one full clock period for resolution, which is usually enough to reduce the failure probability to negligibly small values.
 
 ## MTBF (Mean Time Between Failures)
 
@@ -55,7 +55,7 @@ MTBF quantifies the reliability of a synchronization scheme — the average time
 
 **Example calculation intuition:** For a modern 28 nm FPGA flip-flop with tau ≈ 10 ps and T_w ≈ 30 ps, a two-stage synchronizer at 200 MHz (5 ns clock period, ~4 ns resolution time) with a 50 MHz data rate achieves MTBF >> 10^15 years. This is effectively zero risk.
 
-At 1 GHz (1 ns period, < 1 ns resolution time), the same calculation might yield MTBF of only years or months — requiring a three-stage synchronizer.
+At 1 GHz (1 ns period), what matters is how much of the period is left. With 0.8 ns to resolve, the same numbers still give more than 10^20 years. If clock-to-Q, routing, and setup time use up most of the period and leave only 0.3 ns, the MTBF drops to a few months — requiring a three-stage synchronizer, or the two flip-flops placed closer together. A larger tau has the same effect.
 
 ## The Two-Flip-Flop Synchronizer
 

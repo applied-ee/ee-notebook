@@ -2,10 +2,10 @@
 title: "Common Bus Protocols"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Common Bus Protocols
@@ -126,7 +126,7 @@ The most common configuration: 8N1 (8 data bits, no parity, 1 stop bit) = 10 bit
 
 **Flow control:**
 - **None** — The transmitter sends at will. The receiver must keep up. Data is lost if the receiver's buffer overflows
-- **Hardware (RTS/CTS)** — The receiver deasserts CTS when its buffer is nearly full, signaling the transmitter to pause. Reliable but requires extra wires
+- **Hardware (RTS/CTS)** — The receiver deasserts its RTS output when its buffer is nearly full. RTS is wired to the other side's CTS input, and the transmitter pauses while its CTS is deasserted. Reliable but requires extra wires
 - **Software (XON/XOFF)** — Special characters in the data stream signal pause and resume. No extra wires, but the control characters cannot appear in the data (problematic for binary data)
 
 ## Comparing the Three
@@ -137,7 +137,7 @@ The most common configuration: 8N1 (8 data bits, no parity, 1 stop bit) = 10 bit
 | Clocking | Synchronous (master provides clock) | Synchronous (master provides clock) | Asynchronous (baud rate agreement) |
 | Duplex | Full | Half | Full |
 | Speed | 1-100+ MHz | 100 kHz - 3.4 MHz | 9600 baud - 1+ Mbaud |
-| Multi-device | One CS per slave | Addressing (112+ devices on 2 wires) | Point-to-point |
+| Multi-device | One CS per slave | Addressing (up to 112 addresses on 2 wires; capacitance often limits it sooner) | Point-to-point |
 | Overhead | None (raw bits) | Address + ACK per transfer | Start/stop bits per byte |
 | Complexity | Low | Medium | Low |
 
@@ -154,7 +154,7 @@ The most common configuration: 8N1 (8 data bits, no parity, 1 stop bit) = 10 bit
 - **I2C pull-up resistors are not optional** — Without pull-ups, the bus stays at whatever voltage the parasitic capacitance holds. The signals will be sluggish, unreliable, or completely nonfunctional. Size the pull-ups for the bus capacitance and speed mode
 - **UART baud rate mismatch produces garbage** — If the transmitter and receiver are at different baud rates, the received data is corrupted. There is no handshake or negotiation — both sides must be configured correctly before communication begins
 - **I2C address conflicts are a system integration problem** — Two devices with the same address on the same bus cannot coexist. Solutions include I2C multiplexers (TCA9548A), alternate addresses (some devices have address pins), or separate buses
-- **Long SPI traces at high speed need signal integrity attention** — At 50 MHz, a 10 cm SPI trace is a significant fraction of a wavelength. Impedance matching and termination may be needed
+- **Long SPI traces at high speed need signal integrity attention** — At 50 MHz, a 10 cm SPI trace is only about 3% of a wavelength, but the clock edges are much faster than the clock. With 1 ns edges the round trip (about 1.3 ns) is longer than the edge, so it rings. A series resistor of 22-47 ohm at the driver usually fixes it
 - **RS-232 voltage levels will damage CMOS inputs** — Connecting an RS-232 signal (±12 V) directly to a 3.3 V CMOS UART input will destroy the chip. Always use a level translator (MAX3232 or equivalent)
 
 ## In Practice
@@ -162,4 +162,4 @@ The most common configuration: 8N1 (8 data bits, no parity, 1 stop bit) = 10 bit
 - I2C signals with slow rise times and rounded edges indicate pull-up resistors are too large for the bus capacitance
 - SPI data that appears shifted or inverted suggests clock polarity or phase mismatch — verify CPOL/CPHA settings
 - UART output that displays as gibberish on a terminal almost always indicates baud rate mismatch
-- I2C transactions that NAK unexpectedly may be caused by address conflicts or missing pull-ups
+- I2C transactions that NAK unexpectedly mean no device answered: a wrong address (often a 7-bit address that needs shifting, or already shifted), an unpowered or held-in-reset device, or one that is busy. An address conflict looks different: both devices ACK, and the data read back is wrong

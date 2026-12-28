@@ -2,10 +2,10 @@
 title: "Registers & Counters"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Registers & Counters
@@ -38,7 +38,7 @@ Bits move one position per clock cycle — each flip-flop's output connects to t
 **Practical uses:**
 - Serial-to-parallel and parallel-to-serial conversion (the hardware basis for UART, SPI, and many other serial protocols)
 - Delay lines — a shift register delays a signal by n clock cycles
-- Pseudo-random number generation — a shift register with XOR feedback (Linear Feedback Shift Register, LFSR) produces a pseudo-random sequence of maximum length 2^n - 1
+- Pseudo-random number generation — a shift register with XOR feedback (Linear Feedback Shift Register, LFSR) produces a pseudo-random sequence, up to 2^n - 1 states long if the feedback taps are chosen correctly (published tables list them)
 - LED drivers and display scanning — shift registers expand the number of outputs controllable from a few pins (e.g., 74HC595)
 
 ### Bidirectional Shift Register
@@ -83,13 +83,13 @@ Count in either direction, controlled by an up/down input. Useful for position t
 
 Count from 0 to N-1, then wrap. A mod-10 (decade) counter counts 0-9 and is the basis for BCD counting and display drivers. Implemented by detecting the terminal count (9 for mod-10) and resetting to 0.
 
-**Caution with asynchronous reset:** Detecting count 9 and asynchronously resetting to 0 creates a brief glitch where the counter shows the value after 9 (10, or 1010 in binary) before the reset takes effect. Synchronous reset (resetting on the next clock edge after detecting 9) avoids this glitch but requires the reset to be fast enough to meet timing.
+**Caution with asynchronous reset:** An asynchronous reset acts at once, so a mod-10 counter has to detect 10 (1010 in binary), not 9. The counter shows 10 for a brief moment before the reset takes effect. (Detecting 9 would cut the 9 short and give a mod-9 counter.) Synchronous reset (resetting on the next clock edge after detecting 9) avoids this glitch but requires the reset to be fast enough to meet timing.
 
 ### Prescalers and Clock Dividers
 
 A counter used purely to divide a clock frequency. An n-bit counter divides the clock by 2^n. A mod-N counter divides by N. Used to derive slower clocks from a fast system clock.
 
-**Duty cycle note:** A simple binary counter's MSB output has a 50% duty cycle, but intermediate taps may not. For a clean 50% duty cycle at a non-power-of-2 division ratio, toggle a flip-flop at the half-count point.
+**Duty cycle note:** Every output of a free-running binary counter has a 50% duty cycle. In a counter that wraps early (mod-10, for example), most outputs do not. For a clean 50% duty cycle at an even division ratio N, toggle a flip-flop every N/2 counts. An odd ratio needs both clock edges: dividing by 5 with one edge gives 40/60 at best.
 
 ## Ring Counters and Johnson Counters
 
@@ -101,7 +101,7 @@ A counter used purely to divide a clock frequency. An n-bit counter divides the 
 
 - **Use a synchronous counter whenever its value is read by other logic** — ripple counters produce transient invalid states during the propagation delay; only use ripple counters as frequency dividers where intermediate values are not observed
 - **Use Gray code encoding for counters that cross clock domains** — only one bit changes per count, eliminating the multi-bit transition problem that makes binary counters unsafe across domain boundaries
-- **For non-power-of-2 clock division with a 50% duty cycle, toggle a flip-flop at the half-count** — a mod-N counter's MSB does not inherently produce a symmetric waveform; an explicit toggle at N/2 guarantees it
+- **For even, non-power-of-2 clock division with a 50% duty cycle, toggle a flip-flop at the half-count** — a mod-N counter's MSB does not inherently produce a symmetric waveform; a toggle every N/2 counts guarantees it. Odd ratios need logic on both clock edges, or a PLL
 - **Initialize shift registers and ring counters explicitly with reset logic** — without a defined starting state, a ring counter may power up with zero or multiple bits set, producing an invalid sequence
 
 ## Caveats
@@ -110,7 +110,7 @@ A counter used purely to divide a clock frequency. An n-bit counter divides the 
 - **Synchronous counter carry chains limit speed** — For a 32-bit synchronous counter at high clock frequencies, the carry chain propagation delay may exceed the clock period. Carry-lookahead techniques (similar to adder design) or pipelining the counter solve this
 - **Overflow and underflow** — A counter that wraps from its maximum to 0 (or 0 to maximum for down-counting) must be handled correctly in the surrounding logic. If the counter value is compared against a threshold, the comparison must account for wraparound
 - **Gray code counters avoid multi-bit transitions** — A binary counter can change multiple bits simultaneously (e.g., 0111 to 1000 changes all 4 bits). In a Gray code counter, only one bit changes per count. This is essential for counters whose outputs cross clock domains (FIFO read/write pointers). See [Clock Domain Crossing]({{< relref "/docs/digital/timing-and-synchronization/clock-domain-crossing" >}})
-- **Shift register initial state** — Like flip-flops, shift registers power up in an indeterminate state. A ring counter with no guaranteed initial state may have zero bits set (stuck at all-0) or multiple bits set (invalid one-hot). Always include reset logic to initialize the correct starting pattern
+- **Shift register initial state** — Like the flip-flops they are made of, shift registers power up in an indeterminate state in ASICs and discrete logic (an FPGA can load a starting value). A ring counter with no guaranteed initial state may have zero bits set (stuck at all-0) or multiple bits set (invalid one-hot). Always include reset logic to initialize the correct starting pattern
 
 ## In Practice
 

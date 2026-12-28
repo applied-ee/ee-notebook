@@ -1302,7 +1302,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 ## F
 
 <a id="f-knee"></a>
-**f_knee** — The frequency below which a signal's spectral content is negligible, approximated as 0.5 / rise_time for digital signals.
+**f_knee** — The frequency above which a signal's spectral content falls off quickly, approximated as 0.5 / rise_time for digital signals.
 
 <a id="falstad-simulator"></a>
 **Falstad simulator** — Browser-based circuit simulator with animated current flow and real-time waveforms, useful for learning and quick experiments.
@@ -1884,7 +1884,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 **Level shifting** — Converting a signal from one voltage level to another when interfacing between different logic families.
 
 <a id="lfsr"></a>
-**LFSR (Linear Feedback Shift Register)** — A shift register with XOR feedback generating pseudo-random sequences of maximum length 2^n - 1.
+**LFSR (Linear Feedback Shift Register)** — A shift register with XOR feedback generating pseudo-random sequences, up to 2^n - 1 long with the right feedback taps.
 
 <a id="lhcp"></a>
 **LHCP** — Left-hand circular polarization; the electric field vector rotates counterclockwise as viewed from behind the wave.

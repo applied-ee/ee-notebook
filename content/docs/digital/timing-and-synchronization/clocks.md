@@ -2,10 +2,10 @@
 title: "Clocks"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Clocks
@@ -19,7 +19,7 @@ The clock is the heartbeat of every synchronous digital system. It defines the r
 The most common clock source for digital systems. A quartz crystal vibrates at a precise mechanical frequency (typically 1 MHz to 200 MHz), and an oscillator circuit converts this into a digital clock signal.
 
 **Types:**
-- **Crystal + discrete oscillator circuit** — A quartz crystal with two load capacitors and an inverter gate (often a 74HC04 or a dedicated oscillator IC). Cheap and simple, but frequency accuracy depends on load capacitor values and PCB parasitics
+- **Crystal + discrete oscillator circuit** — A quartz crystal with two load capacitors and an inverter gate (often an unbuffered 74HCU04 or a dedicated oscillator IC; buffered inverters like the 74HC04 can work but are less stable). Cheap and simple, but frequency accuracy depends on load capacitor values and PCB parasitics
 - **Packaged crystal oscillator (XO)** — Complete oscillator in a 4-pin package. Power, ground, output, and sometimes an enable pin. More reliable than discrete circuits because the oscillator is factory-trimmed
 - **TCXO (Temperature Compensated)** — Compensates for the crystal's frequency drift with temperature. Accuracy ±1-2 ppm over the operating range. Used when frequency stability matters (communication systems, GPS)
 - **VCXO (Voltage Controlled)** — Frequency can be adjusted by a control voltage. Used in PLLs for clock recovery and frequency synthesis
@@ -62,7 +62,7 @@ Jitter is the variation in clock edge timing from cycle to cycle. A perfect cloc
 - Crosstalk — nearby switching signals coupling into the clock trace
 - Thermal noise
 
-**Why jitter matters:** Jitter eats into timing margins. If setup time requires data to be stable 2 ns before the clock edge, and the clock edge has ±0.5 ns of jitter, the effective setup margin is only 1.5 ns. For high-speed interfaces (DDR memory, multi-gigabit serial), jitter budgets are the primary design constraint.
+**Why jitter matters:** Jitter eats into timing margins. If data arrives 2 ns earlier than the setup time requires, that 2 ns is the margin. With ±0.5 ns of jitter, the clock edge can come 0.5 ns early, and the margin is only 1.5 ns. For high-speed interfaces (DDR memory, multi-gigabit serial), jitter budgets are the primary design constraint.
 
 ## Skew
 
@@ -97,7 +97,7 @@ A clock tree is a balanced distribution network — typically a tree of buffers 
 
 A single clock source cannot drive thousands of flip-flops directly — the capacitive load would slow the edges and increase skew. Clock buffers amplify and distribute the clock.
 
-**Fan-out buffer ICs** (e.g., CDCLVP1208, SI5338) take one clock input and produce multiple low-skew outputs for board-level distribution. Skew between outputs is typically 10-50 ps.
+**Fan-out buffer ICs** (e.g., CDCLVP1208) take one clock input and produce multiple low-skew outputs for board-level distribution. Skew between outputs is typically 10-50 ps. Clock generators (e.g., Si5338) go further, using PLLs to produce several different frequencies from one reference.
 
 ### Differential Clocks
 
@@ -113,7 +113,7 @@ High-speed systems use differential clock signaling (LVDS, LVPECL, HCSL) to redu
 A clock signal has a frequency, duty cycle, rise time, overshoot, ringing, and amplitude — all analog characteristics. The digital abstraction (a perfect square wave) is never real.
 
 - **Rise time** matters because slow edges increase the window where the signal is between HIGH and LOW thresholds, making the flip-flop susceptible to noise. Typical rise times for modern clocks: 0.5-2 ns
-- **Duty cycle** matters because setup and hold timing are referenced to the active edge. If the duty cycle drifts from 50%, one half-cycle gets shorter and the other longer, asymmetrically affecting timing margins
+- **Duty cycle** matters when both clock edges are used (DDR interfaces, latches, falling-edge flip-flops). If it drifts from 50%, one half-cycle gets shorter and loses timing margin. A design that only uses rising edges hardly notices, as long as the HIGH and LOW times stay above the flip-flop's minimum pulse width
 - **Overshoot and ringing** can cause double-clocking — the flip-flop triggers on the overshoot as a second edge. Proper termination and controlled impedance traces prevent this
 - **Amplitude** must stay within the input threshold range. A clock attenuated by a long trace or poor termination may not reach valid logic levels at the receiver
 
@@ -132,7 +132,7 @@ A clock signal has a frequency, duty cycle, rise time, overshoot, ringing, and a
 
 ## In Practice
 
-**Jitter visible on an oscilloscope as a thickened or blurred edge in persistence mode** — the clock edge position wanders from cycle to cycle. The width of the blur at the threshold-crossing point directly measures peak-to-peak jitter, and the distribution shape indicates whether the source is random (Gaussian spread) or deterministic (discrete clusters).
+**Jitter visible on an oscilloscope as a thickened or blurred edge in persistence mode** — the clock edge position wanders from cycle to cycle. The width of the blur at the threshold-crossing point gives the peak-to-peak jitter relative to the trigger, with the scope's own trigger jitter added. Look one or more periods after the trigger, since the triggering edge itself always looks sharp. The distribution shape indicates whether the source is random (Gaussian spread) or deterministic (discrete clusters).
 
 **Ringing or overshoot on clock edges** indicates impedance mismatch on the clock trace. Severe overshoot that crosses the input threshold a second time causes double-clocking — the downstream flip-flop sees two edges where there should be one, advancing the state machine or counter by two instead of one.
 

@@ -2,10 +2,10 @@
 title: "PLDs & CPLDs"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # PLDs & CPLDs
@@ -68,13 +68,13 @@ A CPLD is multiple PLD blocks on a single chip, connected by a programmable inte
 
 **Key characteristics:**
 - **Predictable timing** — Because the routing matrix has a fixed structure, the propagation delay from any input to any output is deterministic and specified in the datasheet. This makes CPLDs easy to use in timing-critical glue logic
-- **Non-volatile** — Unlike SRAM-based FPGAs, CPLDs retain their configuration when power is removed. They are operational from the first clock edge after power-up
-- **Instant-on** — No configuration loading time. The CPLD is ready to function as soon as the supply voltage reaches the operating threshold
+- **Non-volatile** — Unlike SRAM-based FPGAs, CPLDs retain their configuration when power is removed. They are operational shortly after power-up
+- **Instant-on** — No configuration loading time. The CPLD is ready within microseconds to milliseconds of the supply reaching its operating threshold (see Caveats)
 - **Limited density** — Typically hundreds to low thousands of macrocells. For anything larger, an FPGA is needed
 
 **Common CPLD families:**
-- Xilinx CoolRunner-II — Ultra-low power, up to 512 macrocells
-- Intel (Altera) MAX series — Up to 2,210 macrocells, 5 V tolerant I/O options
+- Xilinx CoolRunner-II — Ultra-low power, up to 512 macrocells. Discontinued by AMD, with last orders in June 2024, so only for repairs and existing designs
+- Intel (Altera) MAX series — The MAX II goes up to 2,210 logic elements, equal to about 1,700 macrocells. The largest MAX II parts tolerate 5 V inputs with an external resistor and an internal clamp diode
 - Lattice MachXO — Bridges the CPLD/FPGA boundary with SRAM-based fabric plus flash configuration
 
 ## When to Use a PLD or CPLD
@@ -101,7 +101,7 @@ A CPLD is multiple PLD blocks on a single chip, connected by a programmable inte
 4. **Simulate** — Verify the logic and timing in simulation
 5. **Program** — Download the configuration to the device via JTAG or a dedicated programmer
 
-For simple PLDs (22V10), the tool chain is minimal: the ABEL or CUPL languages were historically used, and some modern tools still support them. For CPLDs, standard FPGA vendor tools (Vivado, Quartus, Lattice Diamond) handle the full flow.
+For simple PLDs (22V10), the tool chain is minimal: the ABEL or CUPL languages were historically used, and some modern tools still support them. For CPLDs, the FPGA vendors' tools (Quartus, Lattice Diamond) handle the full flow. Xilinx CPLDs need the old ISE tools, since Vivado does not support them.
 
 ## Tips
 
@@ -113,7 +113,7 @@ For simple PLDs (22V10), the tool chain is minimal: the ABEL or CUPL languages w
 ## Caveats
 
 - **Product term limits are hard constraints** — If a Boolean function needs 12 product terms and the macrocell only has 8, the function either can't fit or must be split across multiple macrocells (consuming extra resources and adding delay). The fitter will report this as a fitting error
-- **CPLD timing is predictable but not zero** — "Predictable" means the datasheet specifies the worst-case delay (e.g., 5 ns pin-to-pin). This is the actual delay, not an optimistic estimate. Design with the datasheet number, not typical or best-case
+- **CPLD timing is predictable but not zero** — "Predictable" means the datasheet specifies the worst-case delay (e.g., 5 ns pin-to-pin). No good part will be slower, but most are faster, so don't rely on the full 5 ns as a delay when checking hold time. Design with the datasheet number, not typical or best-case
 - **Power-up configuration is not instant** — Even though CPLDs are non-volatile, the internal power-on reset takes some time (microseconds to milliseconds). Outputs may be in an undefined state during this period. If the CPLD controls power sequencing or reset for other devices, ensure the power-on sequence is safe
 - **I/O standards must match** — Modern CPLDs support multiple I/O voltage standards (3.3 V, 2.5 V, 1.8 V) configured per bank. Mixing standards incorrectly can damage the CPLD or the connected devices. Check the bank assignments before programming
 - **PLDs are disappearing from the market** — Simple PLDs (22V10, PAL-type devices) are aging out of production. Small CPLDs or low-cost FPGAs (Lattice iCE40, Gowin GW1N) are replacing them

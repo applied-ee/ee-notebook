@@ -2,10 +2,10 @@
 title: "Power Integrity"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Power Integrity
@@ -98,7 +98,7 @@ In multi-layer PCBs, dedicated power and ground planes provide low-impedance dis
 
 **Key principles:**
 - **Solid, unbroken ground plane** — The most important single design rule. Gaps, slots, and splits in the ground plane force return currents to detour, increasing inductance and creating noise. See [Layout & Parasitics]({{< relref "/docs/analog/noise-stability-reality/layout-and-parasitics" >}})
-- **Adjacent power and ground planes** — A thin dielectric between power and ground planes creates distributed capacitance (typically 50-100 pF per square inch for standard FR4 stackups). This provides high-frequency decoupling that discrete capacitors cannot match
+- **Adjacent power and ground planes** — A thin dielectric between power and ground planes creates distributed capacitance (about 50-100 pF per square inch for FR4 at 10-20 mil spacing, and about 250 at 4 mil). This provides high-frequency decoupling that discrete capacitors cannot match
 - **Separate analog and digital supplies** — Run separate power planes (or at least separate traces) from the regulator to analog and digital sections. They can share a ground plane (kept solid and continuous)
 - **Via stitching** — Connect ground planes on different layers with multiple vias to reduce the impedance between layers
 
@@ -120,14 +120,14 @@ The voltage regulator maintains the DC supply voltage, but it has a finite bandw
 ## Caveats
 
 - **Power integrity problems look like signal integrity problems** — A design with excessive ground bounce shows signal ringing, jitter, and intermittent bit errors. The root cause is the power rail, not the signal path. Probing the power pins (with proper technique — short ground lead, close to the pin) is the first diagnostic step
-- **Decoupling cap placement matters more than value** — A 100 nF cap with 0.5 nH of mounting inductance resonates at ~22 MHz and is ineffective above ~50 MHz. The same cap with 0.1 nH mounting inductance (shorter vias, smaller pad spacing) resonates at ~50 MHz and is effective to ~100 MHz
+- **Decoupling cap placement matters more than value** — A 100 nF cap with 0.5 nH of mounting inductance resonates at ~22 MHz and is ineffective above ~50 MHz. That is already a good result, since the figure has to include the capacitor's own inductance. With long traces and a single via, 2 nH is easy to reach, and the same cap then resonates at ~11 MHz and is ineffective above ~25 MHz
 - **Oscilloscope probing technique affects measurements** — The standard 6-inch ground lead on a scope probe has ~150 nH of inductance, which rings at high frequencies and obscures the actual power rail noise. Use a ground spring, tip-and-barrel technique, or dedicated power integrity probes
-- **More capacitors don't always help** — Adding capacitors of the same value in parallel reduces ESR but the mounting inductance of each cap also adds up. A mix of values (for different frequency ranges) is more effective than many identical caps
+- **More capacitors don't always help** — Several identical capacitors in parallel divide both ESR and inductance, so they do help, but each one added helps less, and shared inductance in the planes and vias sets a floor. A mix of values covers a wider range, but it can create an impedance peak (anti-resonance) between them. Simulate or measure the result
 - **Core voltage tolerance is tight** — Modern FPGAs and processors use core voltages of 0.8-1.0 V with ±3-5% tolerance. A 3% tolerance on 0.85 V is ±25 mV. The total PDN noise budget must fit within this margin
 
 ## In Practice
 
 - Signal ringing and jitter that correlate with bus switching activity suggest ground bounce — measure the power rails
 - Noise on power rails that increases with clock frequency or switching activity confirms PDN impedance is too high
-- Measurements that show clean power rails with a long ground lead may be missing high-frequency noise — use proper PI probing techniques
+- Power rails that look noisy through a long ground lead may be fine — the lead picks up switching fields and rings. Repeat with a ground spring or coaxial connection before changing the design. A bandwidth limit left on does the opposite and hides real high-frequency noise
 - Systems that work at low clock speeds but fail at higher speeds may have PDN resonances in the higher frequency range

@@ -2,10 +2,10 @@
 title: "State Machines"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # State Machines
@@ -92,6 +92,7 @@ If the state register enters an undefined state (due to noise, SEU, or a bug), t
 In HDL:
 - Always include a `default` case in the state machine's case statement
 - The default should transition to the reset/idle state, not just hold the current state
+- Check what synthesis does with it. Tools recognize state machines and often remove logic for states they consider unreachable, default case included. To really get recovery, turn on the tool's safe state machine option (`FSM_SAFE_STATE` in Vivado, "Safe State Machine" in Quartus)
 
 ### Error States
 
@@ -103,7 +104,7 @@ If the state machine should complete a sequence within a bounded time, a timer t
 
 ## State Machines in Practice
 
-**Traffic light controller:** A classic example. States are the light phases (NS_GREEN, NS_YELLOW, EW_GREEN, EW_YELLOW, etc.). Transitions are driven by timers and sensor inputs. Outputs are the light control signals. Safety requires that conflicting greens (both NS and EW green simultaneously) are unreachable from any state — this is verified by inspection of the state diagram.
+**Traffic light controller:** A classic example. States are the light phases (NS_GREEN, NS_YELLOW, EW_GREEN, EW_YELLOW, etc.). Transitions are driven by timers and sensor inputs. Outputs are the light control signals. Safety requires that conflicting greens (both NS and EW green simultaneously) are unreachable from any state. Checking the state diagram is only the first step. Real signal cabinets add a separate conflict monitor, which watches the actual lamp outputs and forces the intersection to flashing red if the controller fails. Any state machine that could hurt someone needs that kind of independent check.
 
 **SPI controller:** States are IDLE, LOAD, SHIFT, DONE. The state machine loads data, shifts bits out one per clock, counts to the word length, and asserts a "done" signal. Inputs are start, clock count, and configuration. Outputs are chip select, clock enable, and shift register controls.
 
@@ -112,7 +113,7 @@ If the state machine should complete a sequence within a bounded time, a timer t
 ## Tips
 
 - **Draw the state diagram before writing any HDL** — a complete state diagram forces every state and every transition to be defined explicitly, catching design errors before they become synthesis bugs
-- **Always include a default case that transitions to the reset state** — if the state register enters an undefined encoding (from noise, SEU, or a bug), the default case provides recovery instead of lockup
+- **Always include a default case that transitions to the reset state** — if the state register enters an undefined encoding (from noise, SEU, or a bug), the default case provides recovery instead of lockup, but only if the synthesis tool keeps it (see Default State above)
 - **Prefer Moore machines unless the Mealy encoding is significantly simpler** — Moore outputs are synchronous and glitch-free by construction, which simplifies timing and debugging
 - **Use a clock enable to slow a state machine, not a gated clock** — running the state machine at the system clock and advancing only when the enable is active keeps the state register in the main clock domain, where timing analysis tools can verify it
 
@@ -121,12 +122,12 @@ If the state machine should complete a sequence within a bounded time, a timer t
 - **Unreachable states waste resources and hide bugs** — If a state exists in the encoding but is never reached through normal transitions, it should either be removed or assigned a safe default transition. In one-hot encoding, illegal states (where zero or more than one flip-flop is set) are especially dangerous
 - **Missing transitions cause undefined behavior** — If a state-input combination is not explicitly defined, the synthesis tool may assign arbitrary behavior. Always cover every case, including impossible ones (defensive design)
 - **Large state machines are hard to verify** — A state machine with n states and m input bits has n x 2^m possible transitions. For a 16-state machine with 4 inputs, that's 256 transitions to verify. State diagram review is essential, and formal verification tools can check for unreachable states, deadlocks, and safety properties
-- **One-hot encoding needs illegal-state detection** — In a one-hot state machine, any state where more than one flip-flop is set (or none is set) is illegal. A single bit-flip (from noise or SEU) creates an illegal state. Adding a parity check or using a Hamming-encoded state can detect and recover from single-bit errors
+- **One-hot encoding needs illegal-state detection** — In a one-hot state machine, any state where more than one flip-flop is set (or none is set) is illegal. A single bit-flip (from noise or SEU) creates an illegal state. A parity check detects a single-bit error, and the machine can then go to a safe state. A Hamming-encoded state can correct the error and carry on
 - **Clock enable vs. state machine clock** — Slowing down a state machine by gating its clock creates timing analysis problems. The preferred approach is to run the state machine at the full system clock and use a clock enable (derived from a counter) to advance the state only at the desired rate
 
 ## In Practice
 
-**A state machine that sticks in an unexpected state and requires a reset to recover** often points to a missing default transition for an illegal or unreachable state encoding. A single bit-flip (from noise or SEU) can land the state register in an encoding that has no defined exit, leaving the machine permanently stuck.
+**A state machine that sticks in an unexpected state and requires a reset to recover** often points to a missing default transition for an illegal or unreachable state encoding, or to one that synthesis removed. A single bit-flip (from noise or SEU) can land the state register in an encoding that has no defined exit, leaving the machine permanently stuck.
 
 **A protocol transaction (SPI, I2C, UART) that stalls partway through** usually means the state machine is waiting for an input condition that never arrives. Common causes are missing timeout logic or an external signal that was not properly synchronized into the clock domain, so the state machine never sees the expected edge or level.
 
