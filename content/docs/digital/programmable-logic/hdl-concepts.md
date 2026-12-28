@@ -2,10 +2,10 @@
 title: "HDL Concepts"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # HDL Concepts
@@ -35,7 +35,7 @@ Sequential logic is described by assigning outputs on a clock edge, using a flip
 
 **Key rules:**
 - The clock signal defines when state updates. Between clock edges, the flip-flop output is stable
-- Reset (synchronous or asynchronous) initializes the state. Without reset, the initial state is undefined in hardware (even if the simulation tool assigns a default)
+- Reset (synchronous or asynchronous) initializes the state. Without reset, the initial state is undefined in ASICs (even if the simulation tool assigns a default). Most FPGAs load an initial value at configuration, taken from the HDL if it gives one
 - Non-blocking assignments (Verilog `<=`) are used in sequential blocks to correctly model the simultaneous capture behavior of flip-flops on a clock edge
 
 ## What Synthesis Actually Does
@@ -102,7 +102,7 @@ An incomplete conditional (an `if` without `else`, or a `case` without `default`
 
 HDL constructs that simulate correctly but synthesize differently:
 
-- **Initial values** — `initial` blocks set simulation values but have no hardware equivalent (except in some FPGAs that support initial values in BRAM)
+- **Initial values** — In an ASIC, `initial` blocks set simulation values but have no hardware equivalent. Most FPGAs do honor them, for flip-flops as well as BRAM, because the values are loaded with the bitstream. They apply once, at configuration, and not at a later reset
 - **Timing delays** — `#10` delays are simulation-only; synthesis ignores them
 - **Incomplete sensitivity lists** — Simulation uses the specified list; synthesis uses the actual dependencies. Result: simulation behaves differently from hardware. Using `always @(*)` (Verilog) or `process(all)` (VHDL) prevents this
 
@@ -141,7 +141,7 @@ A testbench is HDL code that drives the design under test (DUT) with stimulus an
 - Always include `else` and `default` clauses in combinational logic to avoid unintended latch inference
 - Use non-blocking assignments (`<=`) in sequential blocks and blocking assignments (`=`) in combinational blocks — never mix them
 - Review every synthesis warning — inferred latches and multi-driven nets are almost always bugs
-- Design with explicit resets for all flip-flops — simulation defaults don't exist in hardware
+- Decide the starting value of every flip-flop on purpose — in an ASIC that takes a reset; in an FPGA an initial value also works, with a reset for control logic that must recover without reconfiguring
 
 ## Caveats
 
@@ -150,7 +150,7 @@ A testbench is HDL code that drives the design under test (DUT) with stimulus an
 - **Simulation passes do not guarantee correct hardware** — Simulation verifies the RTL description. It does not verify timing, power-up behavior, metastability, or physical effects. Hardware testing is always necessary
 - **Don't write HDL like software** — Sequential thinking (do A, then B, then C) creates pipeline stages or state machines in hardware. Parallel thinking (A, B, and C all happen simultaneously) creates parallel hardware. Hardware always executes in parallel — sequential behavior must be explicitly designed with state machines or pipelines
 - **Reset strategy must be deliberate** — Synchronous reset is cleanest for timing but requires the clock to be running. Asynchronous reset works without a clock but needs careful deassertion synchronization. Mixing strategies within a design creates confusion and potential bugs
-- **Uninitialized flip-flops are genuinely random in hardware** — Simulation tools assign a default (usually 0 or X). Real flip-flops power up to whatever state the silicon decides. Any design that depends on an initial value without an explicit reset will work in simulation and fail in hardware
+- **Uninitialized flip-flops are genuinely random in ASICs** — Simulation tools assign a default (usually 0 or X). Real flip-flops power up to whatever state the silicon decides. An ASIC design that depends on an initial value without an explicit reset can work in simulation and fail in hardware. In an FPGA the starting value is defined, so failures at startup more often come from the clock running before its PLL locks, or from an unsynchronized reset release
 
 ## In Practice
 

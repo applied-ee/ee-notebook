@@ -2,21 +2,21 @@
 title: "FPGAs"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # FPGAs
 
-A Field-Programmable Gate Array is a chip containing a large array of configurable logic blocks, programmable interconnect, and I/O cells — all of which can be configured after manufacturing to implement virtually any digital circuit. FPGAs are not processors. They don't execute instructions. They *are* the hardware: the configuration defines the actual circuit topology, and once configured, the FPGA is electrically equivalent to a custom ASIC (just slower and larger).
+A Field-Programmable Gate Array is a chip containing a large array of configurable logic blocks, programmable interconnect, and I/O cells — all of which can be configured after manufacturing to implement virtually any digital circuit. FPGAs are not processors. They don't execute instructions. They *are* the hardware: the configuration defines the actual circuit topology, and once configured, the FPGA is functionally equivalent to a custom ASIC (just slower, larger, and hungrier for power).
 
 ## Architecture
 
 ### Logic Elements (LEs) and Lookup Tables (LUTs)
 
-The basic building block of an FPGA is the Logic Element (or Configurable Logic Block, depending on the vendor). Each LE contains:
+The basic building block of an FPGA is the Logic Element (names vary by vendor; a Xilinx Configurable Logic Block, or CLB, groups several of them). Each LE contains:
 
 - **A lookup table (LUT)** — Typically a 4-input or 6-input LUT that can implement any Boolean function of its inputs. The LUT is essentially a small SRAM: the truth table values are stored in memory, and the inputs select which value to output. A 4-input LUT has 16 memory cells (2^4); a 6-input LUT has 64
 - **A flip-flop** — Usually a D flip-flop with clock enable, set, and reset. The LUT output can optionally pass through this flip-flop for registered outputs
@@ -32,7 +32,7 @@ The interconnect is a network of programmable switches and routing channels that
 **Routing hierarchy:**
 - **Local routing** — Connects neighboring LEs with minimal delay. Used for short, performance-critical paths
 - **Row/column routing** — Medium-distance connections along rows and columns of the logic array
-- **Global routing** — Long-distance connections that span the entire chip. Higher delay but reach everywhere. Used for clocks, resets, and wide-fan-out control signals
+- **Global routing** — Long-distance connections that span the entire chip. Higher delay but reach everywhere. Clocks, resets, and wide-fan-out control signals have their own dedicated low-skew networks
 
 **Routing delay is usually the dominant factor in FPGA timing.** The logic in a LUT completes in roughly 0.3-1 ns, but the interconnect delay from one LE to another can be 1-5 ns depending on distance. Placement and routing quality directly determine the maximum clock frequency.
 
@@ -67,7 +67,7 @@ The critical conceptual shift: an FPGA design is not software. The HDL code does
 - There is no "instruction pointer" — all logic operates simultaneously, every clock cycle
 - Loops in HDL unroll into parallel hardware. A `for` loop that iterates 8 times creates 8 copies of the logic, not a sequential iteration
 - "Functions" create combinational logic blocks. "Tasks" create blocks of hardware. Neither is a subroutine call
-- Resource usage is determined by the design description, not by execution time. An unused module still consumes LUTs and routing
+- Resource usage is determined by the design description, not by execution time. A module that sits idle still consumes LUTs and routing, though synthesis removes one whose outputs are not connected to anything
 
 **Common misconceptions:**
 - "A faster FPGA clock makes the design faster" — Only up to the point where timing closure fails. Beyond that, a faster clock requires pipeline stages (more latency) or architectural changes
@@ -84,7 +84,8 @@ Most FPGAs use SRAM-based configuration — the logic and routing are defined by
 - **Partial reconfiguration** — Some FPGAs can reconfigure part of their fabric while the rest continues operating. An advanced technique used in adaptive systems
 
 **Alternatives to SRAM-based FPGAs:**
-- **Flash-based FPGAs** (Microchip PolarFire, Lattice MachXO3) — Non-volatile, instant-on, radiation tolerant. Configuration survives power loss. Lower density than SRAM-based devices
+- **Flash-based FPGAs** (Microchip PolarFire) — The configuration cells themselves are flash, so it survives power loss, is active at once, and is hard to upset with radiation. Lower density than the largest SRAM-based devices
+- **SRAM FPGAs with on-chip configuration memory** (Lattice MachXO3) — Load themselves from internal non-volatile memory within milliseconds, with no external flash chip. The running configuration is still SRAM
 - **Antifuse FPGAs** (Microchip RTAX) — One-time programmable, radiation hardened. Used in space and military applications
 
 ## The FPGA Design Flow
@@ -112,7 +113,7 @@ Steps 3-5 often iterate: if timing fails, the designer modifies the HDL, constra
 - **Timing closure gets harder with utilization** — A design that uses 50% of the FPGA fabric is easy to place and route with good timing. At 80%, the tools struggle to find good placements. At 90%+, timing closure may be impossible. Leave margin
 - **FPGA power is dominated by the interconnect** — The programmable routing switches have parasitic capacitance that is charged and discharged on every signal transition. This makes FPGAs inherently higher power than ASICs for the same function
 - **Configuration at power-up is not instant** — Systems that depend on FPGA logic being active at power-up (reset sequencing, power supply control) need external logic or a CPLD to manage the startup window. The FPGA is not functional during configuration loading
-- **The bitstream is the design** — Protecting the bitstream is protecting the intellectual property. Most FPGAs support bitstream encryption (AES-256) to prevent reverse engineering from the configuration file. Without encryption, the design is readable by anyone with JTAG access
+- **The bitstream is the design** — Protecting the bitstream is protecting the intellectual property. Most FPGAs support bitstream encryption (AES-256) to prevent reverse engineering from the configuration file. Without encryption, anyone who can read the external flash chip can copy the bitstream and clone the product. Turning it back into readable HDL is much harder, but not impossible
 - **Simulation is essential but not sufficient** — RTL simulation verifies functional correctness but not timing. Gate-level simulation with back-annotated timing is very slow. Real hardware testing catches issues that no simulation anticipated
 
 ## In Practice
