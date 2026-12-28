@@ -121,7 +121,7 @@ The voltage regulator maintains the DC supply voltage, but it has a finite bandw
 
 - **Power integrity problems look like signal integrity problems** — A design with excessive ground bounce shows signal ringing, jitter, and intermittent bit errors. The root cause is the power rail, not the signal path. Probing the power pins (with proper technique — short ground lead, close to the pin) is the first diagnostic step
 - **Decoupling cap placement matters more than value** — A 100 nF cap with 0.5 nH of mounting inductance resonates at ~22 MHz and is ineffective above ~50 MHz. The same cap with 0.1 nH mounting inductance (shorter vias, smaller pad spacing) resonates at ~50 MHz and is effective to ~100 MHz
-- **Oscilloscope probing technique affects measurements** — The standard 6-inch ground lead on a scope probe has ~10 nH of inductance, which rings at high frequencies and obscures the actual power rail noise. Use a ground spring, tip-and-barrel technique, or dedicated power integrity probes
+- **Oscilloscope probing technique affects measurements** — The standard 6-inch ground lead on a scope probe has ~150 nH of inductance, which rings at high frequencies and obscures the actual power rail noise. Use a ground spring, tip-and-barrel technique, or dedicated power integrity probes
 - **More capacitors don't always help** — Adding capacitors of the same value in parallel reduces ESR but the mounting inductance of each cap also adds up. A mix of values (for different frequency ranges) is more effective than many identical caps
 - **Core voltage tolerance is tight** — Modern FPGAs and processors use core voltages of 0.8-1.0 V with ±3-5% tolerance. A 3% tolerance on 0.85 V is ±25 mV. The total PDN noise budget must fit within this margin
 

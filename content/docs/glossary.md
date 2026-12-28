@@ -271,7 +271,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 **Application note** — Vendor document explaining design methodology for a component family, including equations and tradeoff guidance.
 
 <a id="apt"></a>
-**APT** — Automatic Picture Transmission; analog image format broadcast by NOAA weather satellites at 137 MHz.
+**APT** — Automatic Picture Transmission; analog image format broadcast by NOAA weather satellites at 137 MHz until the last one was shut down in 2025.
 
 <a id="arm-none-eabi-gcc"></a>
 **arm-none-eabi-gcc** — GCC cross-compiler for ARM bare-metal targets using the Embedded ABI, the standard Cortex-M toolchain.
