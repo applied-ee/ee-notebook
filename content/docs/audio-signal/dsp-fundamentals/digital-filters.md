@@ -2,10 +2,10 @@
 title: "Digital Filters"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Digital Filters
@@ -70,7 +70,7 @@ The feedback makes IIR filters much more efficient than FIR for the same frequen
 
 ## Practical Implementation Concerns
 
-**Fixed-point arithmetic** — On MCUs without floating-point units, filter coefficients and intermediate values are represented as fixed-point integers. This introduces coefficient quantization (the designed filter is slightly different from the implemented filter) and accumulator overflow risks. IIR filters are particularly sensitive — a pole designed to be at radius 0.999 might quantize to 1.001 and become unstable.
+**Fixed-point arithmetic** — On MCUs without floating-point units, filter coefficients and intermediate values are represented as fixed-point integers. This introduces coefficient quantization (the designed filter is slightly different from the implemented filter) and accumulator overflow risks. IIR filters are particularly sensitive — with coefficients of only 8 bits or so, a pole designed to be at radius 0.999 can land on 1.0 and become unstable. With 16 bits it barely moves in a single biquad, but a high-order filter built as one section, instead of a cascade of biquads, can still go unstable.
 
 **Biquad coefficient formats** — Common formats include Q15 (16-bit signed, 15 fractional bits) and Q31 (32-bit). Higher precision reduces quantization effects but uses more memory and may be slower. Many MCU DSP libraries (CMSIS-DSP, for example) provide optimized biquad implementations in both formats.
 
@@ -88,7 +88,7 @@ The feedback makes IIR filters much more efficient than FIR for the same frequen
 
 - **Coefficient quantization can cause instability** — An IIR filter that's stable in floating-point may become unstable when coefficients are quantized to fixed-point. Always verify stability with the actual quantized coefficients, not just the design values
 - **Linear phase FIR has inherent latency** — A symmetric FIR filter of length M introduces a delay of M/2 samples. A 1000-tap filter at 48 kHz adds 10.4 ms of latency. This is unavoidable with linear phase
-- **Narrow filters at low frequencies need many taps** — The number of FIR taps needed is roughly f_s / Δf, where Δf is the transition bandwidth. A 100 Hz filter with 10 Hz transition band at 48 kHz needs ~4800 taps
+- **Narrow filters at low frequencies need many taps** — The number of FIR taps needed is roughly (A / 22) × f_s / Δf, where A is the stopband attenuation in dB and Δf is the transition bandwidth. A 100 Hz filter with 10 Hz transition band at 48 kHz needs ~13,000 taps for 60 dB
 - **IIR filters ring** — Filters with sharp resonances (high Q) ring when excited by transients. This is audible as ringing on percussive sounds and visible as overshoot on step responses. It's the same physics as analog filter ringing, just implemented digitally
 - **Don't design filters in the frequency domain and implement in the time domain without checking** — The FFT-based frequency response of the designed filter and the actual response of the implemented filter (with quantized coefficients, specific arithmetic precision) can differ significantly. Always measure the implemented filter's response
 
