@@ -57,6 +57,8 @@ Then report errors per page by severity and section, and **stop for a decision**
 
 ### After the Pilot
 
+**Decided on 2026-12-28:** continue at full depth, starting with Measurement & Test.
+
 This follows the vetting plan's order, except that Audio & Signal moves up, because the amplifier book depends on it.
 
 | Order | Section | Files |
@@ -104,6 +106,26 @@ Noticed in passing on 2026-12-28. All were answered during the pilot; see Findin
 The pilot ran on 2026-12-28. 26 of the 29 pages had at least one finding. Two problems, the re-earthed isolated circuit and the saturating transformer, appear on two pages each and are counted on both. Voltage & Energy Domain, the Safety section index, and *Lessons and Canonical Structure* had none, though the first and last have open questions below.
 
 The rate is not a fair sample of the notebook. The pilot chose safety pages and pages dense with numbers, so expect fewer errors per page in the conceptual sections. Three of the eight amplifier pages had already been corrected once.
+
+### Measurement & Test
+
+| Subsection | Pages checked | Unsafe | Wrong | Misleading | Imprecise | Per page |
+|---------|---------------|--------|-------|------------|-----------|----------|
+| Audio & Analog Circuits | 5 | 0 | 2 | 2 | 4 | 1.6 |
+| Calibration & Confidence | 5 | 1 | 4 | 1 | 0 | 1.2 |
+| Component Testing | 5 | 1 | 6 | 1 | 1 | 1.8 |
+| Continuity & Connections | 5 | 0 | 2 | 2 | 0 | 0.8 |
+| Digital Logic & Protocols | 6 | 0 | 3 | 2 | 3 | 1.3 |
+| Noise, Interference & Grounding | 6 | 1 | 5 | 4 | 1 | 1.8 |
+| Power Rails & Supplies | 7 | 1 | 1 | 1 | 1 | 0.6 |
+| Probing Technique | 5 | 1 | 3 | 2 | 3 | 1.8 |
+| Signals & Waveforms | 5 | 1 | 4 | 3 | 0 | 1.6 |
+| Time, Frequency & Spectrum | 6 | 0 | 4 | 2 | 2 | 1.3 |
+| Test Instruments | 11 | 5 | 13 | 7 | 2 | 2.5 |
+| Section index | 1 | 0 | 0 | 0 | 0 | 0.0 |
+| **Total** | **67** | **11** | **47** | **27** | **17** | **1.5** |
+
+Run on 2026-12-28, after the pilot. Safety & High Energy was done in the pilot and is not repeated here. 48 of the 67 pages had at least one finding; 13 of the 67 are index pages, which make few claims.
 
 ## Findings
 
@@ -183,6 +205,113 @@ The rate is not a fair sample of the notebook. The pilot chose safety pages and 
 | 2026-12-28 | *Free-Space Path Loss* | 3 m of RG-174 loses 3 dB at 2.4 GHz | About 5 dB | [Fairview RG174](https://www.fairviewmicrowave.com/content/dam/infinite-electronics/product-assets/fairview-microwave/product-datasheets/RG174.pdf), 32 dB/100 ft at 1 GHz, scaled by √f | Imprecise | Fixed |
 | 2026-12-28 | *RF Capacitors & Inductors* | Capacitor SRF table | 2 to 10 times too high for most entries. 100 nF at 100–250 MHz needs 4–25 pH of ESL | [AVX, Parasitic Inductance of MLCCs](https://kyocera-avx.com/docs/techinfo/CeramicCapacitors/parasitc.pdf): 870 pH (0603), 1050 pH (0805); calculation | Wrong | Fixed |
 | 2026-12-28 | *RF Capacitors & Inductors* | Q of 100 loses 1% per cycle | 6.3%. The definition is missing a factor of 2π | Definition of Q | Wrong | Fixed |
+
+### Measurement & Test Findings
+
+| Date | Page | Claim | What is wrong | Evidence | Severity | Status |
+|------|------|-------|---------------|----------|----------|--------|
+| 2026-12-28 | *Gain Structure* | Most DMMs are accurate to a few hundred kHz | Handhelds are usually good to about 1 kHz, better ones to 20–100 kHz | [Fluke 87V specifications](https://www.farnell.com/datasheets/2830418.pdf): 20 kHz at best; *Digital Multimeter* | Wrong | Logged |
+| 2026-12-28 | *Gain Structure* | A single-5 V op-amp clips at 0.2 V and 4.5 V | Depends on the part. An LM358 stops about 1.5 V below the positive rail | [TI LM358](https://www.ti.com/lit/ds/symlink/lm358.pdf) | Imprecise | Logged |
+| 2026-12-28 | *Gain Structure* | True RMS meters are right on any waveshape | Only within their bandwidth and crest factor | *Digital Multimeter*, Caveats | Imprecise | Logged |
+| 2026-12-28 | *Sensor Output* | Use a 4-wire connection for long bridge cables | A full bridge already needs four wires. Sensing the excitation makes six | Reasoning | Wrong | Logged |
+| 2026-12-28 | *Sensor Output* | A covered phototransistor reads near 0 V | Only with the load at the emitter. With a pull-up at the collector it reads high | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Sensor Output* | Look up the thermocouple voltage, then add the cold-junction temperature | Convert the cold junction to millivolts, add, then look up. The shortcut is 1.5 °C out for type K at 500 °C | Calculation with NIST coefficients | Imprecise | Logged |
+| 2026-12-28 | *Sensor Output* | Below 4 mA or above 20 mA is a fault | Loops following NAMUR NE43 use 3.6 to 21 mA | [TI TIDUC03](https://ti.com/lit/pdf/tiduc03) | Imprecise | Logged |
+| 2026-12-28 | *THD & Noise Floor* | Drive full scale and probe the output | Says nothing about a dummy load, or that neither speaker terminal of a bridge-tied amplifier is ground, so a scope clip shorts one half | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Measurement Artifact* | AC on a "dead" circuit is likely a ghost voltage; if LoZ removes it, it was a phantom | Must be treated as live until proven otherwise. Also on *Digital Multimeter* | Same rule as *Can I Probe Safely* | Unsafe | Logged |
+| 2026-12-28 | *Calibration & Compensation* | Self-calibration adjusts timebase accuracy | It corrects the internal signal path. Nothing inside the scope is a better clock to compare with | [Tektronix TBS1000C manual](https://people.ece.ubc.ca/eng-services/files/manuals/Man_DSO_TEK-TBS1000C.pdf) | Wrong | Logged |
+| 2026-12-28 | *Instrument Accuracy* | A 2000-count meter resolves 1 mV on a 4 V range | It resolves 1 mV on a 2 V range, and reads 5 V as 5.00 | Arithmetic | Wrong | Logged |
+| 2026-12-28 | *Measurement Uncertainty* | A 3½-digit meter shows 4.000 V, or 3.3021 V | Needs more than 4000 counts, or more than 33,000 | Arithmetic | Wrong | Logged |
+| 2026-12-28 | *Measurement Uncertainty* | A 0.1% gap between scope and counter is timebase accuracy | That is 1000 ppm, twenty times a 50 ppm timebase | Calculation | Wrong | Logged |
+| 2026-12-28 | *Measurement Uncertainty* | Trust scope timing to 0.01% | On short intervals the sample spacing dominates: 1 ns in 10 ns is 10% | Calculation | Misleading | Logged |
+| 2026-12-28 | *ESR, Leakage & Gain* | Leakage test: apply rated voltage through a meter | No series resistor for the charging surge, no discharge afterwards. "5 RC" does not describe leakage settling either | Reasoning | Unsafe | Logged |
+| 2026-12-28 | *ESR, Leakage & Gain* | ESR falls with lower voltage rating | The reverse: 1000 µF is 28–30 mΩ at 16 V and 16 mΩ at 50 V | [Panasonic FR series](https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/FR-A-Electrolytic-Capacitor-(PANASONIC).pdf) | Wrong | Logged |
+| 2026-12-28 | *ESR, Leakage & Gain* | BC547 gain is 100–300, and above 500 suggests leakage | 110–800 by grade. A healthy BC547C is 420–800 | [onsemi BC547](https://www.onsemi.com/download/data-sheet/pdf/bc546-d.pdf) | Wrong | Logged |
+| 2026-12-28 | *Actual Value* | Electrolytics are −20/+80% | ±20%. −20/+80% is Y5V ceramic | [Panasonic FR series](https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/FR-A-Electrolytic-Capacitor-(PANASONIC).pdf) | Wrong | Logged |
+| 2026-12-28 | *Actual Value* | Test 1–100 nH inductors at 1 MHz | 10 nH is only 63 mΩ at 1 MHz | Calculation | Misleading | Logged |
+| 2026-12-28 | *Within Tolerance* | Electrolytics are −20/+80% | As above | [Panasonic FR series](https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/FR-A-Electrolytic-Capacitor-(PANASONIC).pdf) | Wrong | Logged |
+| 2026-12-28 | *Within Tolerance* | A ±20% capacitor moves RC and LC corners by ±20% | RC: +25% / −17%. LC goes as the square root: +12% / −9% | Calculation | Wrong | Logged |
+| 2026-12-28 | *Dead or Alive* | A short is the commonest electrolytic failure | Rising ESR is, according to *ESR Meter*. The matching claim about open inductors has no source | Contradiction inside the notebook | Wrong | Logged |
+| 2026-12-28 | *Dead or Alive* | The ohms test shows charging down to 1 nF | 1 nF into 10 MΩ takes 10 ms. About 100 nF is the practical limit | Calculation | Imprecise | Logged |
+| 2026-12-28 | *Intermittent Connection* | MIN/MAX catches dropouts too fast for the beeper | The beeper is faster: 1 ms against 100 ms | [Fluke 87V manual](https://www.artisantg.com/info/fluke_87v_manual_202410892419.pdf) | Wrong | Logged |
+| 2026-12-28 | *Short Between Nets* | "Short that remains after removing a component was in that component" | Backwards, and the same sentence contradicts itself | Reasoning | Wrong | Logged |
+| 2026-12-28 | *Short Between Nets* | Compare resistances to find the short | The differences are milliohms: 25 mm of 0.25 mm trace is 50 mΩ. An ordinary DMM cannot see them | Calculation | Misleading | Logged |
+| 2026-12-28 | *Joint Contact* | Measure joints in continuity or ohms mode | Never says to remove power first | [Fluke 87V manual](https://www.artisantg.com/info/fluke_87v_manual_202410892419.pdf): "turn circuit power off" | Misleading | Logged |
+| 2026-12-28 | *Speed Failures* | 170 ps per cm | 65 ps per cm. 165 ps is per inch | Calculation from the page's 6.5 ns/m | Wrong | Logged |
+| 2026-12-28 | *Speed Failures* | Critical length table: 15 cm at 1 ns | 2.6 cm by the page's own rule. Every row is six times too long, on the unsafe side for the design | Calculation | Wrong | Logged |
+| 2026-12-28 | *Clock-Data Alignment* | A few centimeters of trace adds nanoseconds | 5 cm adds 0.3 ns | Calculation | Wrong | Logged |
+| 2026-12-28 | *Device Responding* | NACK on data bytes means a problem | A controller always NACKs the last byte of a read | [TI SLVA704](https://embedded.fel.cvut.cz/sites/default/files/kurzy/ETC22/Prednasky_ETC22_D/slva704___Understanding_IIC_Bus_I2C_.pdf) | Misleading | Logged |
+| 2026-12-28 | *Device Responding* | Logic analyzers have fixed thresholds | Many are adjustable | *Logic Analyzer* | Imprecise | Logged |
+| 2026-12-28 | *Logic Levels* | Covers 3.3 V driving 5 V only | The other direction can destroy a 3.3 V input that is not 5 V tolerant | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Logic Levels* | Threshold table at 5 V and 1.8 V | Mixes conditions. 4.4 V is at 4.5 V supply and 20 µA; HC V_IL is 1.35 V at 4.5 V; 1.2 V is at 1.65 V supply | [TI SN74HC04](https://www.ti.com/lit/ds/symlink/sn74hc04.pdf); [TI SN74LVC1G04](https://www.ti.com/lit/ds/symlink/sn74lvc1g04.pdf) | Imprecise | Logged |
+| 2026-12-28 | *Bus Activity* | Clock without data means the target is not responding | Only on MISO. On I2C the controller sends the address itself | Reasoning | Imprecise | Logged |
+| 2026-12-28 | *Ground Loop* | Fix a loop with a mains isolation transformer that "breaks earth ground" | Most pass earth through, so the loop stays. Defeating that is lifting the safety earth, which the page forbids | *Isolation Transformer*; reasoning | Unsafe | Logged |
+| 2026-12-28 | *Ground Loop* | Over 100 mV between grounds: wiring issues | No upper limit. Volts can mean a missing earth, so stop | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Conducted or Radiated* | Above 30 MHz, radiated coupling dominates at bench distances | The near field reaches λ/2π: 1.6 m at 30 MHz, 5 cm at 1 GHz. On a board it is nearly all near-field | Calculation | Wrong | Logged |
+| 2026-12-28 | *EMI/EMC Reality* | 1 MHz with 1 ns edges is worse than 100 MHz with 10 ns edges | The second clock cannot exist: its period is 10 ns. Above the knee, harmonics scale as clock frequency over rise time | Calculation | Wrong | Logged |
+| 2026-12-28 | *EMI/EMC Reality* | A series resistor slows edges without affecting timing | It adds delay: 100 Ω into 15 pF is 1.5 ns | Calculation | Imprecise | Logged |
+| 2026-12-28 | *Noise Source* | Supply frequency means conducted, clock frequency radiated, data-dependent ground bounce | Frequency identifies the source, not the path. The page says so itself | Same page, Tips | Wrong | Logged |
+| 2026-12-28 | *Noise Source* | A loop probe peaks when perpendicular to the current | It peaks when the loop lies in line with the trace. Perpendicular is the null | Geometry of the field around a wire | Wrong | Logged |
+| 2026-12-28 | *Noise Source* | Noise at 50/60 Hz is magnetic coupling | Often electric: 1 pF to 120 V mains puts 0.45 V on a 10 MΩ node. Also on *Ground Loop* and *Harmonics* | Calculation | Misleading | Logged |
+| 2026-12-28 | *Noise Source* | For 100/120 Hz ripple, check capacitor ESR | Check capacitance first: 1000 µF is 1.3 Ω at 120 Hz against tens of milliohms of ESR. The ripple is a sawtooth, not a sine | Calculation; [Panasonic FR series](https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/FR-A-Electrolytic-Capacitor-(PANASONIC).pdf) | Misleading | Logged |
+| 2026-12-28 | *Shielding & Rerouting* | 100 nF works best at 5–10 MHz, 10 nF at 15–30, 1 µF at 1–3 | About 16–25, 50–80 and 5–8 MHz for surface-mount parts | [AVX X7R](https://www.komponenten.es.aau.dk/fileadmin/komponenten/Data_Sheet/Generelle/X7R.pdf): 100 nF dips near 17 MHz; calculation | Wrong | Logged |
+| 2026-12-28 | *Shielding & Rerouting* | Parallel several capacitor values for broadband filtering | Can create anti-resonance peaks | *Decoupling at RF*; *EMI/EMC Reality*, Caveats | Misleading | Logged |
+| 2026-12-28 | *Bulk Cap & Battery* | Holdup test: scope the input before the regulator | On a mains supply that puts an earthed clip on the line side | Reasoning | Unsafe | Logged |
+| 2026-12-28 | *Bulk Cap & Battery* | 10 µF should be below 1 Ω | *ESR, Leakage & Gain* says 1–5 Ω. Both can be right: it depends on the series | [Panasonic FR series](https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/FR-A-Electrolytic-Capacitor-(PANASONIC).pdf): 0.34 Ω for a low-impedance part | Misleading | Logged |
+| 2026-12-28 | *Current Draw* | Meter shunts are 0.1–1 Ω on low ranges | About 2 Ω on mA and 100 Ω on µA ranges | [Fluke 87V specifications](https://www.farnell.com/datasheets/2830418.pdf) | Wrong | Logged |
+| 2026-12-28 | *Voltage Under Load* | A static drop can mean too little bulk capacitance | Only if rectifier ripple dips into dropout | Reasoning | Imprecise | Logged |
+| 2026-12-28 | *Probe Selection* | 1× probe: 300 V | 150 V on the 1× setting | [Tektronix P2220](https://res.cloudinary.com/iwh/image/upload/q_auto,g_center/assets/1/26/P2220_P2221_Datasheet.pdf) | Unsafe | Logged |
+| 2026-12-28 | *Probe Selection* | Differential probes: up to 1 GHz, 600–1500 V common mode | Not in one probe. A 1 GHz model allows ±35 V | [Tektronix TDP1000](https://xDevs.com/doc/Tektronix/TDP1000/TDP1000-TDP0500-P6251-Probe-Datasheet-51W1999710.pdf) | Misleading | Logged |
+| 2026-12-28 | *Circuit Loading* | Source below 1/10 of the meter impedance keeps error under 1% | It gives 9%. 1% needs 1/100, or 100 kΩ. The page's own table shows this | Calculation | Wrong | Logged |
+| 2026-12-28 | *Circuit Loading* | A 100 kΩ source with a 15 pF probe attenuates audio | 0.15 dB at 20 kHz | Calculation | Wrong | Logged |
+| 2026-12-28 | *Circuit Loading* | pH probes are 10 MΩ, so the meter reads half | 10 MΩ to 1 GΩ, so it may read almost nothing | [TI LMP7721](https://www.ti.com/lit/ds/symlink/lmp7721.pdf) | Imprecise | Logged |
+| 2026-12-28 | *Ground Connection* | Ringing that changes frequency with the ground lead is partly real | That is the mark of the probe: the lead sets the frequency | Calculation: 106 to 150 MHz for half the lead | Wrong | Logged |
+| 2026-12-28 | *Ground Connection* | The lead's impedance peaks at resonance | It is a series resonance: the response peaks | Circuit theory | Imprecise | Logged |
+| 2026-12-28 | *Probe Bandwidth* | A 5 ns edge needs 500 MHz | 190 MHz gives 3%. The 5× rule belongs to the clock frequency, not the knee | [Keysight 5989-5733EN](https://xdevs.com/doc/HP_Agilent_Keysight/5989-5733EN%20English%20_%202014-04-23%20_%20PDF%202.72%20MB%20c20140920%20%5B13%5D.pdf) | Misleading | Logged |
+| 2026-12-28 | *Probe Bandwidth* | Over 60% low at twice the bandwidth | 55% single-pole, 75% Gaussian | Calculation | Imprecise | Logged |
+| 2026-12-28 | *Signal Present* | Trace audio with a speaker or headphones and a 1–10 µF capacitor | No capacitor voltage rating and no limit on the circuit. Valve and mains-connected stages carry hundreds of volts, and the charging thump goes to the ears | Reasoning | Unsafe | Logged |
+| 2026-12-28 | *Signal Present* | Same method works on every stage | 8 Ω shorts out a preamp stage. It needs an amplifier | *Signal Tracer*; calculation | Misleading | Logged |
+| 2026-12-28 | *Signal Present* | True RMS DMMs reach 1 MHz | Up to 20–100 kHz for handhelds | [Fluke 87V specifications](https://www.farnell.com/datasheets/2830418.pdf) | Wrong | Logged |
+| 2026-12-28 | *Signal Tracing* | Op-amp inputs at the negative rail mean it lost its positive supply | Normal for a grounded single-supply stage | [TI LM358](https://www.ti.com/lit/ds/symlink/lm358.pdf): input range includes V− | Wrong | Logged |
+| 2026-12-28 | *Signal Tracing* | Inject a signal at each stage | Needs a DC-blocking capacitor, or the generator's 50 Ω shifts the bias and sees the stage's DC | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Distortion & Clipping* | Slew limiting rounds the edges | It makes straight ramps, and turns a sine into a triangle. Rounding is limited bandwidth | Definition of slew rate | Wrong | Logged |
+| 2026-12-28 | *Distortion & Clipping* | AC coupling can hide clipping | Flat tops stay flat. What is lost is which voltage they sit at | Reasoning | Wrong | Logged |
+| 2026-12-28 | *Distortion & Clipping* | Sample at 5× the signal frequency | That reaches only the second harmonic. The fifth needs more than 10× | Nyquist | Misleading | Logged |
+| 2026-12-28 | *Jitter* | A PLL cleans input jitter within its loop bandwidth | Backwards: it follows the input inside the bandwidth and filters outside it | [TI SCAA113](https://www.ti.com/lit/pdf/scaa113); *Clocks* | Wrong | Logged |
+| 2026-12-28 | *Jitter* | Triggering on the preceding edge shows cycle-to-cycle jitter | It shows period jitter | Same page, definitions | Wrong | Logged |
+| 2026-12-28 | *Jitter* | Trigger on the edge and read the width of the band | The trigger edge itself looks clean. Read a later edge | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Clock Frequency* | Over 1000 ppm or 1% off: wrong load capacitors | Going from 18 to 8 pF moves a typical crystal about 170 ppm. 1% is another crystal or an internal RC oscillator | Calculation: 10 fF motional, 5 pF shunt | Wrong | Logged |
+| 2026-12-28 | *Clock Frequency* | Period is more accurate than frequency | They are the same measurement. More cycles is what helps | Arithmetic | Imprecise | Logged |
+| 2026-12-28 | *Rise & Fall Time* | The −3 dB knee is 0.5/t_rise | The −3 dB point is 0.35/t_rise. The knee is 0.5/t_rise. The two are used as one across four pages | Keysight 5989-5733EN, as above | Wrong | Logged |
+| 2026-12-28 | *Actual Bandwidth* | Get bandwidth from the step response | Only for a small step. At 0.3 V/µs, a 5 V step suggests 26 kHz whatever the bandwidth | [TI LM358](https://www.ti.com/lit/ds/symlink/lm358.pdf); calculation | Misleading | Logged |
+| 2026-12-28 | *Harmonics* | Flat-top has wider bins | Bin width is set by record length. The peak is wider | FFT definition | Imprecise | Logged |
+| 2026-12-28 | *Electronic Load* | Set CV to 3.0 V to discharge a battery to cutoff | The load pulls the cell straight to 3.0 V: 24 A from a full 50 mΩ cell. Use constant current with a cutoff | Calculation; [GW Instek](https://res.cloudinary.com/iwh/image/upload/q_auto,g_center/assets/1/26/Instek-ElectricVehicleBatteryTest.pdf) starts in CC | Unsafe | Logged |
+| 2026-12-28 | *ESR Meter* | Discharge with 100 Ω | At 400 V that is 4 A and 1600 W. A small resistor can burn open and leave the capacitor charged. No check afterwards | Calculation; *Can I Probe Safely*: 1–10 kΩ, 5–25 W | Unsafe | Logged |
+| 2026-12-28 | *Oscilloscope* | Use CH1 − CH2 when neither side is ground-referenced | The page never says the ground clips are earthed, so clipping one to that circuit is a short | *Isolation or Differential* | Unsafe | Logged |
+| 2026-12-28 | *Digital Multimeter* | The CAT category matters more than the voltage | Both must be met. CAT III-300V is not safe at 480 V. Also on *Instrument Ratings*, missed in the pilot | Reasoning | Unsafe | Logged |
+| 2026-12-28 | *Current Measurement* | Clamps and probes are safe on existing wiring | Scope current probes are for insulated wire, and splitting a mains cord exposes conductors | [Tektronix TCP0030 manual](https://valuetronics.com/cdn/shop/files/Tektronix_TCP0030_Instruction_Manual.pdf): "Do not put uninsulated conductors in the probe" | Unsafe | Logged |
+| 2026-12-28 | *Current Measurement* | A short circuit has normal voltage | It pulls the voltage down | Ohm's law | Wrong | Logged |
+| 2026-12-28 | *Current Measurement* | Burden voltage makes a device run longer than expected | It hides current, so real life is shorter than predicted | Reasoning | Wrong | Logged |
+| 2026-12-28 | *Current Measurement* | A shunt works at any frequency | 5 nH in a 10 mΩ shunt takes over above 320 kHz | Calculation | Misleading | Logged |
+| 2026-12-28 | *Current Measurement* | Use the µA range for sleep current | A 50 mA wake-up burst drops 5 V in a 100 Ω shunt and resets the board | Calculation | Misleading | Logged |
+| 2026-12-28 | *Current Measurement* | A 5 A USB charger giving 3 A is a limit or cable drop | Usually the cable: above 3 A it must be electronically marked | [TI SSZTBJ8](https://ti.com/lit/pdf/ssztbj8) | Misleading | Logged |
+| 2026-12-28 | *Current Measurement* | Burden voltage is 10–200 mV | Up to 720 mV at 400 mA | [Fluke 87V specifications](https://www.farnell.com/datasheets/2830418.pdf): 1.8 mV/mA | Imprecise | Logged |
+| 2026-12-28 | *Digital Multimeter* | ±28 mV at 5 V is ±0.85% at 3.3 V | The error at 3.3 V is ±19.5 mV, or 0.6% | Calculation | Wrong | Logged |
+| 2026-12-28 | *Digital Multimeter* | 3.28 V at ±(0.7% + 5) means 3.23 to 3.33 V | 3.25 to 3.31 V | Calculation | Wrong | Logged |
+| 2026-12-28 | *Frequency Counter* | Rubidium and cesium are 0.0001 ppb, both primary standards | Rubidium is 0.05 ppb and ages; cesium 0.0005 ppb. Only cesium is primary | [SRS FS725](https://www.thinksrs.com/downloads/pdfs/catalog/FS725c.pdf); [5071A](https://ilrs.gsfc.nasa.gov/docs/timing/HP5071A.pdf) | Wrong | Logged |
+| 2026-12-28 | *Frequency Counter* | 47 ppm high means 1 pF too little load | Typically 9–25 ppm per pF, so 2–5 pF | Calculation | Wrong | Logged |
+| 2026-12-28 | *Frequency Counter* | 1.6% baud error breaks long packets | A UART resynchronizes on every start bit. The drift is 15% of a bit per frame, within tolerance | Calculation; *UART* | Wrong | Logged |
+| 2026-12-28 | *LCR Meter* | 10 µF at 1 kHz may be 4 µF at 100 kHz from dielectric rolloff | X7R loses about 7%. DC bias does the rest | [AVX X7R](https://www.komponenten.es.aau.dk/fileadmin/komponenten/Data_Sheet/Generelle/X7R.pdf) | Wrong | Logged |
+| 2026-12-28 | *LCR Meter* | Series and parallel models agree at intermediate impedance | They agree when loss is low: C_s = C_p(1 + D²) | Circuit theory | Wrong | Logged |
+| 2026-12-28 | *LCR Meter* | Connect the capacitor and measure | Never says to discharge it first | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Logic Analyzer* | A 1.4 V threshold on 1.8 V logic reads stuck high | The risk is highs being missed, so stuck low | Reasoning | Wrong | Logged |
+| 2026-12-28 | *Logic Analyzer* | 12 MSa/s on a 10 MHz clock is just above Nyquist | Below it. Nyquist needs over 20 MSa/s | Nyquist | Wrong | Logged |
+| 2026-12-28 | *Logic Analyzer* | Connect and capture | Omits input voltage limits, and that a USB analyzer ties the circuit's ground to the PC | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Oscilloscope* | 3% low at 70% of bandwidth | 15–18% low | Calculation | Wrong | Logged |
+| 2026-12-28 | *ESR Meter* | The meter needs enough capacitive reactance | It needs little. The next sentence says so | Contradiction on the page | Wrong | Logged |
+| 2026-12-28 | *ESR Meter* | Datasheet ESR is usually at 120 Hz | Low-impedance series give 100 kHz values | [Panasonic FR series](https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/FR-A-Electrolytic-Capacitor-(PANASONIC).pdf) | Imprecise | Logged |
+| 2026-12-28 | *Bench Power Supply* | A short in CC mode means no smoke | The output capacitor dumps first: 0.45 J for 1000 µF at 30 V. USB ports are not unlimited sources either | Calculation | Misleading | Logged |
+| 2026-12-28 | *Bench Power Supply* | Combine channels in series for more voltage | Omits that two 60 V channels make 120 V DC, a shock hazard | Calculation | Misleading | Logged |
 
 ### Outside the Pilot Pages
 
