@@ -196,7 +196,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 **Accuracy** — How close a measurement reading is to the true value. Distinct from precision, which describes repeatability. A meter can be precise (consistent readings) but inaccurate (consistently wrong).
 
 <a id="acid-trap"></a>
-**Acid trap** — Acute-angle copper feature on a PCB where etchant can pool during fabrication, potentially under-etching the copper.
+**Acid trap** — Acute-angle copper feature on a PCB where etchant can pool during fabrication, potentially over-etching the copper and opening a trace.
 
 <a id="active-filter"></a>
 **Active filter** — A filter using op-amps or other active devices to shape frequency response without inductors. See [Active Filters]({{< relref "/docs/analog/filters-frequency-behavior/active-filters" >}}).

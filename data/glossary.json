@@ -140,7 +140,7 @@
   },
   {
     "term": "Acid trap",
-    "definition": "Acute-angle copper feature on a PCB where etchant can pool during fabrication, potentially under-etching the copper.",
+    "definition": "Acute-angle copper feature on a PCB where etchant can pool during fabrication, potentially over-etching the copper and opening a trace.",
     "anchor": "acid-trap"
   },
   {
