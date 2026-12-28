@@ -1,6 +1,11 @@
 ---
 title: "Resonance & Q Factor"
 weight: 30
+review:
+  status: unreviewed
+  method: []
+  notes: ""
+  date: ""
 ---
 
 # Resonance & Q Factor

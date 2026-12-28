@@ -1,6 +1,11 @@
 ---
 title: "Frequency-Dependent Behavior"
 weight: 20
+review:
+  status: unreviewed
+  method: []
+  notes: ""
+  date: ""
 ---
 
 # Frequency-Dependent Behavior

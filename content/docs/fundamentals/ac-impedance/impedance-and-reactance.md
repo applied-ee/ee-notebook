@@ -1,6 +1,11 @@
 ---
 title: "Impedance & Reactance"
 weight: 10
+review:
+  status: unreviewed
+  method: []
+  notes: ""
+  date: ""
 ---
 
 # Impedance & Reactance

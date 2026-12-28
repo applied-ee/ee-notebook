@@ -1,6 +1,11 @@
 ---
 title: "Energy, Fields & Loads"
 weight: 5
+review:
+  status: unreviewed
+  method: []
+  notes: ""
+  date: ""
 ---
 
 # Energy, Fields & Loads
