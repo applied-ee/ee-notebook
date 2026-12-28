@@ -2,10 +2,10 @@
 title: "Common Fault Signatures by Technology"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Common Fault Signatures by Technology
@@ -24,7 +24,7 @@ Found in equipment from the 1960s through the 1980s, and still in power stages o
 
 Digital boards from the 1970s through the 1990s.
 
-- **Stuck outputs:** A logic IC with an output stuck high or stuck low regardless of input changes. Causes: internal latch-up (especially in CMOS), output driver failure, or a short on the output trace to the power rail or ground. Isolate by checking whether the output changes when the IC is removed from its socket (if socketed) or by lifting the output pin
+- **Stuck outputs:** A logic IC with an output stuck high or stuck low regardless of input changes. Causes: internal latch-up (especially in CMOS), output driver failure, or a short on the output trace to the power rail or ground. Isolate by switching off, removing the IC from its socket (if socketed) or lifting its output pin, then switching on and checking whether the line is still stuck
 - **Bus contention:** Two or more outputs driving the same bus line to different states simultaneously. Symptoms: supply current spikes, output voltage at an intermediate level (not valid high or valid low), and the IC runs hot. Common cause: a bus driver's enable line is stuck active when it should be tri-stated
 - **Supply issues:** TTL logic is sensitive to supply voltage — below 4.75 V, logic levels become marginal. Decoupling capacitor failure (dried electrolytics, cracked ceramics) causes local supply voltage sags on clock edges, producing intermittent logic errors that are difficult to catch without a scope
 
@@ -45,12 +45,12 @@ Boards combining analog and digital sections (common from the 1980s onward).
 
 ## Tips
 
-- **On socketed ICs, remove and reseat the IC before condemning it** — oxidized socket contacts are a common cause of intermittent logic failures, and reseating wipes the contact surfaces
+- **On socketed ICs, switch off, then remove and reseat the IC before condemning it** — pulling an IC with power on can destroy it and its neighbors. Oxidized socket contacts are a common cause of intermittent logic failures, and reseating wipes the contact surfaces
 
 ## Caveats
 
 - **A "failed" IC identified by symptom matching may actually be a victim of an upstream fault** — a regulator that oscillates because of a bad output capacitor will cause logic errors throughout the board, and replacing the logic ICs does not fix the root cause
-- **Replacing carbon composition resistors with modern metal film types changes the circuit's noise characteristics** — carbon comp resistors generate more thermal noise, and the lower noise of metal film replacements may reveal oscillation or interference problems that were previously masked
+- **Replacing carbon composition resistors with modern metal film types changes the circuit's noise characteristics** — thermal noise is the same for any resistor of the same value and temperature, but carbon comp resistors add excess noise when DC flows through them. Metal film is normally an improvement. The real risk is in surge duty, where carbon comp withstands pulses that destroy a film resistor of the same wattage
 
 ## In Practice
 

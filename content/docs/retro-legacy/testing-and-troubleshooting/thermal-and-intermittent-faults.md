@@ -2,15 +2,18 @@
 title: "Thermal & Intermittent Faults"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Thermal & Intermittent Faults
 
 Faults that appear or disappear with temperature are common in legacy equipment and notoriously difficult to isolate because the board works fine on the bench until it warms up (or cools down).
+
+> [!WARNING]
+> **These tests are done with the power on.** Use insulated tools, keep hands off the board, and leave boards with mains or high voltage on them to someone trained for it. Some freeze sprays are [highly flammable](https://en.wikipedia.org/wiki/Freeze_spray): read the can, use only a non-flammable type on powered equipment, ventilate, and wear eye protection and gloves, because the spray causes frostbite.
 
 ## Temperature-Dependent Failures
 
@@ -20,7 +23,7 @@ Faults that appear or disappear with temperature are common in legacy equipment 
 ## Intermittent Connections
 
 - **Tap test:** While the circuit is powered and monitored (on a scope, with a meter, or by observing the output), gently tap the board, components, and connectors with an insulated tool. A fault that appears on tap indicates a cracked solder joint, fractured trace, or intermittent connector contact in the area being tapped
-- **Flex test:** Gently flex the board while monitoring. A crack in a trace or solder joint that is invisible under magnification may open when the board flexes
+- **Flex test:** Gently flex the board with an insulated tool while monitoring. A crack in a trace or solder joint that is invisible under magnification may open when the board flexes
 
 ## Monitoring for Intermittent Dropout
 

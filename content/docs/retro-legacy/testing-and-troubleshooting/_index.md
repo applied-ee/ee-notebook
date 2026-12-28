@@ -3,17 +3,17 @@ title: "Testing & Troubleshooting"
 weight: 65
 bookCollapseSection: true
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Testing & Troubleshooting
 
 Finding the fault in a legacy board is a different discipline than fixing it. [Aging, Drift, and Failure Modes]({{< relref "../aging-drift-and-failure-modes" >}}) covers what goes wrong over time; [Repair, Substitution, and Reverse Engineering]({{< relref "../repair-substitution-and-reverse-engineering" >}}) covers executing the fix. This page sits between them: the diagnostic process of isolating what has actually failed on a specific board.
 
-The scope here is solid-state equipment from roughly the 1960s onward — transistorized and IC-based designs. Tube and valve troubleshooting is a different discipline with different safety concerns (high voltage, high impedance, different failure signatures) and is out of scope. For general debugging methodology that applies to any era, see [Debugging, Failure & Repair]({{< relref "/docs/debugging" >}}).
+The scope here is solid-state equipment from roughly the 1960s onward — transistorized and IC-based designs. Tube and valve troubleshooting is a different discipline with different safety concerns (high voltage on most of the circuit, high impedance, different failure signatures) and is out of scope. Solid-state equipment is not free of dangerous voltage either: mains primaries, switching supplies with 170–325 V on their input capacitors, and CRT circuits all need the same care. For general debugging methodology that applies to any era, see [Debugging, Failure & Repair]({{< relref "/docs/debugging" >}}).
 
 What makes legacy troubleshooting distinct: no JTAG or firmware debug port, limited or nonexistent test points, often no schematic, components that have drifted from spec over decades, and replacement parts that may no longer exist. The diagnostic approach must account for all of this.
 
