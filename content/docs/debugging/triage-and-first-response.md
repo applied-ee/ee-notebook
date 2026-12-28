@@ -2,10 +2,10 @@
 title: "Failure Triage & First Response"
 weight: 10
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass, by reasoning only. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Failure Triage & First Response
@@ -21,8 +21,11 @@ Always the first step. Do this before powering anything on (or immediately after
 | **Look** | Charred components, bulging capacitors, cracked packages, discolored PCB, solder bridges, missing parts, bent pins, loose wires |
 | **Smell** | Burnt electronics (unmistakable), hot plastic, ozone (arcing), chemical smell from leaking electrolytic |
 | **Listen** | Clicking relays, buzzing transformers, high-pitched whine from oscillation, silence where fan noise is expected |
-| **Touch** | Hot components (power off first!), loose connectors, cracked solder joints detectable by feel, board flex |
+| **Touch** | Unplug and discharge first. Then: hot components, loose connectors, cracked solder joints detectable by feel, board flex |
 | **Context** | What changed? New firmware? New power supply? Was it dropped? Different environment? |
+
+> [!WARNING]
+> **Switched off is not safe to touch.** Mains equipment has live parts until it is unplugged, and its capacitors can hold a lethal charge afterwards. Discharge them and measure before touching anything. If the circuit has to be running to tap or flex something, use an insulated stick, not fingers.
 
 If something looks burnt or smells burnt, don't power it up again until the cause is understood. A visual fault is a gift — it tells exactly where to start.
 

@@ -3,17 +3,17 @@ title: "Verification After Repair"
 weight: 60
 bookCollapseSection: true
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass, by reasoning only. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Verification After Repair
 
 Replacing the faulty component is only half the job. The repair isn't done until the circuit is confirmed working correctly — and confirmed not to have introduced new problems.
 
-This page covers the general verification framework. For device-specific verification plans — full checklists tailored to a particular type of DUT — see the sub-pages below.
+This page covers the general verification framework.
 
 ## Before Power-Up
 
@@ -34,6 +34,10 @@ A current-limited bench supply is ideal for the first power-up after repair.
 3. Power on and watch the current reading
 4. If current spikes to the limit immediately, power off — something is still shorted or drawing excessive current
 5. If current is normal, proceed to functional testing
+
+If a switching supply never starts, the limit may be too low rather than the board bad: these draw a brief extra current at startup. Raise the limit in small steps while watching the reading.
+
+**Mains equipment** can't run from a bench supply. Close it up as far as possible and use a [Dim Bulb Tester]({{< relref "/docs/debugging/tools-and-fixtures/dim-bulb-tester" >}}) for the first power-up. It limits fault current but doesn't protect against shock.
 
 This simple step prevents a cascade failure where a botched repair destroys additional components on the first power-up.
 

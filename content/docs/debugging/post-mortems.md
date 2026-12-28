@@ -2,10 +2,10 @@
 title: "Post-Mortems & Lessons Learned"
 weight: 70
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Post-Mortems & Lessons Learned
@@ -101,7 +101,8 @@ Current draw 92 mA (matches expected). Ran for 4 hours on bench.
 ### Lesson
 When a rail is low under load, scope it before investigating
 downstream. Oscillation from bad output caps is common on LDOs
-and always presents as "voltage too low."
+and often shows on a DMM as "voltage too low." It can
+also read high, or look normal.
 ```
 
 ## Building a Pattern Library

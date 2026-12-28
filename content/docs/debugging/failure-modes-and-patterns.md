@@ -2,10 +2,10 @@
 title: "Common Failure Modes & Patterns"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Common Failure Modes & Patterns
@@ -30,7 +30,7 @@ The circuit works when cold and fails when hot (or vice versa). Temperature-depe
 
 **Common culprits:**
 - Solder joints with hairline cracks — expansion breaks contact, contraction restores it
-- Electrolytic capacitors with rising ESR — worse when hot
+- Electrolytic capacitors with rising ESR — worse when cold. ESR falls as the electrolyte warms, so a worn capacitor often fails on a cold start and then recovers. Heat does the long-term damage, by drying it out
 - Transistors with gain that shifts with temperature — biasing goes wrong
 - Crystal oscillators that shift frequency outside the tolerance window
 
@@ -39,7 +39,7 @@ The circuit works when cold and fails when hot (or vice versa). Temperature-depe
 - Freeze spray on suspected components — if the circuit starts working when a specific component is frozen, that component is the suspect
 - Let the board warm up naturally and monitor for when the failure appears — note which components are hottest at that moment
 
-**Caution:** Heat guns can damage components. Use low settings, keep moving, and don't heat anything that can't be replaced.
+**Caution:** This means working on a running circuit, so use it only on low-voltage equipment, or stay clear of the mains side. Heat guns can damage components. Use low settings, keep moving, and don't heat anything that can't be replaced.
 
 ## Ground Problems
 
@@ -109,7 +109,7 @@ Given a symptom, start with the most common cause and the quickest measurement t
 | Symptom | First Suspect | First Measurement |
 |---------|---------------|-------------------|
 | Board completely dead | No power, blown fuse, shorted rail | Check input voltage, measure current draw |
-| Works then dies after seconds | Thermal shutdown, overcurrent, short | Feel for hot components, measure current |
+| Works then dies after seconds | Thermal shutdown, overcurrent, short | Look for hot components, by thermal camera or IR thermometer; measure current |
 | Random resets / crashes | Power rail dip under load, brownout | Scope the supply rail during the fault |
 | Communication errors (I2C/SPI) | Power, missing pull-ups, signal integrity | Check power first, then check signal levels |
 | Signal present but distorted | Wrong bias point, clipping, oscillation | Scope the signal path stage by stage |
@@ -117,7 +117,10 @@ Given a symptom, start with the most common cause and the quickest measurement t
 | Intermittent, temperature-dependent | Marginal component, cracked joint | Heat/freeze individual components |
 | Works on bench, fails in enclosure | Thermal, grounding, EMI | Temperature monitoring, ground integrity |
 | Audio hum / video bars | Ground loop, power supply ripple | Measure ground-to-ground voltage, scope supply |
-| Consumes too much current | Shorted component, latch-up, oscillation | Current draw, thermal imaging / touch test |
+| Consumes too much current | Shorted component, latch-up, oscillation | Current draw, thermal imaging |
+
+> [!WARNING]
+> **Don't check for heat by touch in mains equipment.** Heatsinks, transistor tabs, and transformer cores can be live. Touch is only for low-voltage circuits, and even there a shorted part can burn a finger. See [Can I Probe This Safely?]({{< relref "/docs/measurement/safety-high-energy/can-i-probe-safely" >}}).
 
 ## In Practice
 

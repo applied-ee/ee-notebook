@@ -2,10 +2,10 @@
 title: "Field Failure Modes by Component"
 weight: 40
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass, by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Field Failure Modes by Component
@@ -21,7 +21,7 @@ The most failure-prone passive component. Electrolytics have a liquid electrolyt
 | Increased ripple on a DC rail | ESR rise from dry-out | ESR meter — compare to published specs | Replace the cap |
 | Decoupling degraded, downstream IC misbehaving | ESR rise or capacitance loss | ESR meter or substitution test | Replace and retest the downstream circuit |
 | Rail drops to zero or fuse blows | Shorted cap (dielectric breakdown) | Remove cap, check if short clears | Replace; check for overvoltage cause |
-| Brown/orange residue on PCB near cap | Leaking electrolyte | Visual — it's leaking | Replace cap, clean residue (it's corrosive), inspect nearby traces |
+| Brown/orange residue on PCB near cap | Leaking electrolyte, or just glue | Tan or brown adhesive is often used to hold large caps and looks similar. Check whether it comes from the cap's seal, and measure ESR | Replace cap, clean residue (it's corrosive), inspect nearby traces |
 
 **Visual signs:** Bulging top vent, leaking residue, discolored PCB underneath, cap sitting crooked (pushed up by internal pressure).
 

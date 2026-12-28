@@ -2,10 +2,10 @@
 title: "Diagnosing Magnetics on the Bench"
 weight: 46
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Diagnosing Magnetics on the Bench
@@ -30,7 +30,7 @@ The oscilloscope is the primary diagnostic tool for magnetics in switching circu
 
 - **Switch node voltage (flyback or forward converter):** After the switch turns off, a voltage spike appears above the reflected output voltage, followed by a damped oscillation. The spike amplitude and ring frequency indicate the leakage energy and the parasitic capacitance
 - **Healthy:** A small ring that damps in 2–4 cycles, with peak voltage well below the switch's rating
-- **Problematic:** Large ring amplitude approaching the switch's voltage rating, or a ring that doesn't damp (indicating insufficient snubber resistance)
+- **Problematic:** Large ring amplitude approaching the switch's voltage rating, or a ring that doesn't damp (a missing or badly matched snubber: the resistor should be close to the ringing circuit's own impedance, and the capacitor several times the parasitic capacitance)
 
 ### Transformer Saturation
 
@@ -39,7 +39,7 @@ The oscilloscope is the primary diagnostic tool for magnetics in switching circu
 
 ### Cross-Conduction / Shoot-Through
 
-Not strictly a magnetics problem, but it shows up in the magnetics waveforms. In a half-bridge or full-bridge converter, if both switches conduct simultaneously (dead-time too short, gate driver malfunction), the transformer sees a short circuit. Current spikes to the supply rail limit, and the transformer current waveform shows sharp, high-amplitude spikes at the switching transitions.
+Not strictly a magnetics problem, but it shows up in the magnetics waveforms. In a half-bridge or full-bridge converter, if both switches conduct simultaneously (dead-time too short, gate driver malfunction), the supply is shorted straight through the two switches. The current bypasses the transformer, so look for sharp spikes in the switch or input current, not in the transformer current. A push-pull converter is different: both switches on at once does short the transformer's primary, and the spikes show up there.
 
 ## Current Probe vs. Sense Resistor
 
@@ -53,10 +53,13 @@ Not strictly a magnetics problem, but it shows up in the magnetics waveforms. In
 ### Sense Resistor
 
 - A small resistor (1–50 milliohms) in series with the inductor
-- Measured with a differential probe or an oscilloscope referenced to one side of the resistor
-- Shows both DC and AC with full bandwidth
+- Measured with a differential probe. An ordinary scope probe works only if one side of the resistor is already at ground
+- Shows both DC and AC, up to the point where its own inductance takes over: about 1.6 MHz for 10 milliohms with 1 nH. Above that, fast edges show false spikes
 - Adds resistance and loss to the circuit — acceptable for diagnosis, not for production unless it's a designed-in current sense resistor
 - At milliohm values, PCB trace resistance and probe contact resistance can introduce significant errors. Kelvin (4-wire) connections help where possible
+
+> [!WARNING]
+> **A scope's ground clip is connected to earth.** Clipping it to one side of a sense resistor in series with an inductor can short the output or the switch node, and on the primary side of a mains supply the result can be explosive. See [Isolation or Differential]({{< relref "/docs/measurement/safety-high-energy/isolation-differential" >}}).
 
 ## Temperature as a Diagnostic
 
@@ -71,9 +74,9 @@ Not strictly a magnetics problem, but it shows up in the magnetics waveforms. In
 |---|---|
 | Core is warm, temperature rises with load | Normal copper loss (I²R). Check whether it stabilizes at an acceptable temperature |
 | Core is hot at light load or no load | Core loss is excessive — wrong core material for the frequency, or the component is being driven at too high a flux density |
-| Core gets hotter as frequency increases (same voltage) | Core loss is frequency-dependent and this core material isn't suited for the operating frequency |
-| Temperature increases over time without reaching equilibrium | Thermal runaway — losses are increasing with temperature faster than heat can escape. Ferrite saturation decreasing with temperature is the usual suspect |
-| One side of the core is hotter than the other | Asymmetric flux (DC bias in a push-pull converter), or a winding defect causing localized heating |
+| Core gets hotter as frequency increases (same voltage) | Suspect the winding first: skin and proximity effects raise its AC resistance. At a fixed voltage the flux swing falls as frequency rises, so core loss usually falls. If the core is still the hotter part, the material isn't suited to that frequency |
+| Temperature increases over time without reaching equilibrium | Thermal runaway — losses are increasing with temperature faster than heat can escape. Usual suspects: saturation flux falling as the ferrite heats, and copper resistance rising. Core loss joins in only above its minimum, around 100°C for a common power ferrite (N87); below that it falls as the core warms |
+| One side of the core is hotter than the other | A winding defect, a crack or uneven gap, uneven airflow, or a hot neighbor. The same flux passes through the whole core, so DC bias in a push-pull shows up as one hot switch instead |
 
 ### IR Thermometer Limitations
 
@@ -134,7 +137,7 @@ When a scope or LCR meter isn't available:
 
 - **Continuity check:** A DMM in resistance mode confirms the winding isn't open. Compare resistance of suspect windings to known-good ones or to the datasheet DCR
 - **Ring test:** For simple inductors, a ring tester applies a pulse to the inductor and shows the ringing on a scope (or through a piezo speaker). A healthy inductor rings cleanly; a shorted turn damps the ring quickly. This is a common ham radio technique for checking toroidal cores
-- **Touch test:** If the component is too hot to touch (above ~60°C), something may be wrong — or the design runs hot by intention. Comparing to a known-good board helps if available
+- **Touch test (low-voltage circuits only):** In a mains supply, the core and heatsinks can be live, so use an IR thermometer or thermal camera. On a low-voltage board, if the component is too hot to touch (above ~60°C), something may be wrong — or the design runs hot by intention. Comparing to a known-good board helps if available
 - **Listen:** Audible noise from an inductor or transformer that wasn't there before suggests a mechanical change (loose winding, cracked core) or an operating condition change (different load, different frequency)
 
 ## Caveats
@@ -147,4 +150,4 @@ When a scope or LCR meter isn't available:
 
 ## In Practice
 
-- **A switching regulator that drops out of regulation at a current well below its rated maximum** often indicates inductor saturation — the inductor's effective inductance collapses when the current exceeds its saturation rating, and the regulator can no longer maintain the necessary energy storage per cycle. The IC's current limit hasn't been reached; the inductor's physics has been exceeded.
+- **A switching regulator that drops out of regulation at a current well below its rated maximum** often indicates inductor saturation — the inductor's effective inductance collapses when the current exceeds its saturation rating, and the regulator can no longer maintain the necessary energy storage per cycle. The average current is still below the rating, but saturation makes the current spike at the end of each cycle, and that spike trips the IC's peak current limit early.

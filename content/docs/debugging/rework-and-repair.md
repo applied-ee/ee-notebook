@@ -2,15 +2,18 @@
 title: "Rework & Repair Techniques"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Rework & Repair Techniques
 
 Once the faulty component is identified, the next step is removing it and installing a replacement without damaging the board. Rework is a manual skill — reading about it helps, but practice on scrap boards is essential.
+
+> [!WARNING]
+> **Remove all power before soldering.** Unplug the mains, disconnect batteries, and discharge the capacitors, then measure to confirm. A grounded iron touching a live board can short it to earth, and a charged mains capacitor can kill. See [Can I Probe This Safely?]({{< relref "/docs/measurement/safety-high-energy/can-i-probe-safely" >}}).
 
 ## Through-Hole Desoldering
 
@@ -49,7 +52,7 @@ Through-hole pads and traces are bonded to the board with adhesive and copper pl
 
 - **Don't pry** components out. If it's not free, remove more solder
 - **Limit heat time** — a few seconds per pad. If it's not working, let the board cool and try again
-- **If a pad lifts**, it can sometimes be glued back with cyanoacrylate (super glue) and re-soldered carefully. If the trace is broken, a jumper wire is needed
+- **If a pad lifts**, it can sometimes be glued back with heat-resistant two-part epoxy and re-soldered carefully once cured. Super glue (cyanoacrylate) is a poor choice: one common grade keeps only about a third of its strength at 140°C, and soldering is far hotter, which also drives off irritating fumes. If the trace is broken, a jumper wire is needed
 
 ## SMD Replacement
 
@@ -115,7 +118,7 @@ When a pad lifts or a trace breaks, the electrical connection needs to be restor
 ### Pad Repair
 
 If a through-hole pad has lifted but the trace is intact:
-1. Glue the pad back to the board with cyanoacrylate
+1. Glue the pad back to the board with heat-resistant two-part epoxy, hold it flat, and let it cure fully
 2. Re-solder carefully with minimal heat
 3. If the pad is gone entirely, solder the component lead directly to the trace (scrape to expose copper first)
 
