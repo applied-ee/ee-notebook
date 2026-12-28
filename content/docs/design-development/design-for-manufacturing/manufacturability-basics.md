@@ -2,10 +2,10 @@
 title: "Manufacturability Basics"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Manufacturability Basics
@@ -44,7 +44,7 @@ Some mistakes show up repeatedly in designs headed for their first fabrication r
 - **Traces too close to board edges.** Routing traces right up to the board outline, where they'll be damaged by the routing bit during depanelization.
 - **Vias in pads without specification for fill.** A via placed in a component pad will wick solder away from the joint during reflow, creating a void or a dry joint. Via-in-pad is a valid technique, but only when the vias are filled and planarized — which costs extra and must be specified.
 - **Components too close for rework.** Placing a 0402 capacitor right next to a QFP lead means neither one can be reworked without disturbing the other. Design for the possibility of rework, not just initial assembly.
-- **Acid traps.** Acute-angle copper features where etchant can pool, under-etching the copper. Most modern fabs handle this, but it's still flagged in DFM checks and worth avoiding.
+- **Acid traps.** Acute-angle copper features where etchant can pool and keep eating at the copper, thinning a trace or cutting it open. Most modern fabs handle this, but it's still flagged in DFM checks and worth avoiding.
 
 ## The DFM Check
 
