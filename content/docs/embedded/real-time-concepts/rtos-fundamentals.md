@@ -2,10 +2,10 @@
 title: "RTOS Fundamentals"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # RTOS Fundamentals
@@ -46,7 +46,7 @@ The task blocks on `wait_for_timer_signal()`, which releases the CPU to lower-pr
 
 When the scheduler switches from one task to another, it must save the current task's CPU registers and stack pointer, then load the next task's saved registers and stack pointer. This is a context switch, and it costs both time and space.
 
-On a Cortex-M4, a context switch typically takes 2-10 us depending on the RTOS and whether the FPU context is saved (FPU registers are large -- 32 single-precision registers). This is not free. A system that context-switches thousands of times per second is spending meaningful CPU time just on housekeeping.
+On a Cortex-M4, the switch itself takes on the order of 100 cycles (FreeRTOS quotes 84 on a Cortex-M3), or about 1 us at 100 MHz. Counting the interrupt and the RTOS call that triggers it, a few microseconds from event to running task is realistic. It depends on the RTOS and whether the FPU context is saved (FPU registers are large -- 32 single-precision registers). This is not free. A system that context-switches thousands of times per second is spending meaningful CPU time just on housekeeping.
 
 Each task's stack must be large enough for its deepest call chain plus the context saved during a switch. Stack overflows in RTOS tasks are a common and dangerous failure mode -- the task silently corrupts adjacent memory, often another task's stack. FreeRTOS has a stack overflow detection hook, but it only catches some cases. The safe approach is generous stack sizes during development, trimmed only after profiling.
 
@@ -68,7 +68,7 @@ Most RTOSes provide the same core primitives, though naming varies:
 - **Mutexes** -- mutual exclusion for shared resources. A task acquires the mutex, accesses the resource, and releases it. Mutexes support priority inheritance (see {{< relref "concurrency-and-shared-resources" >}}). ISRs cannot use mutexes because ISRs cannot block
 - **Queues** -- thread-safe message passing. A producer puts data into the queue; a consumer takes it out. The queue handles all synchronization internally. This is often the cleanest way to pass data between tasks or from ISRs to tasks
 - **Event flags (event groups)** -- waiting for combinations of events. A task can block until any or all of a set of flags are set. Useful when a task must synchronize with multiple sources
-- **Software timers** -- deferred execution. The RTOS calls a callback after a delay or at a periodic rate. These run in the context of a timer service task, not an ISR, so they can use blocking API calls
+- **Software timers** -- deferred execution. The RTOS calls a callback after a delay or at a periodic rate. These run in the context of a timer service task, not an ISR, so they can call normal API functions, but they must never block: all software timers share that one task, and a callback that waits holds up every other timer
 
 ## Memory Overhead
 
@@ -98,7 +98,7 @@ On a 64 KB SRAM MCU, this is comfortable. On a 16 KB SRAM MCU, five tasks with 1
 
 **Zephyr** is a more ambitious project -- closer to a full embedded OS than a minimal kernel. It includes a device tree model, a driver framework, networking stacks, Bluetooth, and a build system (west + CMake). The learning curve is steeper, but the payoff is a richer ecosystem. Zephyr is what comes next when FreeRTOS feels too bare.
 
-**ThreadX** (now Azure RTOS), **ChibiOS**, **RT-Thread**, and **NuttX** fill various niches. ChibiOS has very fast context switching and a strong STM32 HAL. NuttX targets POSIX compatibility. ThreadX is known for safety certifications.
+**ThreadX** (called Azure RTOS for a few years, now the open-source Eclipse ThreadX), **ChibiOS**, **RT-Thread**, and **NuttX** fill various niches. ChibiOS has very fast context switching and a strong STM32 HAL. NuttX targets POSIX compatibility. ThreadX is known for safety certifications.
 
 ## Bare-Metal to RTOS Transition
 
