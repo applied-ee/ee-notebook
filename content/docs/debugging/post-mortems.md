@@ -61,11 +61,13 @@ you'll check first if you see this symptom again.
 
 ### Example
 
+An invented case, to show the template filled in:
+
 ```
 ## LDO output low under load
 
 **Date:** 2025-03-15
-**Board/Circuit:** Custom sensor board, 3.3 V rail (AMS1117-3.3)
+**Board/Circuit:** Custom sensor board, 3.3 V rail (LM1117-3.3)
 
 ### Symptom
 3.3 V rail reads 2.1 V when processor and sensors are powered.
@@ -75,16 +77,16 @@ Rail reads 3.3 V with processor held in reset.
 Stopped working (board was functional for ~6 months)
 
 ### Root Cause
-C12 (22 µF electrolytic on LDO output) had ESR of 15 Ω.
-LDO requires < 0.5 Ω ESR for stability. LDO was oscillating,
+C12 (22 µF electrolytic on LDO output) had dried out: 3 µF,
+ESR 45 Ω. LDO requires at least 10 µF and 0.3–22 Ω ESR. LDO was oscillating,
 causing effective voltage drop and excessive current draw.
 
 ### How Found
 1. Measured rail voltage — 2.1 V. Suspected overcurrent
 2. Measured current — 180 mA (expected ~90 mA). Confirmed overcurrent
 3. Scoped the rail — saw 800 mVpp oscillation at ~45 kHz
-4. Checked LDO datasheet — output cap ESR requirement: 0.1–0.5 Ω
-5. Measured C12 ESR — 15 Ω. Bad cap
+4. Checked LDO datasheet — output cap 10 µF minimum, ESR 0.3–22 Ω
+5. Measured C12 — 3 µF, ESR 45 Ω. Bad cap
 
 ### What Fooled Me
 Initially suspected the processor was latched up and drawing
@@ -92,7 +94,7 @@ excess current. Spent 20 minutes investigating the processor
 before scoping the rail. Should have scoped first.
 
 ### Fix
-Replaced C12 with new 22 µF electrolytic. ESR measured 0.15 Ω.
+Replaced C12 with new 22 µF electrolytic. ESR measured 1.2 Ω.
 
 ### Verification
 Rail stable at 3.28 V under load. No oscillation visible on scope.
