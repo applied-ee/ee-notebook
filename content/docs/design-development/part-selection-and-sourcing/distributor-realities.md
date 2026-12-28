@@ -2,10 +2,10 @@
 title: "Distributor Realities"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Distributor Realities
@@ -48,7 +48,7 @@ The major global authorized distributors each have different strengths:
 
 Not all parts are sold in single-unit quantities. Some components, especially those from smaller manufacturers or in specialized packages, have minimum order quantities (MOQ) that can be barriers for prototype work.
 
-**Cut tape** is the prototype designer's friend. Most major distributors will cut standard-length tape (typically 7-inch reels hold 5,000 0402 resistors) into shorter strips, selling as few as 1 or 10 pieces. The per-unit price is higher than reel quantity, but the total cost is manageable.
+**Cut tape** is the prototype designer's friend. Most major distributors will cut standard-length tape (a 7-inch reel typically holds 10,000 parts in 0402, or 5,000 resistors in 0603) into shorter strips, selling as few as 1 or 10 pieces. The per-unit price is higher than reel quantity, but the total cost is manageable.
 
 **Full reels only.** Some parts are available only in full reels — 1,000, 3,000, 5,000, or more units. This is common for less popular parts, newer parts with limited distribution, and parts from manufacturers who don't support small-quantity distribution. If only 10 pieces are needed and the MOQ is 3,000, the options are: buy the full reel (expensive for a prototype), find a different part, or check if a different distributor offers cut tape.
 
@@ -98,7 +98,7 @@ When using a broker:
 - Request a Certificate of Conformance (CoC) documenting the parts' origin
 - Require lot and date code traceability
 - Consider independent testing by a third-party lab (visual inspection, X-ray, decapsulation, electrical test)
-- Use only reputable brokers who are members of industry associations (ERAI, GIDEP)
+- Use only reputable brokers who screen their stock for counterfeits; ERAI membership is a useful sign, and ERAI and GIDEP (a US government and industry data exchange) both publish counterfeit alerts
 - For high-reliability applications, perform incoming inspection on every lot
 
 ## Tips

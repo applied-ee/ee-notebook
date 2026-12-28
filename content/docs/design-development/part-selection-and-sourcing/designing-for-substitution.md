@@ -2,10 +2,10 @@
 title: "Designing for Substitution"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Designing for Substitution
@@ -36,7 +36,7 @@ The tradeoff: generic packages sometimes mean accepting larger size, higher cost
 
 Power supply design is one of the most impactful areas for substitution-friendly design, because voltage regulators are among the most commonly affected by supply shortages.
 
-**Adjustable regulators with external feedback resistors** are inherently more flexible than fixed-output regulators. A fixed 3.3V regulator is a specific part number. An adjustable regulator set to 3.3V by external resistors can be substituted with any adjustable regulator in the same package and topology — the output voltage is set by external components, not the IC's internal reference divider.
+**Adjustable regulators with external feedback resistors** are inherently more flexible than fixed-output regulators. A fixed 3.3V regulator is a specific part number. An adjustable regulator set to 3.3V by external resistors can be substituted with another adjustable regulator that has the same pinout and topology. Check the reference voltage as well: if it differs (0.6V instead of 0.8V, say), the same resistors give a different output, so the feedback resistors must change with the part.
 
 This doesn't mean adjustable regulators are always better. Fixed regulators are simpler (fewer external components, no resistor tolerance to worry about), and for common voltages (1.8V, 2.5V, 3.3V, 5V) fixed parts are widely available from many manufacturers. But for less common voltages or when supply resilience is critical, the adjustable approach provides flexibility.
 

@@ -2,10 +2,10 @@
 title: "Parametric Search Pitfalls"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Parametric Search Pitfalls
@@ -54,7 +54,7 @@ When a parametric database shows "output current: 500 mA," that number was measu
 
 This is especially treacherous for:
 
-**Linear regulators.** The maximum output current depends on the thermal environment and the input-output voltage differential. A regulator rated for 1A might only handle 300 mA in a given application because of the higher dropout voltage and limited PCB thermal dissipation.
+**Linear regulators.** The maximum output current depends on the thermal environment and the input-output voltage differential. A regulator rated for 1A might only handle 300 mA in a given application because of a large input-to-output voltage difference and limited PCB thermal dissipation.
 
 **Power MOSFETs.** The on-resistance specified at 25 degrees Celsius is lower than the on-resistance at the actual operating temperature. The current rating assumes specific thermal conditions that may not match the board.
 

@@ -2,10 +2,10 @@
 title: "Lifecycle Status: Active, NRND & EOL"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # Lifecycle Status: Active, NRND & EOL

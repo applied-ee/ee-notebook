@@ -2,10 +2,10 @@
 title: "Second-Source Strategies"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Second-Source Strategies
@@ -26,8 +26,8 @@ The easiest form of second-sourcing: a part from a different manufacturer with t
 
 Pin-compatible alternatives are common in certain component categories:
 
-- **Op-amps.** Many standard op-amp configurations (single in SOT-23-5, dual in SOIC-8, quad in TSSOP-14) follow industry-standard pinouts. A TI OPAx340 can often be substituted with an Analog Devices AD8601 or a Microchip MCP6001, assuming the electrical parameters are compatible.
-- **Voltage regulators.** Common fixed-output LDOs in SOT-23-5 or SOT-223 often share pinouts across manufacturers. The TI TLV1117 and ON Semi NCV1117 are pin-compatible 1.117V LDOs from different manufacturers.
+- **Op-amps.** Many standard op-amp configurations (single in SOT-23-5, dual in SOIC-8, quad in TSSOP-14) follow industry-standard pinouts. A TI OPAx340 can often be substituted with an Analog Devices AD8601 assuming the electrical parameters are compatible. A Microchip MCP6001 shares the pinout too, but with only 1 MHz of bandwidth it can replace them only for slow signals.
+- **Voltage regulators.** Common fixed-output LDOs in SOT-23-5 or SOT-223 often share pinouts across manufacturers. The TI TLV1117 and ON Semi NCV1117 are pin-compatible LDOs from different manufacturers. (1117 is just the part number: the reference is 1.25V, and there are adjustable and fixed-output versions, so match the voltage suffix.)
 - **Logic ICs.** The 74-series logic family has been second-sourced since its inception. TI SN74, NXP 74, Nexperia 74, and ON Semi MC74 parts are typically pin-compatible and spec-compatible.
 - **Passive components.** Most resistors, capacitors, and inductors in standard packages (0402, 0603, 0805) are interchangeable across manufacturers, with the caveat that electrical characteristics (ESR, temperature coefficient, voltage derating) may differ.
 
