@@ -2,10 +2,10 @@
 title: "Thyristors & Latching Devices"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Thyristors & Latching Devices
@@ -13,6 +13,9 @@ review:
 Thyristors are a family of semiconductor devices that latch — once triggered on, they stay on until current drops below a minimum holding value. This is fundamentally different from transistors, which require continuous control input. A BJT or MOSFET turns off when the drive signal is removed. A thyristor ignores the gate until the current through it falls low enough to unlatch.
 
 This latching behavior makes thyristors natural fits for AC power control, where the current crosses zero every half-cycle and the device resets itself. It also makes them dangerous in DC circuits — once triggered, they stay on until power is removed or the current is otherwise forced below the holding threshold.
+
+> [!WARNING]
+> **In a mains circuit, everything around an SCR or triac is at mains voltage.** That includes the gate, the DIAC, and the timing parts and potentiometer. The metal tab is usually connected to MT2 (or the anode), so the heatsink is live too, unless the part is an insulated type. And an "off" triac is not a disconnect: it leaks, its snubber leaks more, and it can fail short. Unplug and measure before touching the circuit or the load. See [Can I Probe This Safely?]({{< relref "/docs/measurement/safety-high-energy/can-i-probe-safely" >}}).
 
 ## The PNPN Structure
 
@@ -33,7 +36,7 @@ The SCR is the basic thyristor: three terminals (anode, cathode, gate), conducts
 
 A short current pulse into the gate is all that's needed. The gate does not need to be driven continuously — once latched, the gate is irrelevant. This is both the SCR's advantage (simple drive, low control power) and its limitation (it can be turned on but not off with the gate).
 
-Gate sensitivity varies with temperature. Cold SCRs need more gate current to trigger. Some sensitive-gate SCRs trigger with microamps, which means noise on the gate can cause false triggering. A resistor from gate to cathode (typically 100 Ω to 1 kΩ) shunts noise and improves noise immunity.
+Gate sensitivity varies with temperature. Cold SCRs need more gate current to trigger. Some sensitive-gate SCRs trigger with microamps, which means noise on the gate can cause false triggering. A resistor from gate to cathode (typically 1 kΩ for a sensitive-gate part) shunts noise and improves noise immunity.
 
 ### Turn-Off (Commutation)
 
@@ -75,7 +78,7 @@ Triacs have a critical limitation that SCRs don't: they must turn off and re-tri
 
 When the triac turns off at the current zero crossing, the full line voltage (which is near its peak due to the phase shift) appears across the device. If the voltage rises too fast (exceeds the dV/dt rating), the triac re-triggers immediately without a gate signal. This is called **dV/dt retriggering** or **commutation failure** and causes loss of control — the triac conducts full cycles regardless of the gate timing.
 
-The fix is a **snubber network** — typically a series RC (100 Ω, 100 nF is a common starting point) across the triac. The snubber limits the rate of voltage rise after commutation. For highly inductive loads, sometimes an SCR pair is preferred over a triac because SCRs have a full half-cycle to recover.
+The fix is a **snubber network** — typically a series RC (100 Ω, 100 nF is a common starting point) across the triac. On mains, the capacitor must be an X2 safety type, and the resistor must handle the voltage and the pulses. The snubber also passes current while the triac is off: about 5 mA at 120 V, 60 Hz with 100 nF. The snubber limits the rate of voltage rise after commutation. For highly inductive loads, sometimes an SCR pair is preferred over a triac because SCRs have a full half-cycle to recover.
 
 ### Common Applications
 
@@ -122,7 +125,7 @@ In power electronics, IGBTs and MOSFETs have largely replaced thyristors for new
 ## Tips
 
 - Always use a snubber with triacs driving inductive loads
-- Add a gate-cathode resistor (100 Ω - 1 kΩ) to improve noise immunity on sensitive-gate SCRs
+- Add a gate-cathode resistor (about 1 kΩ) to improve noise immunity on sensitive-gate SCRs. Much lower, and it steals the trigger current: 100 Ω takes 7 mA, while these parts trigger at 200 µA or less
 - For DC applications requiring turn-off capability, use MOSFETs or IGBTs instead of thyristors
 
 ## Caveats
