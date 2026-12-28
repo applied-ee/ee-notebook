@@ -2,10 +2,10 @@
 title: "Designing for Debuggability"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Designing for Debuggability
@@ -30,11 +30,11 @@ Critical signals that warrant test points:
 - **Status and control signals** — reset, enable, power-good, fault, lock-detect. These binary signals report subsystem state and can be observed with a logic probe or a single oscilloscope channel.
 - **Communication buses** — at both ends of each bus segment. A clean signal at the transmitter and a corrupted signal at the receiver localizes the problem to the interconnect.
 
-Test points should be placed on the top side of the PCB where they're physically accessible after assembly. Test points on the bottom side, under other boards, or behind connectors are functionally useless.
+Test points should be placed on the top side of the PCB where they're physically accessible after assembly. Test points under other boards or behind connectors are functionally useless. Bottom-side test points are hard to reach once the board is mounted, but production test fixtures usually probe from that side, so a board that will be built in volume may need both.
 
 ### Isolation Points
 
-The ability to disconnect one part of the circuit from another without soldering is invaluable during debugging. Common isolation mechanisms:
+The ability to disconnect one part of the circuit from another without cutting traces is invaluable during debugging. Common isolation mechanisms:
 
 **Zero-ohm resistors and solder jumpers** in series with signal paths allow a connection to be broken by removing a component. Placing a zero-ohm resistor between a clock source and its destination allows the clock to be measured (or replaced) without modifying the circuit.
 
@@ -76,9 +76,9 @@ The ability to break a signal chain at defined points allows bisection — testi
 
 Each break point should include a test point on each side and, ideally, an isolation mechanism (zero-ohm resistor, solder jumper, or DNP option). With these in place, the signal chain can be verified stage by stage — injecting a known signal at one stage's input and verifying the expected output — without relying on all upstream and downstream stages being functional.
 
-### Ground Isolation
+### Ground Test Points
 
-Separate ground regions for analog and digital circuits, connected at a defined single point, allow ground coupling to be diagnosed. If the analog ground and digital ground have separate test points, the voltage difference between them can be measured — directly revealing ground shift that would otherwise appear as mysterious noise on the analog signals.
+Ground test points in both the analog and the digital area allow ground coupling to be diagnosed. The voltage difference between them can be measured — directly revealing ground shift that would otherwise appear as mysterious noise on the analog signals. This doesn't require splitting the plane. On most boards a solid plane is quieter, because a split forces return currents to detour (see [Grounding Strategy in Schematics]({{< relref "/docs/design-development/schematic-design/grounding-strategy-in-schematics" >}})).
 
 ## Fault Containment
 
@@ -100,7 +100,7 @@ Certain design choices, often made for cost or space reasons, make debugging sig
 
 **Eliminating test points for production cost.** Removing test points to reduce PCB size or assembly cost saves pennies per unit and costs hours per debug session. In low-volume designs, the math almost always favors keeping test points. In high-volume designs, consider a debug variant of the board with test points that production units omit.
 
-**Routing critical signals on inner layers only.** A signal that's entirely on inner PCB layers can't be probed without destructive access (via probing or drilling). Routing critical signals to surface layers at strategic points (even if the main routing is internal) provides probe access without compromising the routing.
+**Routing critical signals on inner layers only.** A signal that stays on inner PCB layers can only be probed at its vias, and not even there if the vias are blind, buried, or covered with solder mask. Routing critical signals to surface layers at strategic points (even if the main routing is internal) provides probe access without compromising the routing.
 
 ## Tips
 

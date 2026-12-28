@@ -2,10 +2,10 @@
 title: "Collapsed Subsystems"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Collapsed Subsystems
@@ -46,7 +46,7 @@ Not all collapsed subsystems hide the same amount of structure. The degree of co
 
 **Partially collapsed** — Some internal nodes are brought out to pins, giving limited visibility and adjustability. A voltage regulator with an exposed compensation pin allows the loop response to be adjusted externally. An op-amp with offset trim pins allows an internal parameter to be corrected. These partially collapsed designs give up some integration density in exchange for application flexibility.
 
-**Fully collapsed** — The subsystem is reduced to its essential interfaces: input, output, power, and perhaps enable or configuration pins. A fixed-voltage LDO regulator is fully collapsed — three pins, no adjustability, no internal visibility. The entire subsystem specification is determined by the silicon.
+**Fully collapsed** — The subsystem is reduced to its essential interfaces: input, output, power, and perhaps enable or configuration pins. A fixed-voltage LDO regulator is fully collapsed — three pins, no adjustability, no internal visibility. Almost the entire subsystem specification is determined by the silicon. The exceptions are the external capacitors, which many LDOs need for stability, and the heat path.
 
 **Over-collapsed** — The IC integrates so much that the resulting part serves only a narrow application. A power management IC (PMIC) designed for a specific processor integrates multiple regulators with specific voltage and sequencing requirements. If the processor changes, the PMIC is useless — the collapse was optimized for one configuration. Over-collapse trades generality for integration.
 
