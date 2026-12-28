@@ -2,10 +2,10 @@
 title: "Boolean Logic"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Boolean Logic
@@ -70,7 +70,7 @@ NAND is AND followed by NOT. NOR is OR followed by NOT. Either one alone can imp
 
 **Why this matters practically:** CMOS technology naturally produces NAND and NOR gates more efficiently than AND and OR. A 2-input NAND is 4 transistors. A 2-input AND is 6 transistors (NAND + inverter). Most digital logic is built from NAND and NOR at the transistor level, even when the schematic shows AND and OR symbols.
 
-NAND-only implementations are common in ASIC design and standard cell libraries. Any Boolean function can be converted to use only NAND gates, which simplifies manufacturing.
+Any Boolean function can be converted to use only NAND gates. That was a real advantage when boards were built from a few types of gate IC. Modern ASIC standard cell libraries contain hundreds of different cells, and synthesis picks whatever mix is smallest or fastest.
 
 ## Truth Tables and Boolean Expressions
 
@@ -205,7 +205,7 @@ De Morgan's theorem is why NAND and NOR gates can implement any function — by 
 
 A graphical simplification method for functions of up to 5-6 variables. The map arranges truth table entries in a grid where adjacent cells differ by exactly one variable (Gray code ordering). Groups of 1s in the map correspond to simplified product terms — larger groups mean simpler terms.
 
-Karnaugh maps are practical for manual simplification of small functions. For anything larger, synthesis tools use the Quine-McCluskey algorithm or other automated methods.
+Karnaugh maps are practical for manual simplification of small functions. For anything larger, software takes over. The Quine-McCluskey algorithm is exact, but its run time grows exponentially, so real synthesis tools use heuristic and multi-level methods.
 
 ## From Logic to Gates to Circuits
 
@@ -213,7 +213,7 @@ The path from a Boolean function to a physical circuit:
 
 1. **Specify the function** — Truth table or Boolean expression
 2. **Simplify** — Karnaugh map, algebraic manipulation, or tool-based optimization
-3. **Map to gates** — Choose gate types based on the target technology (NAND-only for ASIC, mixed for discrete)
+3. **Map to gates** — Choose gate types based on the target technology (library cells for ASIC, LUTs for FPGA, available gate ICs for discrete)
 4. **Implement** — Wire up physical gate ICs, synthesize into an FPGA, or lay out standard cells
 
 Each step introduces practical considerations: propagation delay through each gate level, fan-out limits on gate outputs, power consumption per gate, and the physical routing of signals on a PCB or within a chip.
@@ -222,7 +222,7 @@ Each step introduces practical considerations: propagation delay through each ga
 
 - **Mark input combinations that cannot occur as don't-cares in the truth table before simplifying.** Don't-care entries give the simplification algorithm (or Karnaugh map) extra flexibility, often producing significantly fewer gates. Missing this step leads to logic that is correct but unnecessarily complex.
 - **Track inversions by matching bubbles at every gate-to-gate connection.** An output bubble should meet an input bubble to cancel. Reading a NAND/NOR-heavy schematic becomes straightforward once each bubble is accounted for — if two bubbles face each other across a wire, the logic at that connection is non-inverting.
-- **Use a Karnaugh map for manual simplification up to about 5 variables; beyond that, use a synthesis tool.** K-maps are fast and visual for small functions, but the Gray-code adjacency that makes them work becomes impractical to manage above 5–6 variables. EDA tools apply Quine-McCluskey or heuristic algorithms that scale where maps cannot.
+- **Use a Karnaugh map for manual simplification up to about 5 variables; beyond that, use a synthesis tool.** K-maps are fast and visual for small functions, but the Gray-code adjacency that makes them work becomes impractical to manage above 5–6 variables. EDA tools apply heuristic algorithms that scale where maps cannot.
 - **When building from discrete gates, prefer NAND-only or NOR-only implementations.** Single-gate-type designs simplify sourcing, reduce board variety, and align with how CMOS implements logic natively. De Morgan's theorem provides the conversion: any AND/OR expression translates systematically to all-NAND or all-NOR.
 
 ## Caveats
@@ -237,4 +237,4 @@ Each step introduces practical considerations: propagation delay through each ga
 
 **Measured behavior that seems to contradict a schematic using mixed NAND, NOR, and OR gate symbols** — often a De Morgan misread rather than a circuit fault. A NAND gate with inverted inputs is electrically identical to an OR gate; missing one of these equivalences when reading the schematic produces a predicted output that differs from the actual (correct) output.
 
-**An FPGA design consuming more LUTs or product terms than the function requires** — unsimplified Boolean expressions map to more logic resources. Fewer product terms after simplification means fewer lookup tables consumed and shorter propagation paths through the fabric.
+**A design consuming more logic than the function seems to require** — in an FPGA, unsimplified expressions are rarely the cause, because synthesis simplifies them and a LUT implements any function of its inputs. The number of inputs is what costs LUTs, so look for functions that depend on more signals than necessary. In a PAL or CPLD, the number of product terms does matter, and don't-cares that were never declared can use them up.

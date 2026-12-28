@@ -2,10 +2,10 @@
 title: "Combinational Logic"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Combinational Logic
@@ -38,6 +38,7 @@ The inverse of a decoder: many inputs, few outputs. An encoder converts a one-ho
 
 **Example: 8-to-3 priority encoder (74HC148)**
 - 8 inputs, 3-bit binary output
+- Inputs and outputs are all active LOW, so the code comes out inverted: input 7 gives 000 on the pins, and input 0 gives 111
 - If inputs 3 and 7 are both active, the output encodes 7 (higher priority)
 - A "valid" output indicates whether any input is active
 
@@ -91,7 +92,7 @@ The output should remain at a constant value during an input transition but brie
 
 **Example:** Consider F = AB + AB'. This should always be 1 when A=1, regardless of B. But if the B and B' signals have slightly different delays through their respective gates, there can be a brief moment where neither term is active, producing a glitch to 0.
 
-**Fix:** Add a redundant product term (the "consensus term") that covers the transition. For the example, adding AA' (which is always 0) doesn't help, but adding the term that bridges the two minterms eliminates the hazard. Karnaugh maps make hazard identification visual — any pair of adjacent 1-groups not covered by a single term has a potential static hazard.
+**Fix:** Add a redundant product term (the "consensus term") that covers the transition. For the example, the consensus of AB and AB' is simply A. Adding it gives F = AB + AB' + A, and the A term holds the output at 1 while B changes. (Here A alone is the whole function; in larger examples such as AB + B'C, the term to add is AC.) Karnaugh maps make hazard identification visual — any pair of adjacent 1-groups not covered by a single term has a potential static hazard.
 
 ### Dynamic Hazards
 
