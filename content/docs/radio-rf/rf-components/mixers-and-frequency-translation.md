@@ -2,10 +2,10 @@
 title: "Mixers & Frequency Translation"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Mixers & Frequency Translation
@@ -34,7 +34,7 @@ The classic double-balanced mixer uses four Schottky diodes arranged in a ring w
 
 - **Conversion loss:** 5-8 dB (the output is weaker than the input by this amount)
 - **Port isolation:** 30-50 dB (LO to RF, LO to IF)
-- **IP3:** Typically 1-10 dB above the LO drive level
+- **IP3:** Typically a few dB above the LO drive level (input-referred)
 - **LO drive level:** +7 dBm, +13 dBm, or +17 dBm (higher LO = better linearity)
 - **Bandwidth:** Extremely wide, often 1 MHz to 5+ GHz
 
@@ -58,7 +58,7 @@ Active mixers are common in integrated radio chips where conversion gain simplif
 
 **Port isolation:** How well the LO, RF, and IF ports are isolated from each other. The most critical is LO-to-RF isolation — LO leakage out the RF port can radiate through the antenna. Typical values are 30-50 dB for a double-balanced mixer.
 
-**IP3 (Third-Order Intercept Point):** Linearity measure. For a passive mixer, IP3 is roughly equal to the LO drive level (a +7 dBm LO mixer has IIP3 around +7 dBm). Higher IP3 means less distortion from strong signals.
+**IP3 (Third-Order Intercept Point):** Linearity measure. For a passive mixer, input IP3 is typically a few dB above the LO drive level (a +7 dBm LO mixer often has IIP3 around +10 dBm; check the datasheet). Higher IP3 means less distortion from strong signals.
 
 **LO drive level:** The required LO power. Insufficient LO drive degrades conversion loss and linearity. Too much LO drive can damage the mixer. The datasheet specifies a nominal drive level — it is best to stay within +/- 1 dB.
 
@@ -112,7 +112,7 @@ Solutions:
 - **Port impedance matters at all frequencies, not just the operating band** — A mixer port that sees a reactive impedance at a spur frequency will re-reflect that spur back into the mixer, potentially creating higher-level products. Terminate ports broadband
 - **Passive mixer conversion loss directly adds to receiver noise figure** — 7 dB of conversion loss is equivalent to 7 dB of noise figure from the mixer stage. This is why the LNA before the mixer needs enough gain to swamp the mixer's noise contribution
 - **LO phase noise transfers directly to the IF output** — The mixer multiplies the RF signal by the LO, including the LO's phase noise. A noisy LO degrades the signal-to-noise ratio of the converted signal
-- **Do not exceed the maximum RF input power** — Strong RF signals can forward-bias the mixer diodes, causing compression, intermodulation, and potentially damage. The maximum safe RF input is typically 5-10 dB below the LO drive level
+- **Do not exceed the maximum RF input power** — Strong RF signals can forward-bias the mixer diodes, causing compression, intermodulation, and potentially damage. Compression typically sets in with the RF input 5-10 dB below the LO drive level. The damage limit is higher and is listed separately under absolute maximum ratings
 
 ## In Practice
 

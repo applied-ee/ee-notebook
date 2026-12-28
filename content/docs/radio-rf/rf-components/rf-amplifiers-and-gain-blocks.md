@@ -2,10 +2,10 @@
 title: "RF Amplifiers & Gain Blocks"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # RF Amplifiers & Gain Blocks
@@ -31,7 +31,7 @@ Common MMIC gain blocks:
 | Part | Gain (dB) | NF (dB) | P1dB Out (dBm) | Freq Range | Notes |
 |------|-----------|---------|-----------------|------------|-------|
 | Mini-Circuits ERA-3+ | 22 | 2.9 | +12.5 | DC-3 GHz | Popular for general amplification |
-| Mini-Circuits PGA-103+ | 20 | 0.5 | +16.5 | 50-4000 MHz | Excellent LNA performance |
+| Mini-Circuits PGA-103+ | 16 (at 1 GHz) | 0.6 | +22.5 | 50-4000 MHz | Excellent LNA performance |
 | Analog Devices ADL5544 | 17 | 2.7 | +21.5 | 30-6000 MHz | High P1dB for driving mixers |
 | Qorvo QPA9419 | 14 | 2.0 | +22 | 0.5-4000 MHz | High linearity |
 
