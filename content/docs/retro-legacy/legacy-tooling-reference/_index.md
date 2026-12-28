@@ -3,10 +3,10 @@ title: "Legacy Tooling Reference"
 weight: 100
 bookCollapseSection: true
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Legacy Tooling Reference
@@ -54,7 +54,7 @@ Legacy firmware lives in UV-erasable EPROMs (windowed ceramic packages with a qu
 
 ### UV Erasable EPROMs
 
-EPROMs (27C64, 27C256, 27C512, and similar) store firmware in floating-gate transistors. Programming applies high voltage (typically 12.5 V or 21 V depending on the generation) to inject charge onto the floating gate. Erasure requires exposure to shortwave UV light (254 nm) through the quartz window for 15-30 minutes, which discharges all floating gates simultaneously — there is no selective erase.
+EPROMs (27C64, 27C256, 27C512, and similar) store firmware in floating-gate transistors. Programming applies high voltage (typically 12.5 V, 21 V, or 25 V depending on the generation: the 2716 and early 2732 need 25 V, and the wrong voltage can ruin the chip) to inject charge onto the floating gate. Erasure requires exposure to shortwave UV light (254 nm) through the quartz window for 15-30 minutes, which discharges all floating gates simultaneously — there is no selective erase.
 
 **UV eraser lamps:** A small UV-C lamp in an enclosed box with a timer. The EPROM sits window-up under the lamp. Over-erasure (excessive UV exposure) can damage the device, but the margin is wide — most devices tolerate several times the minimum erase time without harm.
 
@@ -81,6 +81,7 @@ CRT-based analog oscilloscopes remain useful for specific tasks even where a dig
 - 20 MHz bandwidth is adequate for most audio and low-speed digital work. 100 MHz covers everything through standard TTL and CMOS
 - Dual-channel is nearly essential — comparing two signals simultaneously (input vs. output, reference vs. test) is the core diagnostic technique
 - Commonly available serviceable models include the Tektronix 2200 series, HP/Agilent 54600 series (actually a hybrid — digital acquisition with analog-feel controls), and various Hitachi and Hameg models. Parts and service information are widely available for Tektronix instruments
+- **High voltage inside:** the CRT runs at thousands of volts, and the tube and its supply can hold that charge after the power is off. Leave internal repair and adjustment to someone who knows how to discharge a CRT safely
 - Analog scopes require periodic calibration — the vertical gain, horizontal timebase, and trigger circuits all drift. An uncalibrated scope can mislead. If the amplitude or timing of a displayed waveform matters, verify against a known reference signal
 
 ## Component Testers and Curve Tracers
@@ -95,7 +96,8 @@ CRT-based analog oscilloscopes remain useful for specific tasks even where a dig
 
 Dedicated ESR (Equivalent Series Resistance) meters measure the resistive component of a capacitor's impedance at a high frequency (typically 100 kHz). This is the single most useful measurement for evaluating electrolytic capacitors in legacy equipment.
 
-- In-circuit measurement is generally reliable because the high test frequency makes parallel paths on the board negligible compared to the capacitor's ESR
+- Unplug the equipment and discharge the capacitor first: stored charge can hurt someone and destroys many ESR meters
+- In-circuit measurement works well as a screening test because most parallel paths on the board have a much higher impedance than the capacitor's ESR. A high reading is trustworthy. A low one is not proof: a shorted capacitor, or a good one in parallel, also reads low
 - A good electrolytic capacitor has ESR in the range of tens of milliohms to a few ohms depending on capacitance and voltage rating. An ESR reading several times the expected value indicates a dried-out capacitor even if the capacitance reading is still near nominal
 - Standalone ESR meters (such as the Peak Atlas ESR70, or various kit designs) are purpose-built for this measurement and faster to use than an LCR meter configured for the same test
 
@@ -103,12 +105,15 @@ Dedicated ESR (Equivalent Series Resistance) meters measure the resistive compon
 
 Measure inductance, capacitance, and resistance with selectable test frequency. More versatile than a dedicated ESR meter but slower for quick in-circuit cap checks.
 
-- A handheld LCR meter at 100 kHz gives the same information as an ESR meter, plus the capacitance reading at the same frequency
+- A handheld LCR meter at 100 kHz gives the same information as an ESR meter. Measure the capacitance of an electrolytic separately, at 100 or 120 Hz: at 100 kHz the reactance of 1000 µF is under 2 mΩ and is hidden by ESR and lead inductance
 - Bench LCR meters with frequency sweep capability can characterize inductors (finding self-resonant frequency), identify the type and value of unknown capacitors, and measure winding resistance on transformers
 
 ### Curve Tracers
 
 A curve tracer displays the current-voltage characteristic of a semiconductor device on a screen (originally a CRT, now often a computer display). It sweeps the device through a range of operating conditions and plots the result as a family of curves.
+
+> [!WARNING]
+> **Curve tracers put dangerous voltage on the test terminals.** A Tektronix 576 can sweep to [1500 V](https://w140.com/tekwiki/wiki/576). Use the protective cover and never defeat its interlock, start with the collector supply at zero, and don't touch the device under test. Turn the supply back to zero before changing parts.
 
 **What a curve tracer reveals that a DMM cannot:**
 - The complete I-V characteristic of a diode, transistor, or MOSFET — not just a single-point measurement
@@ -133,7 +138,10 @@ A variac provides a continuously adjustable AC output voltage from zero to above
 
 An isolation transformer provides a galvanically isolated secondary winding. The output has no direct electrical connection to the mains, which means neither side of the output is at earth potential.
 
-**Why both are needed:** The variac controls voltage; the isolation transformer provides safety. A variac without isolation leaves the equipment mains-referenced, so touching the chassis or any exposed conductor can complete a circuit to earth ground through the technician. An isolation transformer without a variac provides safety but no voltage control — the equipment receives full line voltage immediately.
+**Why both are needed:** The variac controls voltage; the isolation transformer removes the reference to earth. A variac without isolation leaves the equipment mains-referenced, so touching the chassis or any exposed conductor can complete a circuit to earth ground through the technician. An isolation transformer without a variac provides isolation but no voltage control — the equipment receives full line voltage immediately.
+
+> [!WARNING]
+> **Isolation reduces one hazard, not all of them.** Touching two points at different voltages is still lethal. An RCD or GFCI upstream will not trip. Clipping on an earthed oscilloscope ends the isolation. See [Isolation Transformer]({{< relref "/docs/debugging/tools-and-fixtures/isolation-transformer" >}}).
 
 **Practical configuration:** Line → isolation transformer → variac → equipment under test. This provides both isolation and voltage control. Some commercial bench power units combine both in a single enclosure.
 
@@ -175,7 +183,7 @@ The challenge with DIP ICs is that all pins must be free before the IC can be li
 
 ## Tips
 
-- A dim bulb tester costs almost nothing to build (a light socket, a plug, and a cord) and prevents the most common beginner mistake: applying full power to a board with a shorted component and destroying additional parts in the process
+- A dim bulb tester is cheap to build (see [Dim Bulb Tester]({{< relref "/docs/debugging/tools-and-fixtures/dim-bulb-tester" >}}) for a safe enclosed version) and prevents the most common beginner mistake: applying full power to a board with a shorted component and destroying additional parts in the process
 - Keep a set of IC test clips in the common DIP sizes (14, 16, 20, 28, 40 pin) — the time saved on each probing session pays for the clips quickly
 - Read EPROMs before doing anything else to a vintage computer or embedded system board — the firmware may be irreplaceable, and the EPROM's data retention after 30+ years is not guaranteed
 - When using a curve tracer to match transistor pairs, test multiple devices from the same batch at the same temperature — h_FE varies with temperature, and a warm device will appear to have different gain than a cold one
@@ -183,7 +191,7 @@ The challenge with DIP ICs is that all pins must be free before the IC can be li
 
 ## Caveats
 
-- **A variac without an isolation transformer provides no safety** — the output is directly connected to the mains, and both sides of the equipment under test may be at mains potential. Always use an isolation transformer when working on any mains-connected equipment
+- **A variac without an isolation transformer provides no isolation** — the output is directly connected to the mains, and both sides of the equipment under test may be at mains potential. Use an isolation transformer when working on exposed mains-referenced circuits, and still treat every point in them as live
 - **UV EPROM erasers emit UV-C radiation** — shortwave UV is hazardous to eyes and skin. Never look directly at the lamp, and keep the eraser enclosed during operation. The quartz window on the EPROM passes UV-C; a glass cover does not (glass blocks UV-C)
 - **Analog oscilloscope bandwidth is the -3 dB point** — a "20 MHz" scope attenuates a 20 MHz signal to 70% of its true amplitude. For accurate amplitude measurements, the signal frequency should be well below the scope's bandwidth rating (rule of thumb: 5x bandwidth above the signal frequency for less than 2% amplitude error)
 - **Component tester modules may give incorrect readings on components connected to a battery or energy-storage element** — a charged capacitor in the circuit can damage the tester or cause false readings. Discharge filter capacitors before testing

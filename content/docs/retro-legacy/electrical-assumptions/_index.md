@@ -3,10 +3,10 @@ title: "Electrical Assumptions in Legacy Systems"
 weight: 30
 bookCollapseSection: true
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Electrical Assumptions in Legacy Systems
@@ -30,15 +30,27 @@ Modern circuits default to 3.3 V or 1.8 V logic, split ground planes, and low-im
 
 **Chassis ground as signal return** — In equipment with metal enclosures, the chassis frequently serves as the ground reference and return path. This works when the chassis is a continuous conductor with low impedance at the frequencies of interest. It fails when connections corrode, paint or anodizing insulates joints, or high-frequency currents find the chassis inductance too high. Many intermittent noise problems in vintage equipment trace to degraded chassis ground connections.
 
-**Hot chassis — the "death cap" hazard** — Some older AC-powered equipment (especially consumer radios, guitar amplifiers, and record players from the 1950s through the 1970s) connects one side of the AC mains directly to the metal chassis. The only thing separating the chassis from the full mains voltage is a small capacitor (typically 0.01–0.1 µF, often paper or ceramic) wired between the chassis and the mains neutral — the so-called "death cap." If this capacitor shorts or the plug is inserted with the hot and neutral swapped (pre-polarized-plug era), **the entire chassis becomes live at mains voltage.** This is a lethal hazard. Before touching the chassis of any vintage mains-powered equipment, verify with a multimeter that there is no voltage between the chassis and a known earth ground. The correct repair is to replace the two-prong mains cord with a three-prong grounded cord and bond the chassis to safety ground -- but this requires understanding the original grounding scheme to avoid introducing ground loops or hum. Anyone not confident in mains safety practices should not energize hot-chassis equipment.
+**Hot chassis and the "death cap"** — Two different designs in older AC-powered equipment can put mains voltage on the chassis. They look alike from outside but need different repairs:
+
+- **Transformerless (hot chassis) sets** — Many consumer radios, TVs, and record players have no power transformer. One side of the mains connects [directly to the chassis or circuit common](https://en.wikipedia.org/wiki/All_American_Five), with no capacitor in between. Depending on which way the plug goes in, the chassis is at neutral or at full mains voltage, and in many sets it can be live even when switched off
+- **Transformer sets with a "death cap"** — Guitar amplifiers and similar equipment with a two-prong cord often have a power transformer, plus a small capacitor (typically 0.01–0.1 µF) from one side of the mains to the chassis. If that capacitor shorts, the chassis becomes live
+
+> [!WARNING]
+> **Never connect the chassis of a transformerless set to earth.** A three-prong cord bonded to the chassis would short one side of the mains to earth. So would the ground clip of an earthed oscilloscope. Work on these sets only through an isolation transformer, keep the insulating cabinet, knobs, and back cover in place, and keep other equipment off the chassis.
+>
+> A three-prong cord with the chassis bonded to earth is the right repair **only** where a power transformer isolates the whole circuit from the mains. Remove the death cap at the same time, or replace it with a certified Y-class part.
+>
+> **One voltage reading does not prove a chassis safe.** Measure from the chassis to a known earth with the plug both ways round and the power switch both on and off. Anyone not confident in mains safety practices should not energize this equipment.
 
 **Separate analog and digital grounds** — Common in mixed-signal designs from the 1980s onward. Analog and digital ground planes (or traces) are kept separate and joined at a single point, usually near the ADC or DAC. The intent is to prevent digital switching noise from contaminating the analog signal path. Whether this actually helps depends on the layout — done poorly, split grounds can create worse problems than a unified ground plane.
 
 ## Power Supply Architecture
 
-**Linear regulators everywhere** — Before switching regulators became cheap and compact (mid-1990s for mainstream adoption), linear regulators were the default. The 7805, 7812, 7815 (and their negative counterparts 7905, 7912, 7915) are the canonical parts. Linear regulators produce clean output with low noise and no switching artifacts, but they dissipate the voltage difference as heat: P = (V_in − V_out) × I_load. A 7805 dropping from 12 V to 5 V at 1 A dissipates 7 W — enough to require a serious heatsink.
+**Linear regulators everywhere** — On-board regulation was linear by default until switching regulator ICs became cheap and compact in the 1990s. Mains-powered switching supplies came much earlier in computers and similar products: the Apple II had one in 1977. The 7805, 7812, 7815 (and their negative counterparts 7905, 7912, 7915) are the canonical parts. Linear regulators produce clean output with low noise and no switching artifacts, but they dissipate the voltage difference as heat: P = (V_in − V_out) × I_load. A 7805 dropping from 12 V to 5 V at 1 A dissipates 7 W — enough to require a serious heatsink.
 
 **Transformer-based supplies** — Mains power enters through a transformer that provides isolation and voltage conversion, followed by a rectifier bridge, filter capacitors, and linear regulators. This architecture is heavy, large, and produces significant heat, but it provides inherent galvanic isolation from the mains and very low output noise. The filter capacitors are large electrolytics (1000 µF to 10,000 µF at 25–50 V) and are among the first components to fail with age.
+
+**Off-line switching supplies** — No large mains transformer at the input usually means a switching supply that rectifies the mains directly. Its primary side is live at mains potential, and its input capacitor holds about 170 V DC on 120 V mains, or 325 V on 230 V mains (and in 120 V sets with a voltage doubler). It can stay charged after unplugging. Discharge it and measure it before touching the board, and don't clip an earthed scope to the primary side.
 
 **Unregulated supplies in low-cost equipment** — Some consumer and industrial equipment from the 1970s and 1980s skips the regulator entirely: a transformer, rectifier, and filter cap produce a roughly-DC voltage that varies with load and mains voltage. Circuits designed for unregulated supplies have wider voltage tolerance but less predictable behavior. Not every DC rail is regulated -- measure under load to verify.
 
@@ -60,7 +72,7 @@ Modern circuits default to 3.3 V or 1.8 V logic, split ground planes, and low-im
 ## Caveats
 
 - **Negative rail failure is easy to miss** -- If a board has +/-15 V and the negative rail fails, op-amps will not work correctly but might not show obvious symptoms. The output might sit near ground or rail to one side. Always check both rails when diagnosing analog circuits with bipolar supplies
-- **5 V TTL is not 3.3 V tolerant in reverse** -- TTL outputs drive high to at least 2.4 V but can go as high as 3.5 V or more. A 3.3 V CMOS input will tolerate this. But a 5 V TTL input expects at least 2.0 V for a logic high -- driving it from a 3.3 V CMOS output works for some families (3.3 V exceeds the 2.0 V threshold) but is technically out of spec and noisy environments can cause errors
+- **5 V TTL is not 3.3 V tolerant in reverse** -- True TTL outputs drive high to at least 2.4 V and typically about 3.4 V, but can go higher when lightly loaded, and 74HCT parts or a pull-up resistor take the line to a full 5 V. Only a 3.3 V input rated as 5 V-tolerant can accept that directly. The other direction is fine: a TTL input needs 2.0 V for a logic high, and 3.3 V CMOS guarantees at least 2.4 V. A 74HC input running at 5 V needs about 3.5 V, though, so 3.3 V is not enough for it
 - **Star ground wiring looks like a mess** -- The seemingly random ground wiring in a star-grounded chassis is intentional. Before "fixing" it by connecting grounds together more conveniently, understand why each return runs where it does. Consolidating star ground returns can introduce ground loops and noise
 - **Jumper wires on single-sided boards are factory, not repairs** -- A single-sided board with several jumper wires on the component side is standard manufacturing for the era. Do not remove them assuming someone made a hack repair
 

@@ -931,7 +931,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 **Deadlock** — Condition where two or more tasks each hold a resource the other needs, causing all to block permanently.
 
 <a id="death-cap"></a>
-**Death cap** — Capacitor in hot-chassis equipment between mains and chassis that, if it shorts, puts lethal mains voltage on the enclosure.
+**Death cap** — Capacitor from one side of the mains to the chassis in old transformer-powered equipment with a two-prong cord. If it shorts, the chassis becomes live.
 
 <a id="debounce"></a>
 **Debounce** — Technique for stabilizing noisy digital inputs by sampling multiple times and recognizing a transition only after a consistent state duration.
@@ -1132,7 +1132,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 **DSP block** — Dedicated multiply-accumulate hardware units in FPGAs for signal processing operations.
 
 <a id="dte"></a>
-**DTE** — Data Terminal Equipment; in RS-232, the device that transmits on pin 3 and receives on pin 2.
+**DTE** — Data Terminal Equipment; in RS-232, the device (such as a PC) that transmits on pin 3 and receives on pin 2 of a DB-9 connector. On DB-25 the two pins are swapped.
 
 <a id="dual-footprint"></a>
 **Dual footprint** — PCB layout technique placing overlapping or adjacent pads for two package options at the same component position.
@@ -1634,7 +1634,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 **Holdup time** — Duration that a capacitor can sustain a load after the input power is removed. Determined by capacitance, load current, and allowable voltage droop.
 
 <a id="hot-chassis"></a>
-**Hot chassis** — Dangerous legacy design where one side of the AC mains connects directly to the metal chassis, separated only by a capacitor.
+**Hot chassis** — Legacy transformerless design in which one side of the AC mains connects directly to the metal chassis, so the chassis can be live. It must never be bonded to earth or clipped to an earthed scope.
 
 <a id="hrc-fuse"></a>
 **HRC fuse** — High Rupturing Capacity fuse rated to safely interrupt high fault currents, required in DMMs rated for high-energy circuits.

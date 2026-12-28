@@ -1660,7 +1660,7 @@
   },
   {
     "term": "Death cap",
-    "definition": "Capacitor in hot-chassis equipment between mains and chassis that, if it shorts, puts lethal mains voltage on the enclosure.",
+    "definition": "Capacitor from one side of the mains to the chassis in old transformer-powered equipment with a two-prong cord. If it shorts, the chassis becomes live.",
     "anchor": "death-cap"
   },
   {
@@ -2070,7 +2070,7 @@
   },
   {
     "term": "DTE",
-    "definition": "Data Terminal Equipment; in RS-232, the device that transmits on pin 3 and receives on pin 2.",
+    "definition": "Data Terminal Equipment; in RS-232, the device (such as a PC) that transmits on pin 3 and receives on pin 2 of a DB-9 connector. On DB-25 the two pins are swapped.",
     "anchor": "dte",
     "aliases": [
       "Data Terminal Equipment"
@@ -3055,7 +3055,7 @@
   },
   {
     "term": "Hot chassis",
-    "definition": "Dangerous legacy design where one side of the AC mains connects directly to the metal chassis, separated only by a capacitor.",
+    "definition": "Legacy transformerless design in which one side of the AC mains connects directly to the metal chassis, so the chassis can be live. It must never be bonded to earth or clipped to an earthed scope.",
     "anchor": "hot-chassis"
   },
   {

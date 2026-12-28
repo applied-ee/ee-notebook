@@ -3,10 +3,10 @@ title: "Discrete-First Design Thinking"
 weight: 40
 bookCollapseSection: true
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Discrete-First Design Thinking
@@ -21,7 +21,7 @@ These circuit patterns recur across manufacturers, decades, and application doma
 
 The workhorse gain stage. A transistor with the input at the base, output at the collector, and emitter either grounded (maximum gain, poor linearity) or connected through a resistor (reduced gain, improved linearity and stability). In legacy circuits, this stage appears with various feedback and biasing networks layered on:
 
-- **Collector-to-base feedback** — A resistor from collector to base provides negative feedback, stabilizing the operating point against transistor beta variations. Simple but effective. Gain is approximately −R_C / R_F
+- **Collector-to-base feedback** — A resistor from collector to base provides negative feedback, stabilizing the operating point against transistor beta variations. Simple but effective. When a source resistance R_S feeds the base, the gain is approximately −R_F / R_S, as in an inverting op-amp. Driven from a low impedance it is about −g_m × (R_C in parallel with R_F)
 - **Voltage divider bias** — Two resistors set the base voltage, an emitter resistor sets the current. This is the "textbook" configuration and appears constantly in practice
 - **Bootstrapping** — A capacitor from the output back to the bias network increases the effective impedance seen by the signal, improving gain without changing the DC operating point. Common in audio amplifier input stages
 
@@ -43,9 +43,9 @@ The basic two-transistor mirror has accuracy limited by base current error and V
 
 ### Darlington Pair
 
-Two transistors cascaded so the emitter of the first drives the base of the second. The result is very high current gain (beta1 × beta2, often 5000–50000) and high input impedance. Common in power output stages, relay drivers, and any application where a small signal needs to control a large current.
+Two transistors cascaded so the emitter of the first drives the base of the second. The result is very high current gain (beta1 × beta2: often tens of thousands for small-signal parts, but closer to 1000 for power Darlingtons such as the TIP120) and high input impedance. Common in power output stages, relay drivers, and any application where a small signal needs to control a large current.
 
-The penalty is two V_BE drops in series (about 1.2 V for silicon), which eats into output voltage swing and creates a dead zone in push-pull output stages. Many legacy power amplifiers use Darlington output pairs — and the crossover distortion from the double V_BE drop is a known characteristic of the topology.
+The penalty is two V_BE drops in series (about 1.2 V for silicon at low current; up to 2.5 V for a TIP120 at 3 A), which eats into output voltage swing. In a push-pull output stage the dead zone doubles as well, so the bias network must supply about four V_BE drops instead of two. Many legacy power amplifiers use Darlington output pairs. Crossover distortion in one means that this bias is too low, not that the topology is at fault.
 
 ### Push-Pull Output Stage
 
@@ -59,7 +59,7 @@ The approach is different from reading a modern schematic full of ICs. With ICs,
 
 **Start with the power rails.** Identify VCC, VEE (or -V), and ground. Trace the DC bias path before worrying about the signal path. Every transistor needs to be biased into its active region, and the bias network reveals what the stage is supposed to be doing.
 
-**Follow the signal path from input to output.** Look for coupling capacitors (AC-coupled stages) or direct connections (DC-coupled stages). Each coupling capacitor marks a stage boundary where bias and signal can be analyzed independently.
+**Follow the signal path from input to output.** Look for coupling capacitors (AC-coupled stages) or direct connections (DC-coupled stages). Each coupling capacitor marks a stage boundary where the DC bias can be analyzed independently. The signal cannot: the input impedance of the next stage loads the one before it and lowers its gain.
 
 **Identify the topology of each stage.** Is the input at the base, gate, emitter, or source? Where does the output come from? What feedback is present? Once the topology is identified, the stage's behavior (gain, impedance, frequency response) can be predicted from the component values.
 
@@ -69,7 +69,7 @@ The approach is different from reading a modern schematic full of ICs. With ICs,
 
 - Start reading a discrete schematic by identifying DC bias paths and power rails before tracing the signal path -- understanding the bias conditions reveals the function of each stage
 - Learn to recognize the five fundamental building blocks (common-emitter, emitter follower, differential pair, current mirror, Darlington) and every legacy schematic becomes a composition of familiar patterns
-- When analyzing a multi-stage amplifier, treat each coupling capacitor as a stage boundary and analyze bias and signal behavior independently on each side
+- When analyzing a multi-stage amplifier, treat each coupling capacitor as a boundary for the DC bias, then include the loading of the next stage when working out the signal gain
 - Use the component values to estimate stage behavior: collector resistor and emitter resistor set the voltage gain of a common-emitter stage, tail resistor or current source sets the bias current of a differential pair
 
 ## Caveats

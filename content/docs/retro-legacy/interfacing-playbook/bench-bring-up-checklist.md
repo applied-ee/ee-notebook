@@ -2,10 +2,10 @@
 title: "Bench Bring-Up Checklist"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Bench Bring-Up Checklist
@@ -15,7 +15,7 @@ Follow this sequence when connecting a modern MCU to a legacy system for the fir
 ## Before Connecting Anything
 
 - [ ] Complete the [domain identification checklist]({{< relref "domain-identification-checklist" >}}) -- know the voltage range, current levels, impedance, and grounding model of both sides
-- [ ] Measure the voltage between the two systems' grounds (with both powered, if applicable). If it exceeds 1V, plan for isolation
+- [ ] Measure the voltage between the two systems' grounds (with both powered, if applicable). If it exceeds 1V, plan for isolation. **If it is tens of volts or more, stop:** that points to a live chassis, a missing earth, or mains leakage. Don't connect or touch both systems until the cause is found (see [Hot chassis]({{< relref "/docs/retro-legacy/electrical-assumptions" >}}))
 - [ ] Verify the interface circuit has protection on every pin that connects to the legacy system (series resistors at minimum, TVS/clamps if the fault analysis warrants it)
 - [ ] Verify flyback diodes are installed on every inductive load the MCU drives
 - [ ] Verify the power supply for the interface can handle the current required by isolation components, relay coils, LED drive, etc.
@@ -24,7 +24,7 @@ Follow this sequence when connecting a modern MCU to a legacy system for the fir
 
 - [ ] Connect the cable with both systems powered off
 - [ ] Visually verify the wiring -- especially that power and ground are on the correct pins. RS-232 pin numbering is a common source of errors (DB-9 pin 5 is ground, but DTE and DCE have different pin assignments for TX/RX)
-- [ ] Measure continuity on each signal path from the legacy connector through the interface circuit to the MCU pin. Confirm no shorts between adjacent pins
+- [ ] Measure continuity from the legacy connector to the interface circuit, and from the interface circuit to the MCU pin. Don't expect continuity *through* a transceiver, buffer, or isolator. Confirm no shorts between adjacent pins
 
 ## Power-Up Sequence
 
@@ -50,5 +50,5 @@ Follow this sequence when connecting a modern MCU to a legacy system for the fir
 
 ## In Practice
 
-- **A supply current spike at the moment the legacy system's cable is plugged in (even with the legacy system powered off)** indicates parasitic capacitance in the cable or connector charging through the MCU's I/O protection — this is normal for short cables but a series resistor limits the inrush on longer ones
+- **A supply current spike at the moment the legacy system's cable is plugged in (even with the legacy system powered off)** is normal if it lasts only an instant: cable and input capacitance is charging. If the current stays high, the MCU is back-powering the legacy system through its signal pins — disconnect, then add series resistors or an interface that goes high-impedance
 - **An interface that passes all functional tests on the bench but fails intermittently in the field** almost always has a ground or shielding issue — the bench environment provides a common ground through the bench supply and short, unshielded connections that do not exist in the field installation

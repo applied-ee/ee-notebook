@@ -3,10 +3,10 @@ title: "Legacy Signaling and Interfaces"
 weight: 50
 bookCollapseSection: true
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Legacy Signaling and Interfaces
@@ -15,7 +15,7 @@ Many "legacy" interface standards are still in daily use -- they just are not th
 
 ## RS-232
 
-The granddaddy of serial interfaces, standardized in 1962 and still on every piece of test equipment with a serial port. RS-232 uses bipolar voltage signaling: a logical 1 (mark) is −3 V to −15 V, a logical 0 (space) is +3 V to +15 V. The ±3 V to ±15 V range means RS-232 signals will damage unprotected 3.3 V or 5 V logic inputs.
+The granddaddy of serial interfaces, standardized in 1960 and still on every piece of test equipment with a serial port. RS-232 uses bipolar voltage signaling: a logical 1 (mark) is −3 V to −15 V, a logical 0 (space) is +3 V to +15 V. Those are the levels a receiver must recognize. A driver may put out up to ±25 V with no load, which means RS-232 signals will damage unprotected 3.3 V or 5 V logic inputs.
 
 **Electrical characteristics:**
 - Single-ended, point-to-point (one transmitter, one receiver)
@@ -25,14 +25,14 @@ The granddaddy of serial interfaces, standardized in 1962 and still on every pie
 
 **Common encounters:** DB-9 and DB-25 connectors. DTE vs. DCE pin assignments — a constant source of confusion. Null modem cables that swap TX and RX for connecting two DTE devices. Hardware flow control (RTS/CTS) that is sometimes wired, sometimes not, and sometimes wired incorrectly. Many legacy devices use only TX, RX, and ground — three wires.
 
-**Interfacing to modern systems:** USB-to-serial adapters (FTDI FT232, CP2102, CH340) handle the voltage translation and protocol conversion. The adapter presents a virtual COM port to the PC. This works well, with one caveat: USB serial adapters add latency that wasn't present with native serial ports, which can cause timing-sensitive protocols to fail.
+**Interfacing to modern systems:** USB-to-serial adapters (FTDI FT232, CP2102, CH340) handle the protocol conversion. The chips themselves have logic-level (3.3 V or 5 V) serial pins, so check that the adapter also contains an RS-232 transceiver. Adapters with a DB-9 plug normally do. Adapters with bare header pins normally don't, and RS-232 levels will destroy them. The adapter presents a virtual COM port to the PC. This works well, with one caveat: USB serial adapters add latency that wasn't present with native serial ports, which can cause timing-sensitive protocols to fail.
 
 ## RS-485
 
-Multi-drop, differential, half-duplex (or full-duplex with four wires). RS-485 supports up to 32 devices on a shared bus over distances up to 1200 m (4000 ft) at moderate speeds. It's the backbone of industrial communication: Modbus RTU, Profibus, BACnet MSTP, and DMX512 all run on RS-485 physical layers.
+Multi-drop, differential, half-duplex (or full-duplex with four wires). RS-485 supports up to 32 standard unit loads (up to 256 devices with 1/8-unit-load transceivers) on a shared bus over distances up to 1200 m (4000 ft) at moderate speeds. It's the backbone of industrial communication: Modbus RTU, Profibus, BACnet MSTP, and DMX512 all run on RS-485 physical layers.
 
 **Electrical characteristics:**
-- Differential signaling: data is the voltage difference between the A and B lines. Common-mode noise rejects well, which is why RS-485 works in electrically noisy industrial environments
+- Differential signaling: data is the voltage difference between the A and B lines. Common-mode noise rejects well, which is why RS-485 works in electrically noisy industrial environments. The rejection only works while the bus stays within −7 V to +12 V of the receiver's ground, so distant nodes need a ground reference or isolated transceivers
 - Driver output: ±1.5 V to ±5 V differential
 - Receiver threshold: ±200 mV differential. Anything above +200 mV is a valid logic state; anything below −200 mV is the other state. The gap between provides noise margin
 - Requires termination resistors (120 Ω typical) at each end of the bus to prevent reflections
@@ -47,13 +47,13 @@ Multi-drop, differential, half-duplex (or full-duplex with four wires). RS-485 s
 The standard analog signal for process control instrumentation. A sensor or transmitter outputs a current between 4 mA and 20 mA proportional to the measured variable. 4 mA represents the zero or minimum reading; 20 mA represents full scale.
 
 **Why current, not voltage:**
-- Current is immune to wire resistance. A 500 m cable run doesn't affect the signal accuracy — the transmitter adjusts its output voltage to maintain the correct current regardless of loop resistance
-- The live zero at 4 mA distinguishes "zero reading" from "broken wire." If the loop current drops below 4 mA, the receiver knows the loop is faulted — open wire, dead transmitter, or lost power. A 0–20 mA signal can't make this distinction
-- Standard 250 Ω sense resistor converts 4–20 mA to 1–5 V for an ADC
+- Current is immune to wire resistance. A 500 m cable run doesn't affect the signal accuracy — the transmitter adjusts its output voltage to maintain the correct current. This holds as long as the loop supply has enough voltage left for the transmitter after the drops in the wire and sense resistor (the loop compliance)
+- The live zero at 4 mA distinguishes "zero reading" from "broken wire." If the loop current drops well below 4 mA, the receiver knows the loop is faulted — open wire, dead transmitter, or lost power. Transmitters that follow NAMUR NE43 use 3.8–4 mA as a valid slightly-under-range reading and 3.6 mA or less as a fault. A 0–20 mA signal can't make this distinction
+- Standard 250 Ω sense resistor converts 4–20 mA to 1–5 V for a 5 V input. For a 3.3 V ADC, 150 Ω gives 0.6–3.0 V
 
 **Loop-powered devices:** Many 4–20 mA transmitters are "two-wire" — they draw their operating power from the loop current itself. The minimum 4 mA provides enough power for the transmitter's electronics (the transmitter must operate on less than 4 mA × loop voltage). This simplifies wiring dramatically: just two wires from the control room to the sensor, carrying both power and signal.
 
-**Interfacing to a microcontroller:** A precision sense resistor (250 Ω, 0.1% tolerance) converts the current to a 1–5 V voltage. This feeds an ADC input. The resistor tolerance directly affects measurement accuracy — a 1% resistor introduces up to 1% error before the ADC even contributes. For isolation, use an isolated ADC or an analog optocoupler.
+**Interfacing to a microcontroller:** A precision sense resistor (0.1% tolerance) converts the current to a voltage for the ADC input: 250 Ω gives 1–5 V for a 5 V ADC, and 150 Ω gives 0.6–3.0 V for a 3.3 V one. The resistor tolerance directly affects measurement accuracy — a 1% resistor introduces up to 1% error before the ADC even contributes. For isolation, use an isolated ADC or an analog optocoupler.
 
 ## Relay Logic
 
@@ -82,16 +82,16 @@ The PC parallel port (DB-25, LPT) was repurposed as a general-purpose digital I/
 ## Tips
 
 - When an RS-485 bus fails to communicate, swap the A and B lines before any other debugging -- the naming convention is not standardized and some manufacturers reverse them
-- Keep a USB-to-serial adapter (FTDI FT232 or CP2102) and a MAX3232 breakout on the bench for quick RS-232 interfacing -- these cover the vast majority of legacy serial connections
-- For 4-20 mA loops, always use a precision sense resistor (0.1% or better) at 250 ohms to convert to 1-5 V -- the resistor tolerance directly limits measurement accuracy
-- Before probing relay logic, verify the operating voltage (120 V AC or 24 V DC) and follow lockout/tagout procedures -- these are not bench-safe voltage levels
+- Keep a USB-to-serial adapter (with real RS-232 levels, not a logic-level module) and a MAX3232 breakout on the bench for quick RS-232 interfacing -- these cover the vast majority of legacy serial connections
+- For 4-20 mA loops, always use a precision sense resistor (0.1% or better) (250 ohms for 1-5 V, or 150 ohms for a 3.3 V ADC) -- the resistor tolerance directly limits measurement accuracy
+- Before probing relay logic, verify the operating voltage (120 V AC or 24 V DC) and follow lockout/tagout procedures. Then prove the circuit dead with a meter at the point of work: contacts are often fed from another panel, so voltage can remain after the local disconnect is off
 
 ## Caveats
 
 - **RS-232 voltage levels will damage modern logic** -- Never connect RS-232 signals directly to a 3.3 V or 5 V microcontroller. Use a level translator (MAX232 or equivalent) or a USB-serial adapter
 - **Current loop polarity matters** -- A 4-20 mA loop must be wired with the correct polarity. Reversing the loop typically results in zero output (the transmitter cannot push current backwards), which looks identical to a broken wire
-- **Relay logic is powered by mains voltage** -- Ladder logic circuits typically operate at 120 V AC or 24 V DC. These are not bench-safe voltages. Use proper lockout/tagout procedures before probing relay logic circuits. For measurement technique and safety procedures, see [Measurement & Test]({{< relref "/docs/measurement" >}})
-- **Legacy interfaces have no protection** -- Modern interfaces (USB, Ethernet) include ESD protection, termination, and defined failure modes. Legacy interfaces assume the operator understands the electrical requirements. Miswiring RS-232, RS-485, or a current loop can damage equipment
+- **Relay panels contain dangerous voltages** -- Ladder logic circuits typically operate at 120 V AC or 24 V DC. Even where the control side is 24 V DC, the contactors in the same panel often switch 208–480 V AC. Use proper lockout/tagout procedures before probing relay logic circuits. For measurement technique and safety procedures, see [Measurement & Test]({{< relref "/docs/measurement" >}})
+- **Protection varies between legacy interfaces** -- RS-232 ports must survive an indefinite short to ground or to any voltage up to ±25 V, so swapped RS-232 lines are normally harmless. RS-485, current loops, parallel ports, and bare logic lines have much less margin or none. Miswiring them, or putting a supply voltage on any of them, can damage equipment
 
 ## In Practice
 

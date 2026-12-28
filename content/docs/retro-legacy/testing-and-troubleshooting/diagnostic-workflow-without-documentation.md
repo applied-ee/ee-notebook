@@ -2,10 +2,10 @@
 title: "Diagnostic Workflow Without Documentation"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Diagnostic Workflow Without Documentation
@@ -14,11 +14,14 @@ When no schematic, service manual, or test procedure exists, the diagnostic proc
 
 ## Identify Power Rails
 
+> [!WARNING]
+> **Find the mains side before measuring anything.** With the unit unplugged and its capacitors discharged, trace from the mains inlet and mark everything up to the transformer or optocoupler barrier. That side is live at mains potential. Never clip an earthed scope to it, and take rail readings on the isolated side only.
+
 Power distribution is the foundation. Without knowing where the supply voltages are and whether they are correct, no other measurement is meaningful.
 
 - Follow the largest traces and widest copper pours — these carry power and ground
 - Electrolytic capacitors mark filter points on power rails; their polarity indicates which rail is positive
-- Three-terminal regulators (78xx, 79xx, LM317) are easy to identify and immediately reveal the regulated voltage
+- Fixed three-terminal regulators (78xx, 79xx) are easy to identify and immediately reveal the regulated voltage. Adjustable ones (LM317, LM337) set it with two resistors, so measure it
 - Measure every distinct voltage on the board and label them. A board with +5 V, +12 V, and -12 V rails has a different architecture than one with a single +5 V rail
 
 This overlaps with the power-rail identification in [Repair, Substitution, and Reverse Engineering]({{< relref "/docs/retro-legacy/repair-substitution-and-reverse-engineering" >}}) — the distinction is that here the goal is just enough understanding to find the fault, not building a complete schematic.
