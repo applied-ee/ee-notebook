@@ -2,10 +2,10 @@
 title: "Common Layout Mistakes That Kill RF Performance"
 weight: 80
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Common Layout Mistakes That Kill RF Performance
@@ -40,7 +40,7 @@ Most RF layout failures are not exotic or subtle — they are well-known mistake
 
 **The mistake:** RF traces are routed at the default trace width without calculating the impedance for the actual stackup. The trace might be 6 mil (standard digital width) when 50 ohms requires 18 mil on that stackup.
 
-**Why it kills performance:** A trace that should be 50 ohms but is actually 90 ohms creates a return loss of about 8 dB at every point along its length. Signals reflect, gain drops, and matching networks designed for 50 ohms no longer work. A narrow trace also has higher resistive loss, degrading noise figure in receive paths.
+**Why it kills performance:** A trace that should be 50 ohms but is actually 90 ohms creates a return loss of about 11 dB at each end, where it meets the 50-ohm world, and the two reflections add or cancel depending on its length. Signals reflect, gain drops, and matching networks designed for 50 ohms no longer work. A narrow trace also has higher resistive loss, degrading noise figure in receive paths.
 
 **The fix:** Calculate the 50-ohm trace width for the specific stackup using an impedance calculator. Apply this width to all RF traces. Specify controlled impedance to the PCB fabricator. See [Controlled Impedance Traces]({{< relref "/docs/radio-rf/rf-layout-and-pcb-design/controlled-impedance-traces" >}}).
 
@@ -64,7 +64,7 @@ Most RF layout failures are not exotic or subtle — they are well-known mistake
 
 **The mistake:** The board has multiple ground plane layers but no stitching vias connecting them, or stitching vias are sparse and only at the board edges.
 
-**Why it kills performance:** Unstitched ground planes form a parallel-plate resonator. At the resonant frequency (determined by the plane dimensions and dielectric), the ground impedance spikes. This creates hot spots where ground is no longer low-impedance, causing decoupling failures, radiation, and coupling between circuits. For a typical 50 x 50 mm ground plane pair in FR4, the first resonance is around 2 GHz.
+**Why it kills performance:** Unstitched ground planes form a parallel-plate resonator. At the resonant frequency (determined by the plane dimensions and dielectric), the ground impedance spikes. This creates hot spots where ground is no longer low-impedance, causing decoupling failures, radiation, and coupling between circuits. For a typical 50 x 50 mm ground plane pair in FR4, the first resonance is around 1.4 GHz.
 
 **The fix:** Place ground stitching vias in a regular grid across the entire board, with spacing based on the highest frequency of concern (lambda/20). For 2.4 GHz designs, stitch every 3 mm. For 5.8 GHz, stitch every 1.2 mm. Pay extra attention to stitching around the perimeter and between RF sections.
 

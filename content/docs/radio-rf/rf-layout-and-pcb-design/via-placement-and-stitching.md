@@ -2,15 +2,15 @@
 title: "Via Placement & Stitching"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Via Placement & Stitching
 
-Vias are the vertical connections in a PCB — metal-plated holes that carry signals and ground between layers. At DC, a via is just a connection. At RF, a via is an inductor, and its inductance matters. A standard PCB via has roughly 0.5-1 nH of inductance, which sounds negligible until the impedance at GHz frequencies is considered: 1 nH at 1 GHz is 6.3 ohms, and at 5 GHz it is 31 ohms. That is enough to disrupt impedance matching, detune filters, and compromise ground connections.
+Vias are the vertical connections in a PCB — metal-plated holes that carry signals and ground between layers. At DC, a via is just a connection. At RF, a via is an inductor, and its inductance matters. A PCB via through a standard 1.6 mm board has roughly 1.3 nH of inductance, and a short one between nearby layers a fraction of that, which sounds negligible until the impedance at GHz frequencies is considered: 1 nH at 1 GHz is 6.3 ohms, and at 5 GHz it is 31 ohms. That is enough to disrupt impedance matching, detune filters, and compromise ground connections.
 
 ## Via Inductance
 
@@ -18,12 +18,12 @@ The inductance of a via depends primarily on its length (the board thickness it 
 
 **L (nH) approximately equal to 5.08 * h * (ln(4h/d) + 1)**
 
-Where h is the via height in inches and d is the via diameter in inches. For a typical via (10 mil drill, 62 mil board thickness), this gives approximately 0.7-1.0 nH.
+Where h is the via height in inches and d is the via diameter in inches. For a typical via (10 mil drill, 62 mil board thickness), this gives approximately 1.3 nH.
 
 | Via Type | Drill Size | Board Thickness | Approximate L |
 |----------|-----------|----------------|---------------|
-| Standard through-hole | 10 mil (0.25 mm) | 62 mil (1.6 mm) | 0.7-1.0 nH |
-| Standard through-hole | 12 mil (0.3 mm) | 62 mil (1.6 mm) | 0.6-0.9 nH |
+| Standard through-hole | 10 mil (0.25 mm) | 62 mil (1.6 mm) | 1.3 nH |
+| Standard through-hole | 12 mil (0.3 mm) | 62 mil (1.6 mm) | 1.25 nH |
 | Microvia (laser drilled) | 4 mil (0.1 mm) | 4 mil (0.1 mm) | 0.05-0.1 nH |
 | Blind via | 10 mil (0.25 mm) | 10 mil (0.25 mm) | 0.1-0.2 nH |
 
@@ -90,7 +90,7 @@ When an RF signal trace must transition between layers, the via creates an imped
 
 **Antipads.** The clearance hole in the ground plane around the signal via (the antipad) must be sized to maintain approximately 50 ohms. Too large an antipad raises impedance; too small increases capacitance. Typical antipad diameters are 20-30 mil for a 10-mil via drill.
 
-**Via stubs.** A through-hole via used for a transition between Layer 1 and Layer 2 has a stub extending from Layer 2 to the bottom of the board. This stub is an open-ended transmission line that creates a resonance at the frequency where the stub length is a quarter wavelength. For a 62-mil board using Layer 1 to Layer 2 (10-mil transition), the stub is about 52 mil long — resonating around 18 GHz in FR4. Below 10 GHz, the stub effect is usually tolerable. Above 10 GHz, back-drilling (removing the unused via stub) is necessary.
+**Via stubs.** A through-hole via used for a transition between Layer 1 and Layer 2 has a stub extending from Layer 2 to the bottom of the board. This stub is an open-ended transmission line that creates a resonance at the frequency where the stub length is a quarter wavelength. For a 62-mil board using Layer 1 to Layer 2 (10-mil transition), the stub is about 52 mil long — resonating around 27 GHz in FR4, or lower once the capacitance of the pads is included. Below 10 GHz, the stub effect is usually tolerable. Above 10 GHz, back-drilling (removing the unused via stub) is necessary.
 
 **Pad-less vias.** Removing the landing pads on unused layers reduces the capacitive loading of the via, improving the impedance match through the transition.
 

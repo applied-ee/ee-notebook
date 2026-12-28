@@ -2,10 +2,10 @@
 title: "RF Connectors & Transitions"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # RF Connectors & Transitions
@@ -21,7 +21,7 @@ The workhorse of RF test and design. SMA connectors are rated from DC to 18 GHz 
 - Impedance: 50 ohms
 - Frequency range: DC to 18+ GHz
 - Mating cycles: 500+ (standard), 5000+ (precision)
-- Power handling: approximately 0.5-1 W at 18 GHz (limited by connector size and contact resistance)
+- Power handling: roughly 500 W average at 1 GHz, falling to about 100 W at 18 GHz (limited by heating of the center contact). Published ratings vary widely, so use the connector's own datasheet
 - Interface: threaded, requires wrench torque (typically 5-8 in-lb)
 
 SMA is the default choice for prototype boards, test fixtures, and bench measurements. Edge-mount and vertical-mount variants are available for PCB integration.
@@ -31,7 +31,7 @@ SMA is the default choice for prototype boards, test fixtures, and bench measure
 A bayonet-lock connector common in test equipment and lower-frequency RF work.
 
 - Impedance: 50 ohms (also 75-ohm version for video)
-- Frequency range: DC to 4 GHz (usable to 11 GHz with precision versions)
+- Frequency range: DC to 4 GHz (TNC, the threaded version, goes to 11 GHz and beyond)
 - Mating cycles: 500+
 - Advantage: quick connect/disconnect, no tools required
 - Common use: oscilloscope probes, signal generators, lower-frequency RF
@@ -97,7 +97,7 @@ Key principles:
 
 The cable connecting two connectors is as important as the connectors themselves:
 
-**Loss.** Cable loss is specified in dB per meter or dB per foot at a given frequency. Loss increases with frequency (roughly proportional to the square root of frequency). At 2.4 GHz, a cheap RG-174 cable loses about 1.6 dB/m. A better RG-316 loses about 0.9 dB/m. A quality cable like LMR-240 loses about 0.35 dB/m.
+**Loss.** Cable loss is specified in dB per meter or dB per foot at a given frequency. Loss increases with frequency (roughly proportional to the square root of frequency). At 2.4 GHz, a cheap RG-174 cable loses about 1.6 dB/m. A better RG-316 loses about 1.4 dB/m. A quality cable like LMR-240 loses about 0.42 dB/m.
 
 **Phase stability.** Flexing a cable changes its electrical length slightly, which changes the phase. For phase-sensitive measurements, use phase-stable cables (often semi-rigid or conformable) that maintain consistent phase when moved.
 
@@ -106,10 +106,10 @@ The cable connecting two connectors is as important as the connectors themselves
 | Cable Type | Diameter | Loss at 2.4 GHz (dB/m) | Flexibility | Use Case |
 |-----------|----------|------------------------|-------------|----------|
 | RG-174 | 2.8 mm | 1.6 | Very flexible | Short jumpers, low power |
-| RG-316 | 2.5 mm | 0.9 | Flexible | Test leads, internal wiring |
-| RG-58 | 5.0 mm | 0.6 | Moderate | General purpose |
-| LMR-240 | 6.1 mm | 0.35 | Moderate | Antenna runs |
-| Semi-rigid 0.085 | 2.2 mm | 0.7 | Rigid (formable) | Precision connections |
+| RG-316 | 2.5 mm | 1.4 | Flexible | Test leads, internal wiring |
+| RG-58 | 5.0 mm | 1.0 | Moderate | General purpose |
+| LMR-240 | 6.1 mm | 0.42 | Moderate | Antenna runs |
+| Semi-rigid 0.085 | 2.2 mm | 1.1 | Rigid (formable) | Precision connections |
 
 ## Tips
 

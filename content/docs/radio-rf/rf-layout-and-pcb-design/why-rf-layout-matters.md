@@ -2,10 +2,10 @@
 title: "Why RF Layout Matters More Than Schematic"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # Why RF Layout Matters More Than Schematic
