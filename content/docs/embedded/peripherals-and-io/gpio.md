@@ -2,10 +2,10 @@
 title: "GPIO"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # GPIO
@@ -26,7 +26,7 @@ Push-pull is the right choice for most digital outputs — driving LEDs, chip se
 
 An open-drain output has only the pull-LOW transistor. When the output is HIGH, the transistor turns off and the pin floats — an external pull-up resistor (to whatever voltage is appropriate) provides the HIGH level.
 
-Open-drain is essential for two situations: **wired-OR buses** (like I2C, where multiple devices share a line and any device can pull it LOW) and **level shifting** (the pull-up connects to a different voltage than the MCU supply, so a 3.3 V MCU can drive a 5 V bus). The downside is asymmetric edge rates — pulling LOW is fast (active transistor), but the rising edge depends on the pull-up resistor and bus capacitance. Sizing that pull-up is always a tradeoff between rise time and current consumption.
+Open-drain is essential for two situations: **wired-OR buses** (like I2C, where multiple devices share a line and any device can pull it LOW) and **level shifting** (the pull-up connects to a different voltage than the MCU supply, so a 3.3 V MCU can drive a 5 V bus — but only from a pin the datasheet marks as 5 V tolerant). The downside is asymmetric edge rates — pulling LOW is fast (active transistor), but the rising edge depends on the pull-up resistor and bus capacitance. Sizing that pull-up is always a tradeoff between rise time and current consumption.
 
 A common mistake is configuring a pin as open-drain and expecting it to drive HIGH without an external pull-up. The pin floats when "high" — it does not source any current. If the receiving device does not have its own pull-up, the line stays at an indeterminate voltage. The STM32 I2C peripheral, for example, requires open-drain mode on its SDA and SCL pins, and the bus needs external pull-up resistors (typically 2.2-4.7 kohm to 3.3 V) to function.
 
@@ -185,11 +185,11 @@ Always prefer set/clear registers or bit-banding when available. The RMW pattern
 
 GPIO pins operate in a physical world of voltage levels, capacitance, and protection structures. The datasheet's electrical characteristics table is where the real pin behavior is defined — not the register description.
 
-**Voltage tolerance:** A 3.3 V MCU pin driven to 5 V will forward-bias the internal ESD protection diode to VDD, injecting current into the supply rail. Some pins are explicitly 5 V tolerant (the ESD diode is clamped differently), but many are not. Check the datasheet — "5V tolerant" is a specific, per-pin specification, not a general property of the MCU. See [Logic Families]({{< relref "/docs/digital/logic-foundations/logic-families" >}}) for more on voltage level compatibility between devices.
+**Voltage tolerance:** A 3.3 V MCU pin driven to 5 V will forward-bias the internal ESD protection diode to VDD, injecting current into the supply rail. Some pins are explicitly 5 V tolerant (the ESD diode is clamped differently), but many are not. Check the datasheet — "5V tolerant" is a specific, per-pin specification, not a general property of the MCU. The limit also usually follows the supply (VDD + 4 V on an STM32F4), so with the MCU unpowered, even a tolerant pin should not see 5 V. See [Logic Families]({{< relref "/docs/digital/logic-foundations/logic-families" >}}) for more on voltage level compatibility between devices.
 
 **Input impedance and parasitic capacitance:** CMOS inputs draw essentially no DC current (picoamps), but each pin has a few picofarads of capacitance to ground. At high frequencies, this capacitance matters — it slows edges and adds loading to buses. When multiple MCU pins connect to a shared bus, the total parasitic capacitance can become significant.
 
-**ESD protection:** Every MCU pin has internal ESD protection diodes, typically clamping to VDD and GND. These protect against brief static discharge events (the Human Body Model specifies a 2 kV pulse through 1500 ohm — a few amps for a few nanoseconds) but are not designed to handle sustained overvoltage or significant current. External protection (TVS diodes, series resistors) is needed for pins exposed to the outside world — connectors, cables, and anything a human might touch.
+**ESD protection:** Every MCU pin has internal ESD protection diodes, typically clamping to VDD and GND. These protect against brief static discharge events (the Human Body Model specifies a 2 kV pulse through 1500 ohm — about 1.3 A peak, falling away with a time constant of 150 ns) but are not designed to handle sustained overvoltage or significant current. External protection (TVS diodes, series resistors) is needed for pins exposed to the outside world — connectors, cables, and anything a human might touch.
 
 **GPIO after reset:** On most MCUs, all GPIO pins default to input mode with no pull resistors after reset. This means every pin is floating until firmware configures it. During the brief window between reset and initialization, external circuits must tolerate floating MCU pins. If a pin drives a power FET gate, for example, a floating input could turn the FET on uncontrollably during startup. External pull resistors on critical pins solve this — do not rely on firmware reaching the GPIO init code quickly enough.
 
