@@ -23,7 +23,7 @@ enableGitInfo = true
   # Section to use for the homepage
   BookSection = "docs"
   # Set site description for SEO
-  description = "A structured notebook chronicling electronics and electrical engineering learning through experimentation and hands-on work"
+  description = "A structured notebook for learning electronics and electrical engineering"
 
 [markup]
   [markup.goldmark]
