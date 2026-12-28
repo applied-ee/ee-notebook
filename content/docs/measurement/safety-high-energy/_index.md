@@ -3,10 +3,10 @@ title: "Safety & High Energy"
 weight: 10
 bookCollapseSection: true
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Safety page: still needs approval by a working engineer. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # Safety & High Energy

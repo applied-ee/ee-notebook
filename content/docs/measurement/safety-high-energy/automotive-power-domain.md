@@ -2,10 +2,10 @@
 title: "Automotive Electrical Reality (12V Is Not 12V)"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety page: still needs approval by a working engineer. Open: piezo injector voltage."
+  date: "2026-12-28"
 ---
 
 # Automotive Electrical Reality (12V Is Not 12V)
@@ -26,7 +26,7 @@ A "12V" automotive system is a lead-acid battery plus an alternator, and the vol
 
 Load dump is the most destructive normal operating event in a vehicle electrical system. The alternator is a current source regulated by a voltage feedback loop. When charging a partially depleted battery at high current (30–60A), the rotor field is fully energized. If the battery is suddenly disconnected — corroded terminal lifts, fuse blows, cable clamp vibrates loose — the alternator's current has nowhere to go and the output voltage spikes.
 
-Without protection, the spike reaches 60–120V for tens to hundreds of milliseconds. Modern vehicles (post ~2003) include load dump suppression that limits the spike to roughly 40V per ISO 7637-2. Older vehicles, motorcycles, and equipment with aftermarket alternators may have no suppression.
+Without protection, the spike reaches 60–120V for tens to hundreds of milliseconds. Modern vehicles (post ~2003) include load dump suppression that limits the spike to roughly 35V. The test pulses, once in ISO 7637-2, are now in ISO 16750-2. Older vehicles, motorcycles, and equipment with aftermarket alternators may have no suppression.
 
 Any semiconductor rated below the spike voltage is at risk. A microcontroller on a linear regulator from the battery rail sees the full spike on the regulator's input.
 
@@ -72,42 +72,44 @@ Fuses don't limit voltage, don't protect against transient spikes (over before t
 
 Fuse the power input at the wire's current capacity, not at the circuit's draw. A circuit drawing 500mA on a 3m wire rated for 5A gets a 5A fuse. Electronic protection happens after the fuse.
 
+**Put the fuse at the source end of the wire.** A fuse protects only the wire after it. If the feed is tapped from the battery and the fuse sits at the device, a chafed wire in between shorts the battery to the chassis with nothing to stop it, and that starts fires. The marine rule is within 7 inches (175 mm) of the battery, which is a good target in a car too.
+
 ## Standard Protection Topology
 
 ```
-Connector ─── Fuse ──┬── Reverse Protection ─── LC Filter ─── Regulator ─── Circuit
-                     │
-                  TVS diode
-                     │
-                    GND
+Source ─── Fuse ─ wire ─┬── Reverse Protection ─── LC Filter ─── Regulator ─── Circuit
+                        │
+               TVS diode (bidirectional)
+                        │
+                       GND
 ```
 
-**Fuse** — at the connector or vehicle fuse box; sized for wire capacity.
+**Fuse** — at the battery or the vehicle fuse box, not at the device connector; sized for wire capacity.
 
-**TVS diode** — immediately after the fuse; unidirectional, 18V standoff, ~36V clamp; must be rated for the transient energy (5–10 joules for real load dump).
+**TVS diode** — at the device input; bidirectional, because it sits ahead of the reverse protection. A unidirectional part would conduct forward and short a reversed battery through the fuse. Its breakdown voltage must be above a 24V jump start (two batteries in series), and above 35V if the vehicle already suppresses load dump. TI's [LM74700-Q1 design example](https://www.ti.com/document-viewer/lit/html/SNOSD17G/GUID-289C3604-723B-4C0E-83EF-113386470530) uses an SMBJ33CA there. Taking an *unsuppressed* dump is a much bigger job: by my calculation, 24–76 joules at a 36V clamp for pulses of 79–101V, which needs a dedicated load-dump part.
 
 **Reverse protection** — P-MOSFET or series Schottky; placed after the TVS so the TVS can clamp positive transients regardless of FET state.
 
 **LC filter** — ferrite bead (rated for DC current) plus 10–100 µF ceramic or electrolytic, plus 100 nF ceramic close to the regulator; forms a low-pass filter rolling off noise above a few hundred kHz.
 
-**Regulator** — wide input range (4–40V typical for automotive-rated parts) to cover cranking dips through post-TVS clamped load dump.
+**Regulator** — wide input range (4–40V typical for automotive-rated parts) to cover cranking dips through a 24V jump start. The TVS clamps above its breakdown voltage (the SMBJ33CA example reaches about 44V at 15A), so check the regulator's absolute maximum against the clamp, not the standoff.
 
-With this topology, the regulator sees 12.5–14.8V in normal operation, 5–10V during cranking, ~36V during load dump (clamped), and 0V during reverse polarity (blocked).
+With this topology, the regulator sees 12.5–14.8V in normal operation, 5–10V during cranking, 24V during a jump start, 35V or more during load dump depending on the clamp, and 0V during reverse polarity (blocked).
 
 ## Tips
 
-- Place the TVS diode at the power input, after the fuse, as close to the connector as possible
+- Place the TVS diode at the device's power input, as close to its connector as possible, with the fuse at the other end of the wire
 - Use P-MOSFET reverse protection for circuits drawing more than a few hundred milliamps — series Schottky works for lower currents
 - Connect power ground and signal ground to the same chassis point
 - Use the shortest, lowest-resistance ground path available
 - Run a dedicated ground wire back to the battery negative terminal for sensitive analog circuits rather than relying on chassis return
 - Fuse for wire capacity, not circuit current draw — the fuse protects the wiring harness from fire
-- Choose a regulator with wide input range (4–40V) to cover cranking through clamped load dump
+- Choose a regulator with wide input range to cover cranking through load dump, and check its absolute maximum against the TVS clamp voltage
 - Verify TVS energy rating against expected threat — undersized TVS diodes fail short or open
 
 ## Caveats
 
-- "12V" means 6–18V in practice, and 0–80V including fault conditions — design the input stage for the full range
+- "12V" means 6–18V in practice, 24V during a jump start, and from about −16V (reversed battery) to about 100V including fault conditions — design the input stage for the full range
 - Cranking dips are asymmetric — voltage drops fast (milliseconds) but recovers slowly (hundreds of milliseconds to seconds as the alternator ramps)
 - Load dump magnitude depends on the vehicle — motorcycle alternators have lower field energy than truck alternators, and vehicles with smart charging may have aggressive suppression, but design for the worst case
 - Ground offset during cranking can exceed signal levels — a 0–5V sensor grounded at a different chassis point produces garbage readings during a 1V ground shift

@@ -2,19 +2,19 @@
 title: "Do I Need Isolation or Differential Measurement?"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety page: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Do I Need Isolation or Differential Measurement?
 
-Most bench instruments — scopes, DMMs in some modes, signal generators — have their ground terminal connected to earth ground through the power cord. If the measurement point isn't at earth potential, connecting a ground-referenced instrument either shorts something to earth, gives a meaningless reading, or both.
+Most mains-powered bench instruments — scopes, signal generators — have their ground terminal connected to earth ground through the power cord. If the measurement point isn't at earth potential, connecting a ground-referenced instrument either shorts something to earth, gives a meaningless reading, or both.
 
 ## The Ground Problem
 
-Most oscilloscopes connect the ground clip (the outer shell of BNC, the probe ground clip) directly to earth ground through the three-prong power cord. The ground clip is not a floating reference that can go anywhere — it's hard-wired to the building's earth. Connecting it to any node that isn't already at earth potential creates a short circuit through the scope's ground path. This can destroy the circuit, destroy the scope, blow fuses, or in mains-connected circuits, create a lethal shock hazard.
+Most oscilloscopes connect the ground clip (the outer shell of BNC, the probe ground clip) directly to earth ground through the three-prong power cord. The ground clip is not a floating reference that can go anywhere — it's hard-wired to the building's earth. If the circuit has any other connection to earth, clipping it to a node that isn't at earth potential creates a short circuit through the scope's ground path. Mains-referenced circuits always have one. A battery or a truly isolated supply may not, but another earthed instrument or a USB cable can supply it. This can destroy the circuit, destroy the scope, blow fuses, or in mains-connected circuits, create a lethal shock hazard.
 
 ### Scenarios Where This Fails
 
@@ -40,7 +40,11 @@ Differential probes allow true voltage measurement between floating nodes withou
 
 An isolation transformer breaks the galvanic connection between the DUT's mains power and earth ground. With the DUT floating, its internal nodes can be at any potential relative to earth — connecting a ground-referenced scope probe no longer creates a short.
 
-The scope ground clip connects to the DUT's local ground (circuit common), and signals are probed as usual. This approach is particularly useful for primary-side SMPS measurements where real scope bandwidth and multiple channels are needed.
+The scope ground clip connects to the DUT's local ground (circuit common), and signals are probed as usual.
+
+> [!WARNING]
+> **Attaching the clip ends the isolation.** The circuit is now earthed through the scope, so every other node, up to full mains or bus voltage, can shock someone who touches it and anything earthed. An RCD or GFCI upstream of the transformer will not trip. Connect and move probes with the power off and the capacitors discharged, and keep hands out while it is live. ([ESP on isolation transformers](https://sound-au.com/articles/iso-xfmr.htm))
+ This approach is particularly useful for primary-side SMPS measurements where real scope bandwidth and multiple channels are needed.
 
 ### CH1 − CH2 Math Subtraction
 
@@ -53,7 +57,7 @@ This technique works for low-frequency, low-common-mode situations — such as m
 - Set the scope's probe attenuation to match the differential probe's actual ratio
 - Verify common-mode voltage is within the differential probe's rating before connecting
 - Use matched probes (same attenuation, delay, bandwidth) for CH1 − CH2 math measurements
-- Size the isolation transformer for the DUT's power draw and voltage — undersized transformers saturate and stop isolating
+- Size the isolation transformer for the DUT's power draw and voltage — an undersized one sags and overheats, and enough heat damages the insulation that provides the isolation
 - When using math subtraction, connect both ground clips to the same earth-ground point, never to the measurement nodes
 
 ## Caveats
@@ -62,7 +66,7 @@ This technique works for low-frequency, low-common-mode situations — such as m
 - Differential probes have finite CMRR (typically 60–80 dB); at 60 dB (1000:1), 100V of common mode leaks through as 100 mV of error, which can dominate small-signal measurements
 - Differential probe bandwidth varies widely — cheap probes may be 25–50 MHz while high-end active probes reach 1 GHz+
 - Isolation transformers have parasitic capacitance between windings that leaks at high frequencies, limiting common-mode rejection
-- Everything downstream of an isolation transformer floats — including the DUT's chassis; touching the DUT and earth simultaneously creates a shock hazard
+- Everything downstream of an isolation transformer floats only until something earths it — a scope clip, a second instrument, or a signal cable. After that, touching the DUT and earth together can be lethal
 - **Never float the scope by lifting its earth prong** — the scope chassis becomes live at whatever potential the circuit puts on it
 - CH1 − CH2 math has poor CMRR (20–30 dB at DC, degrading rapidly with frequency) — 100x worse than a real differential probe
 - Both channels receive full common-mode voltage with math subtraction; if common-mode exceeds the scope's input range, clipping occurs before subtraction
@@ -74,5 +78,5 @@ This technique works for low-frequency, low-common-mode situations — such as m
 - Tripped breaker when probing mains-connected equipment indicates the ground clip connected live or neutral to earth
 - Unexpected DC offset on a small differential signal suggests CMRR leakage from high common-mode voltage — check differential probe specifications
 - Math trace that looks phase-shifted or distorted at high frequency indicates probe mismatch or cable length difference — this technique is only trustworthy at low frequencies
-- A differential probe reading that changes when the probe orientation is reversed indicates a connection or calibration issue
-- Isolation transformer that runs hot or hums loudly is saturating — the DUT draws more power than the transformer can supply while maintaining isolation
+- A differential probe reading should flip sign when the probe is reversed; a change in magnitude indicates a connection or calibration issue
+- Isolation transformer that runs hot is overloaded — the DUT draws more current than it is rated for. Loud hum with little load points to saturation instead, from too much voltage, too low a frequency, or DC in the winding

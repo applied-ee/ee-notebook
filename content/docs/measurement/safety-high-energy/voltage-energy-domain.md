@@ -2,10 +2,10 @@
 title: "What Voltage/Energy Am I Dealing With?"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass. Safety page: still needs approval by a working engineer. Open: CRT anode voltage range."
+  date: "2026-12-28"
 ---
 
 # What Voltage/Energy Am I Dealing With?

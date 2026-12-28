@@ -2,10 +2,10 @@
 title: "ESD & Transient Protection Basics"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety page: still needs approval by a working engineer. Open: wrist straps near high voltage."
+  date: "2026-12-28"
 ---
 
 # ESD & Transient Protection Basics
@@ -16,7 +16,7 @@ ESD and electrical transients are two different failure mechanisms that produce 
 
 Electrostatic discharge is a fast, high-voltage, low-energy event. The human body accumulates charge from friction with clothing, chairs, and carpeting — the triboelectric effect. Typical body voltages range from 2–15 kV depending on humidity and materials, though discharges below about 3 kV aren't perceptible. This means a MOSFET gate oxide can be destroyed at 100V without any sensory feedback.
 
-The discharge itself is extremely fast — nanosecond rise times, peak currents of several amps for microseconds. The total energy is small (microjoules), so it won't burn a trace off a board. Instead, it punches through thin oxide layers, damages junction structures, or creates latent defects that degrade over time.
+The discharge itself is extremely fast — nanosecond rise times, peak currents of several amps, over in well under a microsecond. The total energy is small (0.2 mJ at 2 kV, about 11 mJ at 15 kV), so it won't burn a trace off a board. Instead, it punches through thin oxide layers, damages junction structures, or creates latent defects that degrade over time.
 
 ### Human Body Model (HBM)
 
@@ -32,8 +32,8 @@ A discharge of ~3 kV is required to feel it, ~5 kV to see or hear a spark. CMOS 
 |---|---|---|
 | **Source** | Human body, charged objects, triboelectric buildup | Inductive kick, relay coils, motor commutation, hot-plug, lightning coupling |
 | **Voltage** | 1–25 kV typical | Tens to hundreds of volts (or kV for lightning) |
-| **Duration** | Nanoseconds | Microseconds to milliseconds |
-| **Energy** | Microjoules | Millijoules to joules |
+| **Duration** | Tens to hundreds of nanoseconds | Microseconds to milliseconds |
+| **Energy** | Microjoules to about 10 mJ | Millijoules to joules |
 | **Repetition** | Random, per-touch | Can be periodic (motor commutation) or event-driven (relay cycling) |
 | **Primary damage** | Oxide punch-through, junction degradation | Overvoltage breakdown, overcurrent, thermal damage |
 | **Protection strategy** | Handling discipline, ESD structures on-chip | External protection components in circuit |
@@ -48,7 +48,7 @@ A discharge of ~3 kV is required to feel it, ~5 kV to see or hear a spark. CMOS 
 
 ## On-Chip Protection
 
-Most modern ICs include ESD protection diodes on every pin — typically a pair of diodes clamping the pin to VDD and VSS. These diodes are designed to clamp fast ESD events (nanoseconds) and shunt current to the supply rails. They are not designed for sustained overvoltage (they'll conduct and overheat), high-energy transients (limited current handling), or voltages beyond the rails when unpowered (VDD is floating, so the clamp has nowhere to shunt current).
+Most modern ICs include ESD protection diodes on every pin — typically a pair of diodes clamping the pin to VDD and VSS. These diodes are designed to clamp fast ESD events (nanoseconds) and shunt current to the supply rails. They are not designed for sustained overvoltage (they'll conduct and overheat), high-energy transients (limited current handling), or a signal held on a pin while the chip is unpowered (it feeds current through the clamp into VDD and can part-power the chip).
 
 ### Latch-up
 
@@ -83,7 +83,7 @@ CMOS ICs contain parasitic thyristor structures (PNPN paths between VDD and VSS)
 - Anti-static bags are not insulating pouches — use them as work surfaces only with the board sitting *on top* of the bag's conductive exterior, not inside
 - Wrist straps fail silently — the coiled cord breaks internally, snaps corrode, banana plugs oxidize; test regularly with a wrist strap checker
 - "Never had an ESD problem" usually means undiagnosed ESD problems — latent damage is the default outcome, not immediate death
-- Unpowered ICs are more vulnerable than powered ones — with VDD floating, internal clamp diodes have nowhere to shunt current
+- On-chip ESD protection is designed for handling unpowered parts, not for a running system — ESD into a powered board can also upset it or trigger latch-up, so connectors need their own protection
 - Latch-up can be triggered by power sequencing — if an I/O pin is driven high before the IC's VDD rail comes up, the pin voltage exceeds VDD and can trigger latch-up
 - Flyback diodes slow relay release — the clamped voltage means current decays slowly through L/R; use a Zener + diode clamp for faster release
 - TVS diodes have capacitance — high-speed signal lines (USB, fast SPI, HDMI) need low-capacitance TVS arrays designed for those protocols

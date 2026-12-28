@@ -2,10 +2,10 @@
 title: "Can I Touch/Probe This Safely?"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety page: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Can I Touch/Probe This Safely?
@@ -26,11 +26,11 @@ On mains equipment, inspect the power cord for damage and verify earth/ground co
 
 Non-contact voltage (NCV) detection provides a quick, hands-off check for mains AC before touching anything. The meter's front end is brought near the conductor, outlet, or wire insulation. If an AC electric field is present, the meter beeps or lights up.
 
-NCV confirms whether a breaker is actually off or whether a wire is de-energized before cutting. However, NCV only detects AC fields — it won't detect DC, and it won't find stored charge in capacitors. Shielded cables and metal enclosures can block the field entirely.
+NCV can show that a wire is live. It can never prove that one is dead, so a silent tester is not permission to touch or cut anything. That takes a contact measurement on the conductor itself. NCV only detects AC fields — it won't detect DC, and it won't find stored charge in capacitors. Shielded cables and metal enclosures can block the field entirely.
 
 ### DMM Voltage Measurement
 
-Contact measurement with a DMM confirms what NCV suggested. Before trusting any reading, verify the meter is working by testing on a known-live source. A meter with dead batteries or a blown fuse reads 0V on a live circuit.
+Contact measurement with a DMM confirms what NCV suggested. Before trusting any reading, verify the meter is working by testing on a known-live source. Then repeat that check straight after the measurement: live, dead, live. A meter that failed in between, a broken test lead, or the wrong mode all read 0V on a live circuit.
 
 Measure across power rails or capacitor terminals in both DC and AC modes. Some circuits have residual AC even when the DC supply is off. On circuits where ghost voltages are possible — long cable runs, circuits near transformers, high-impedance nodes — LoZ (Low Impedance) mode loads the node with approximately 3 kΩ, collapsing ghost voltages to zero while showing real voltages at full value.
 
@@ -38,13 +38,13 @@ Measure across power rails or capacitor terminals in both DC and AC modes. Some 
 
 A voltage reading alone doesn't tell the whole story. The danger from capacitors is the stored energy, not just the voltage reading. A 220 µF capacitor at 400V stores 17.6 joules (E = ½CV²) — enough to be lethal.
 
-Large capacitors in power supplies, PFC stages (often 200–450V), and any capacitor rated above 50V warrant attention. If voltage is present, discharge through an appropriate resistor — never a screwdriver. Screwdriver discharge creates current spikes that can damage the capacitor, weld contacts, or spray molten metal. A 1–10 kΩ power resistor (5–25W) with insulated leads, applied across the terminals, allows controlled discharge. Discharge time is approximately 5RC.
+Large capacitors in power supplies, PFC stages (often 200–450V), and any capacitor rated above 50V warrant attention. Disconnect the supply first: unplug it, or switch it off and make sure nobody can switch it back on. If voltage is still present, discharge through an appropriate resistor — never a screwdriver. Screwdriver discharge creates current spikes that can damage the capacitor, weld contacts, or spray molten metal. A 1–10 kΩ power resistor (5–25W) with insulated leads, applied across the terminals, allows controlled discharge. Discharge time is approximately 5RC.
 
 After discharge, measure again to confirm voltage is below 1V. Then measure *again* after a few minutes — capacitors can recover voltage through dielectric absorption.
 
 ## Tips
 
-- Verify meter function on a known-live source before trusting a 0V reading
+- Verify meter function on a known-live source before and after a 0V reading
 - Use LoZ mode to collapse ghost voltages on high-impedance circuits
 - Discharge capacitors through a resistor, not a screwdriver
 - Measure again after capacitor discharge — dielectric absorption can restore voltage
@@ -56,7 +56,7 @@ After discharge, measure again to confirm voltage is below 1V. Then measure *aga
 ## Caveats
 
 - Visual inspection cannot detect internal component failure — a MOSFET can be dead-shorted and look perfectly fine
-- NCV only detects AC fields — misses DC and stored charge entirely
+- NCV only detects AC fields — misses DC and stored charge entirely, and a silent tester never proves a wire is dead
 - Shielded cables and metal enclosures block NCV detection, giving false "clear" readings
 - Ghost voltages from capacitive coupling can make dead circuits read 30–80V on high-impedance (10 MΩ) meters
 - Capacitors can recover voltage after discharge (soakback) — large electrolytics at high voltage can bounce back to tens of volts after a few minutes
@@ -66,8 +66,8 @@ After discharge, measure again to confirm voltage is below 1V. Then measure *aga
 
 ## In Practice
 
-- A meter reading 0V on a known-energized circuit indicates dead batteries, blown fuse, or wrong mode — never trust a single 0V reading without meter verification
+- A meter reading 0V on a known-energized circuit indicates dead batteries, a broken lead, or the wrong mode or jack (a blown fuse normally affects only the current ranges) — never trust a single 0V reading without meter verification
 - Unexpectedly high voltage (30–80V) on a "dead" circuit with a high-impedance meter suggests ghost voltage from capacitive coupling — switch to LoZ mode to confirm
 - Voltage that returns after capacitor discharge indicates dielectric absorption — standard behavior for large electrolytics, requires re-measurement before contact
 - Sparks or arcing when making contact suggest stored energy that wasn't discharged — stop and reassess the discharge procedure
-- A circuit that reads 0V DC but shows AC voltage indicates induced voltage from nearby wiring or transformers
+- A circuit that reads 0V DC but shows AC voltage may be live mains, which reads exactly that way — treat it as live until a LoZ measurement shows the voltage collapsing, which points to induced voltage instead

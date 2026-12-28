@@ -2,10 +2,10 @@
 title: "Is My Instrument Rated for This?"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety page: still needs approval by a working engineer. Open: CAT I status and scope probe categories."
+  date: "2026-12-28"
 ---
 
 # Is My Instrument Rated for This?
@@ -21,7 +21,7 @@ CAT ratings (IEC 61010) describe where in an electrical installation a meter can
 | CAT I | Protected electronic circuits | Bench power supply output, signal generators, battery-powered equipment | Lowest — limited by upstream protection |
 | CAT II | Single-phase outlets, plug-connected loads | Wall outlets, appliance inputs, bench equipment plugged into mains | Moderate — building wiring provides some impedance |
 | CAT III | Distribution level, fixed installation | Breaker panels, junction boxes, bus bars, hardwired equipment | High — short runs from transformer, high fault current |
-| CAT IV | Origin of installation | Service entrance, overhead/underground lines, meter base | Highest — essentially unlimited fault energy from utility |
+| CAT IV | Origin of installation | Low-voltage service entrance, meter base, outdoor low-voltage conductors | Highest — essentially unlimited fault energy from utility |
 
 A CAT III-600V meter can withstand higher transient energy than a CAT II-1000V meter, even though the voltage rating is lower. The CAT category matters more than the voltage number for safety.
 
@@ -30,7 +30,8 @@ A CAT III-600V meter can withstand higher transient energy than a CAT II-1000V m
 - **Bench electronics work (< 50V DC, battery-powered):** CAT I is sufficient
 - **Measuring at wall outlets or equipment plugged into mains:** CAT II minimum
 - **Working inside panels, on fixed wiring, at distribution:** CAT III minimum
-- **Utility service entrance, primary side of distribution transformer:** CAT IV
+- **Low-voltage utility service entrance and meter:** CAT IV
+- **Primary side of a distribution transformer:** never with a handheld meter. This is medium voltage, thousands of volts, and beyond every CAT rating. It is work for utility crews with their own equipment
 
 ## Voltage Rating Chain
 
@@ -58,7 +59,7 @@ Professional meters (Fluke, Klein, etc.) use HRC ceramic fuses rated for high in
 ## Tips
 
 - Check ratings on the meter, probes, and any adapters — the system rating is the lowest of the three
-- Replace glass fuses with HRC ceramic fuses before any mains-connected work
+- Don't use a glass-fused meter on mains, and don't try to upgrade it by swapping the fuse — the rating covers the whole meter, including its spacing and its voltage inputs, which are often unfused. Use a properly rated meter, and replace fuses only with the type its manual specifies
 - Aftermarket CAT III-rated test leads are a meaningful safety upgrade from cheap bundled probes
 - Memorize equipment ratings to avoid the "let me check" moment while holding energized probes
 - Match the measurement location to the appropriate CAT category — outlets are CAT II, panels are CAT III
