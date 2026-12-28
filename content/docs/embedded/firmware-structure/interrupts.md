@@ -26,7 +26,7 @@ On architectures with an interrupt controller (like the Cortex-M NVIC), higher-p
 
 The overriding principle: **keep ISRs short**. The ISR is executing at elevated priority, blocking all equal- and lower-priority interrupts. Every cycle spent in the ISR is a cycle that other interrupt sources must wait.
 
-Practical rules I have collected (and am still learning to apply consistently):
+Practical rules:
 
 - **Do the minimum work** — Read the data register, copy the value to a buffer, clear the interrupt flag, set a flag for the main loop. That is it.
 - **Never call blocking functions** — No `delay_ms()`, no busy-wait loops, no `printf()`. These belong in main loop context.

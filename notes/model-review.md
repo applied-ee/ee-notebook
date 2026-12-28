@@ -315,6 +315,7 @@ Every change, old text and new, with the reason and a box to tick:
 - [Retro & Legacy Systems](changes/2026-12-28-retro.md)
 - [Architecture & Abstraction](changes/2026-12-28-architecture.md)
 - [Invented measurements and formula display](changes/2026-12-28-examples-and-formulas.md)
+- [First person removed](changes/2026-12-28-first-person.md)
 
 ## Findings
 
@@ -1395,6 +1396,7 @@ Found while searching for repeats or settling a lead. Not counted in the pilot r
 | *Practical RF Projects & Case Studies*, *SDR-Based Experiments* | Describe their pages as "actual RF builds", "real before-and-after data", and "discovered through experiments" | Misleading | Fixed |
 | *Ground Planes & Counterpoise*, *Power-Up & Reset*, *Cortex-M Interrupts and the NVIC* | First-person claims of measurements that were not made: a USB cable shifting an antenna, supply ramps and startup times, and interrupt jitter | Misleading | Fixed |
 | *Formula Reference* | Inline math showed as raw text in 71 places, and one display formula was broken. Hugo removed the backslashes before KaTeX ran. Fixed for the whole site in `hugo.toml`, which also restores percent signs in formulas on four audio pages | Wrong | Fixed |
+| Whole notebook except the preface | First-person claims of experience, and invented stories headed as real examples. Reworded on 41 pages. Quoted speech and page titles that ask the reader's question were kept | Misleading | Fixed |
 
 ### Open
 

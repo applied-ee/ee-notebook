@@ -18,7 +18,7 @@ A watchdog timer is a free-running hardware counter that counts toward a timeout
 
 The watchdog is deliberately simple. It does not know what firmware is supposed to be doing; it only knows whether firmware checked in on time. This simplicity is its strength: the watchdog runs on its own oscillator, independently of the system clock and CPU state. Even if the main oscillator fails or the CPU enters an unexpected state, the watchdog still counts and still resets the system.
 
-Choosing the timeout period involves a tradeoff. Too short, and normal firmware execution paths that take longer than expected (a slow I2C transaction, a flash erase) will trigger a false reset. Too long, and the system sits in a crashed state for an unacceptable duration before recovering. I typically start with a 1-2 second timeout and adjust based on the worst-case execution time of the main loop.
+Choosing the timeout period involves a tradeoff. Too short, and normal firmware execution paths that take longer than expected (a slow I2C transaction, a flash erase) will trigger a false reset. Too long, and the system sits in a crashed state for an unacceptable duration before recovering. A timeout of 1-2 seconds is a reasonable starting point for many systems. Adjust it based on the worst-case execution time of the main loop.
 
 ## Independent vs Windowed Watchdog
 
@@ -36,7 +36,7 @@ The WWDG typically runs from the system clock (APB1 on STM32), so it is not inde
 
 ## Watchdog Placement
 
-Where the watchdog is kicked in the code determines what the watchdog actually proves. This is the most common mistake I see in watchdog implementation: kicking it from the wrong place.
+Where the watchdog is kicked in the code determines what the watchdog actually proves. A common mistake is kicking it from the wrong place.
 
 **Bad: kicking from a timer ISR.** A timer ISR runs on a hardware interrupt, independent of the main loop. If the main loop hangs but interrupts are still enabled, the timer ISR keeps kicking the watchdog, and the watchdog never fires. The system is hung, but the watchdog thinks everything is fine.
 
@@ -97,7 +97,7 @@ The critical requirement is that a failed update must not brick the device. Stra
 - **Golden image** -- A minimal, known-good firmware image is stored in a protected flash region. If the main firmware is corrupt or crashes repeatedly, the bootloader falls back to the golden image, which provides at least basic functionality and the ability to receive another update
 - **CRC and signature verification** -- The bootloader checks the integrity (CRC32) and authenticity (cryptographic signature) of the firmware image before marking it as bootable. Flashing a truncated, corrupted, or unauthorized image is rejected before it can run
 
-A botched firmware update that bricks a device in the field is worse than the bug the update was supposed to fix. The bootloader must be the most reliable piece of code in the system, and it should be as small and simple as possible to minimize the chance of bugs in the bootloader itself. I have seen projects where the bootloader was more complex than the application -- and sure enough, a bootloader bug eventually bricked devices in the field.
+A botched firmware update that bricks a device in the field is worse than the bug the update was supposed to fix. The bootloader must be the most reliable piece of code in the system, and it should be as small and simple as possible to minimize the chance of bugs in the bootloader itself. A bootloader that is more complex than the application is a warning sign, because a bug in it can brick devices in the field.
 
 ## Tips
 

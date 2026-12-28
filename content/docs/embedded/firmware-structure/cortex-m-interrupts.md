@@ -43,7 +43,7 @@ On Cortex-M3 and above, priority grouping divides this field into two parts (M0 
 
 Setting the priority grouping wrong is a common and confusing bug. If all bits are assigned to sub-priority, no interrupt can preempt any other — the system behaves as if nesting is disabled. The CMSIS function `NVIC_SetPriorityGrouping()` controls this, and it should be configured once at startup before enabling any interrupts.
 
-I am still building intuition for how to assign priorities in practice. The general guidance is: give the highest priority (lowest number) to interrupts with the hardest real-time deadlines (motor commutation, safety-critical timers), and lower priority to everything else (UART receive, background timers). But the number of levels is small, and getting the assignment wrong can lead to priority inversion or missed deadlines that only appear under load.
+Assigning priorities takes judgment. The general guidance is: give the highest priority (lowest number) to interrupts with the hardest real-time deadlines (motor commutation, safety-critical timers), and lower priority to everything else (UART receive, background timers). But the number of levels is small, and getting the assignment wrong can lead to priority inversion or missed deadlines that only appear under load.
 
 ## Interrupt Latency on Cortex-M
 
@@ -67,7 +67,7 @@ Sources of jitter include everything listed under latency, plus: variable-length
 
 On Cortex-M3 and above, `BASEPRI` offers a finer-grained alternative to disabling all interrupts. It masks interrupts at or below a given priority level without affecting higher-priority ones. This allows protecting shared data from a specific set of ISRs without blocking time-critical higher-priority handlers.
 
-I have not used `BASEPRI` extensively yet, but it seems like the right approach for systems with both hard-real-time and background interrupts.
+`BASEPRI` is a good fit for systems with both hard-real-time and background interrupts.
 
 ## Tips
 

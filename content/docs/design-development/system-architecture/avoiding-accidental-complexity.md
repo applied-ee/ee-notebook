@@ -40,7 +40,7 @@ A sensor monitoring project starts with a clear requirement: read a temperature 
 - "While we're at it, let's add a humidity sensor." (One more sensor isn't much work.)
 - "We should add an SD card for local logging." (Just in case the wireless link fails.)
 - "Let's add a display to show current values." (Helpful for debugging.)
-- "We should support OTA firmware updates." (So we don't have to visit each sensor.)
+- "We should support OTA firmware updates." (To avoid visiting each sensor.)
 - "Let's add a real-time clock for timestamping." (The log data needs timestamps.)
 
 Each addition is individually reasonable. Collectively, they've transformed a simple wireless sensor into a complex data acquisition system. The MCU that was adequate for the original requirement is now too small. The battery that would have lasted two years now lasts three months. The PCB that fit in a small enclosure now needs a bigger one.

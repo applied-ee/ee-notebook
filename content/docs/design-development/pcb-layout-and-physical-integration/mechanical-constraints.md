@@ -34,7 +34,7 @@ Common height-related issues:
 - **Bottom-side components.** If components are placed on both sides of the board, the bottom-side components must clear the mounting surface. Stand-off height must accommodate both the board thickness and the tallest bottom-side component.
 - **Connector mating height.** Connectors have a specific mating height — the distance from the board surface to the point where a cable or mating connector engages. This must align with the enclosure panel cutout.
 
-I've learned to maintain a "height map" — even a rough sketch showing which areas of the board have height restrictions — and to check it against the enclosure model before finalizing component placement.
+It helps to maintain a "height map" — even a rough sketch showing which areas of the board have height restrictions — and to check it against the enclosure model before finalizing component placement.
 
 ## Connector Placement
 

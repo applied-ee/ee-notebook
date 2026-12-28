@@ -75,7 +75,7 @@ A dipole's pattern looks like a donut — maximum radiation broadside to the wir
 
 The isotropic radiator is a mathematical reference — a point source that radiates equally in all directions. It can't physically exist (it would violate Maxwell's equations for a finite structure), but it's an incredibly useful reference. All real antennas are compared to it.
 
-When we say a dipole has 2.15 dBi gain, we mean it radiates 2.15 dB more power in its favored direction than an isotropic source fed with the same total power. The dipole doesn't create extra power — it just pushes more of it toward the horizon and less toward the poles.
+A dipole gain of 2.15 dBi means that it radiates 2.15 dB more power in its favored direction than an isotropic source fed with the same total power. The dipole doesn't create extra power — it just pushes more of it toward the horizon and less toward the poles.
 
 ## Effective Aperture
 

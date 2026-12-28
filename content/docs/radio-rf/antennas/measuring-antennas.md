@@ -10,7 +10,7 @@ review:
 
 # Measuring Antennas Without a Lab
 
-Professional antenna characterization involves anechoic chambers, calibrated probe arrays, and six-figure test equipment. Most of us don't have that. The good news is that a huge amount can be learned about an antenna's behavior with modest equipment -- a NanoVNA, some basic connectors, and careful technique. The bad news is that some antenna properties (particularly radiation patterns and absolute gain) are very difficult to measure without specialized facilities. Knowing what can and cannot be measured at home is the first step.
+Professional antenna characterization involves anechoic chambers, calibrated probe arrays, and six-figure test equipment. Few home benches have any of that. The good news is that a huge amount can be learned about an antenna's behavior with modest equipment -- a NanoVNA, some basic connectors, and careful technique. The bad news is that some antenna properties (particularly radiation patterns and absolute gain) are very difficult to measure without specialized facilities. Knowing what can and cannot be measured at home is the first step.
 
 ## What a NanoVNA Reveals
 

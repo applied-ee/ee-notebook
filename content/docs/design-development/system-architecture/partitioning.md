@@ -81,7 +81,7 @@ Physical separation alone isn't enough. Electrical partitioning controls how pow
 
 **Power domain separation.** Use separate regulators for analog and digital sections. A low-noise LDO for analog, a switching regulator for digital. The switching regulator's output ripple stays out of the analog supply, and the analog section's load changes don't disturb the digital supply.
 
-**Ground strategy.** This is one of the most debated topics in electronics design, and the "right" answer depends on the specific design. Some principles I've found reliable:
+**Ground strategy.** This is one of the most debated topics in electronics design, and the "right" answer depends on the specific design. Some widely used principles:
 
 - Use a continuous ground plane wherever possible. Splits and cuts in the ground plane create impedance and force return currents to detour, which increases noise coupling.
 - If analog and digital grounds must be separated, connect them at a single well-defined point (usually near the ADC).

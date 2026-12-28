@@ -33,7 +33,7 @@ The reset handler is the first code that actually executes. On most Cortex-M too
 5. **Call `__libc_init_array()` or equivalent** — Runs global constructors and static initializers (mainly relevant for C++).
 6. **Call `main()`** — Finally, application code begins.
 
-In C++, static constructors run before `main()`. Within one source file they run in the order they are defined, but the order between files is unspecified, so a constructor cannot safely depend on an object from another file. I have seen systems crash because a static object tried to use a peripheral that had not been initialized yet — the fix was to move the initialization into `main()`.
+In C++, static constructors run before `main()`. Within one source file they run in the order they are defined, but the order between files is unspecified, so a constructor cannot safely depend on an object from another file. A system can also crash because a static object tries to use a peripheral that has not been initialized yet. The fix is to move that initialization into `main()`.
 
 ## Clock Initialization
 

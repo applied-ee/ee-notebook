@@ -113,7 +113,7 @@ The homebrew antenna's electrical performance is often surprisingly close to the
 
 ## What to Expect vs What Actually Happens
 
-The gap between theory and practice in antenna work is consistently larger than expected. Some recurring themes:
+The gap between theory and practice in antenna work can be large. Some recurring themes:
 
 - **Everything nearby affects the antenna**: The wooden table, the coax cable, a nearby hand, the NanoVNA itself. Moving the coax cable 10 cm changes the VSWR reading. This is normal.
 - **Resonance is sharper than expected**: A well-matched antenna at 146.0 MHz may be poorly matched at 147.5 MHz. The usable bandwidth is often narrower than beginners expect.

@@ -59,9 +59,9 @@ Solution bias isn't always wrong. There are situations where jumping to a known 
 
 The key distinction is awareness. Solution bias is harmful when it's unconscious — when what feels like an informed decision is actually just defaulting to familiarity.
 
-## Real Examples of Requirement Failures
+## Examples of Requirement Failures
 
-A few patterns I've seen or experienced where poor problem definition led to wasted effort:
+Three invented examples of how poor problem definition leads to wasted effort:
 
 **The over-specified sensor node.** A project to monitor soil moisture started with the selection of a 32-bit ARM Cortex-M4 MCU with Bluetooth, Wi-Fi, and a full LCD display. The actual requirement was to read one analog sensor once per hour and transmit the value to a base station. An ATtiny with a simple radio module would have met every requirement at a fraction of the cost, power, and complexity. The problem was never stated — only a solution was imagined.
 

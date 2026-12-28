@@ -47,7 +47,7 @@ Non-functional requirements are where the real design tradeoffs live. A temperat
 
 ## Where Most Designs Fail
 
-I've noticed a pattern: the circuit "works on the bench" but fails in deployment. The bench is a controlled environment — stable temperature, clean power, short wires, no vibration, no EMI. The real world is none of those things.
+A familiar pattern: the circuit "works on the bench" but fails in deployment. The bench is a controlled environment — stable temperature, clean power, short wires, no vibration, no EMI. The real world is none of those things.
 
 Common non-functional failures:
 

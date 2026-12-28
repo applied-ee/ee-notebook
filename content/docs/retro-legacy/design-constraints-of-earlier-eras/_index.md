@@ -35,7 +35,7 @@ Every circuit is a product of what was available and what it cost at the time. D
 
 **Transistor reuse** — A single transistor stage in a legacy circuit often performs functions that a modern designer would split across multiple ICs. A common-emitter amplifier with a bootstrapped bias network, emitter degeneration, and a collector-to-base feedback path is doing gain, biasing, linearization, and impedance matching in one stage. This is not clever for the sake of cleverness — it's one transistor doing the job of what would otherwise require three or four.
 
-**Analog over digital** — Functions that we'd implement digitally today were done in analog because the digital parts didn't exist or cost too much. Tone controls, automatic gain control, PLL frequency synthesis, timing circuits, and sequencing were all done with analog circuits or small-scale TTL/CMOS logic. Understanding these analog implementations is essential for working with the equipment.
+**Analog over digital** — Functions that would be implemented digitally today were done in analog because the digital parts didn't exist or cost too much. Tone controls, automatic gain control, PLL frequency synthesis, timing circuits, and sequencing were all done with analog circuits or small-scale TTL/CMOS logic. Understanding these analog implementations is essential for working with the equipment.
 
 **Standardized building blocks** — Despite the constraints, the industry converged on standard circuit patterns. The long-tailed pair (differential amplifier), current mirror, Widlar current source, cascode, and emitter-coupled logic cell appear repeatedly across manufacturers and decades. Recognizing these blocks in an unfamiliar schematic is the key to reading legacy circuits fluently.
 

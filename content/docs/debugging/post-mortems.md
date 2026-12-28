@@ -134,7 +134,7 @@ This section is intended to be expanded over time with actual debugging experien
 
 ## "What to Check First Next Time"
 
-A personal checklist built from experience. Start with the universal items and add entries as post-mortems accumulate.
+A starter checklist of common items. Add entries as post-mortems accumulate.
 
 1. **All power rails correct?** Measure at the point of use, not at the source
 2. **Any visual damage?** Look before probing
