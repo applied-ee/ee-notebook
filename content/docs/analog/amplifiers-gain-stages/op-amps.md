@@ -2,15 +2,15 @@
 title: "Op-Amps"
 weight: 20
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Op-Amps
 
-The operational amplifier is the universal building block of analog design. An op-amp is a high-gain differential amplifier — it amplifies the difference between its two inputs. With external feedback components, it can be configured as virtually any linear analog function: amplifier, filter, integrator, comparator, buffer, summing circuit.
+The operational amplifier is the universal building block of analog design. An op-amp is a high-gain differential amplifier — it amplifies the difference between its two inputs. With external feedback components, it can be configured as virtually any linear analog function: amplifier, filter, integrator, buffer, summing circuit.
 
 The power of the op-amp comes from a useful simplification: if the open-loop gain is "high enough," the circuit behavior depends entirely on the feedback network, not the op-amp itself.
 
@@ -115,12 +115,12 @@ When selecting an op-amp for a real application, these are the parameters that a
 
 ## Caveats
 
-- **Phase margin and capacitive loads** — Most op-amps are not stable with capacitive loads. Cables or long traces add capacitance that can cause oscillation. A small series output resistor (10-100 Ω) often provides a fix
+- **Phase margin and capacitive loads** — Most op-amps tolerate only a limited capacitive load, often around 100 pF at unity gain, and the datasheet gives the figure. Cables or long traces add capacitance that can exceed it and cause oscillation. A small series output resistor (10-100 Ω) often provides a fix
 - **Rail-to-rail doesn't mean rail-to-rail** — "Rail-to-rail output" means the output can get close to the rails under light loads — typically within 50-200 mV. Under heavier loads, the headroom requirement increases
 - **Single-supply biasing** — On a single supply, the inputs need to be biased above ground. AC-coupled circuits need a DC bias point at mid-supply. This is straightforward but easy to forget
 - **Noise gain vs. signal gain** — The noise gain (which determines stability and bandwidth) is not always the same as the signal gain. For inverting amplifiers, noise gain is 1 + R_f/R_in, which is higher than the signal gain magnitude |R_f/R_in|
 - **Decoupling is not optional** — Op-amp power pins need local bypass caps (100 nF ceramic minimum). Without them, the power supply rejection degrades and oscillation can occur
-- **Comparator use** — An op-amp without negative feedback acts as a comparator, but usually a poor one — slow, no hysteresis, and the output doesn't swing cleanly to the rails. Use a dedicated comparator for comparison tasks
+- **Comparator use** — An op-amp without negative feedback acts as a comparator, but usually a poor one — slow, no hysteresis, and the output doesn't swing cleanly to the rails. Many op-amps also have clamp diodes between their inputs, which conduct as soon as the two inputs differ by more than about 0.7 V. Use a dedicated comparator for comparison tasks
 
 ## In Practice
 
