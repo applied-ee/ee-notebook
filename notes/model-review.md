@@ -128,6 +128,17 @@ The rate is not a fair sample of the notebook. The pilot chose safety pages and 
 
 Run on 2026-12-28, after the pilot. Safety & High Energy was done in the pilot and is not repeated here. 48 of the 67 pages had at least one finding; 12 of the 67 are index pages, which make few claims.
 
+### Debugging, Failure & Repair
+
+| Subsection | Pages checked | Unsafe | Wrong | Misleading | Imprecise | Per page |
+|---------|---------------|--------|-------|------------|-----------|----------|
+| Guides | 8 | 6 | 4 | 11 | 3 | 3.0 |
+| Magnetics | 1 | 2 | 2 | 4 | 1 | 9.0 |
+| Tools & Fixtures | 11 | 6 | 11 | 11 | 3 | 2.8 |
+| **Total** | **20** | **14** | **17** | **26** | **7** | **3.2** |
+
+Run on 2026-12-28. The three fixture pages checked in the pilot are not repeated. 19 of the 20 pages had at least one finding.
+
 ### Before and After
 
 Every change, old text and new, with the reason and a box to tick:
@@ -320,6 +331,75 @@ Every change, old text and new, with the reason and a box to tick:
 | 2026-12-28 | *ESR Meter* | Datasheet ESR is usually at 120 Hz | Low-impedance series give 100 kHz values | [Panasonic FR series](https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/FR-A-Electrolytic-Capacitor-(PANASONIC).pdf) | Imprecise | Fixed |
 | 2026-12-28 | *Bench Power Supply* | A short in CC mode means no smoke | The output capacitor dumps first: 0.45 J for 1000 µF at 30 V. USB ports are not unlimited sources either | Calculation | Misleading | Fixed |
 | 2026-12-28 | *Bench Power Supply* | Combine channels in series for more voltage | Omits that two 60 V channels make 120 V DC, a shock hazard | Calculation | Misleading | Fixed |
+
+### Debugging, Failure & Repair Findings
+
+| Date | Page | Claim | What is wrong | Evidence | Severity | Status |
+|------|------|-------|---------------|----------|----------|--------|
+| 2026-12-28 | *Bench Tooling* | Remove conformal coating by burning through it with an iron | Hot work on polyurethane gives off isocyanates, which cause asthma. The page only says "produces fumes" | [HSE MR6](https://www.hse.gov.uk/pubns/guidance/mr6.pdf), written for painted metal; the chemistry is the same | Unsafe | Logged |
+| 2026-12-28 | *Bench Tooling* | A wrist strap "must be connected to ground" | Omits the 1 MΩ resistor in the cord, and that a strap must not be worn around exposed circuits of 250 V or more. A strap wired straight to ground makes a shock worse | [ESD Association, Part 3](https://www.esda.org/esd-overview/esd-fundamentals/part-3-basic-esd-control-procedures-and-materials/) | Unsafe | Logged |
+| 2026-12-28 | *Bench Tooling* | Clean with IPA, aerosol flux remover and contact cleaner | Never says that they are flammable. IPA flashes at 12 °C, below room temperature, and it is used next to a hot iron | [PubChem, flash point](https://pubchem.ncbi.nlm.nih.gov/compound/3776) | Unsafe | Logged |
+| 2026-12-28 | *Bench Tooling* | Rosin fume is irritating; a carbon-filter fan is enough | Rosin fume is a top cause of occupational asthma. Bench boxes are of limited use without a HEPA filter | [HSE](https://www.hse.gov.uk/asthma/solderers.htm) | Misleading | Logged |
+| 2026-12-28 | *Bench Tooling* | Power semiconductors are robust against ESD | Power MOSFETs are rated 100–2,000 V, the same range as CMOS. The next sentence of the page says so too | [onsemi AND9059](https://onsemi.com/pub/Collateral/AND9059-D.PDF) | Wrong | Logged |
+| 2026-12-28 | *Bench Tooling* | Pink poly bags protect parts in storage and transit | They only avoid making charge. Outside a protected area the package must also shield against discharge | [ESD Association, Part 3](https://www.esda.org/esd-overview/esd-fundamentals/part-3-basic-esd-control-procedures-and-materials/) | Misleading | Logged |
+| 2026-12-28 | *Bench Tooling* | Do not mix: lead-free joints reworked with leaded solder are unreliable | Depends on how much lead ends up in the joint. 2–5% can shorten fatigue life, but the mix is probably no worse than tin-lead | [SMT007](https://iconnect007.com/article/48909/reworking-leadfree-solder-in-pcb-assembly/48912/smt) | Misleading | Logged |
+| 2026-12-28 | *Bench Tooling* | Ceramic tweezers are for working near live circuits | They are not rated insulated tools. Fine for low voltage only | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Bench Tooling* | Temperature-controlled stations hold their setpoint whatever the load | Only within their power. The next row says a 25 W iron cannot | Reasoning | Imprecise | Logged |
+| 2026-12-28 | *Field Failure Modes* | Brown residue by a capacitor: "it's leaking" | Tan or brown glue used to hold large capacitors looks the same. Check before condemning the part | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Common Failure Modes* | Electrolytic ESR is worse when hot | The reverse. ESR falls as it warms, so a worn capacitor fails on a cold start and recovers | [Nichicon technical notes](https://www.nichicon.co.jp/english/products/pdf/aluminum.pdf), Fig. 1-11 | Wrong | Logged |
+| 2026-12-28 | *Common Failure Modes* | Feel for hot components; touch test | No condition. In mains equipment, heatsinks and cores can be live. Also on *Diagnosing Magnetics* | Reasoning | Unsafe | Logged |
+| 2026-12-28 | *Fault Isolation* | A bad signal at the midpoint means a fault in the first half | The second half may be loading it down, and inside a feedback loop every node looks wrong | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Fault Isolation* | Tie an input high or low | If something still drives that node, the two outputs fight and one can be damaged | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Fault Isolation* | Force a rail with a bench supply | Omits disconnecting the board's own regulator, which can be back-fed, and setting a current limit | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Fault Isolation* | Probe the crystal with a scope; no clock means nothing works | An ordinary probe can stop the crystal, and many chips run from an internal oscillator. Already right on *Clock Frequency* | [ST AN2867](https://www.st.com/resource/en/application_note/an2867-guidelines-for-oscillator-design-on-stm8afals-and-stm32-mcusmpus-stmicroelectronics.pdf): probe of 1 pF or less | Misleading | Logged |
+| 2026-12-28 | *Fault Isolation* | A continuity beep confirms the connection | Low-value resistors, inductors and core rails beep too. The page also never says to remove power first | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Fault Isolation* | SOT-23-5 and SOT-223 are 3-terminal devices | Five and four terminals | Package drawings | Imprecise | Logged |
+| 2026-12-28 | *Post-Mortems* | A bad output capacitor "always" shows as a low voltage | Oscillation can also read high, or look normal on a DMM | Reasoning | Wrong | Logged |
+| 2026-12-28 | *Rework & Repair* | Starts desoldering without removing power | Omits disconnecting mains and batteries, and discharging capacitors | Reasoning | Unsafe | Logged |
+| 2026-12-28 | *Rework & Repair* | Glue a lifted pad with super glue, then solder it | Loctite 401 keeps about a third of its strength at 140 °C, and soldering is far hotter. The accepted repair uses epoxy or a dry film adhesive. Said twice | [Loctite 401](https://datasheets.tdx.henkel.com/LOCTITE-401-en_GL.pdf); [IPC-7721 methods](https://iconnect007.com/article/110151/pcb-pad-repair-techniques/110154/smt) | Wrong | Logged |
+| 2026-12-28 | *Triage & First Response* | Touch components "power off first!" | Switched off is not discharged. Mains capacitors hold their charge after unplugging | *Can I Probe Safely* | Unsafe | Logged |
+| 2026-12-28 | *Verification After Repair* | First power-up from a current-limited bench supply | Does not apply to mains equipment, and the page offers nothing in its place. A limit just above normal draw can also stop a switching supply starting | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Verification After Repair* | Device checklists are in "the sub-pages below" | There are none | The page itself | Imprecise | Logged |
+| 2026-12-28 | *Diagnosing Magnetics* | Measure a sense resistor with a scope referenced to one side | The clip earths that node. On an inductor it can short the output or switch node, and on a mains converter it is explosive | *Oscilloscope* | Unsafe | Logged |
+| 2026-12-28 | *Diagnosing Magnetics* | Touch test: too hot to touch above 60 °C | In a mains supply the core and heatsink can be live | Reasoning | Unsafe | Logged |
+| 2026-12-28 | *Diagnosing Magnetics* | In a half or full bridge, shoot-through short-circuits the transformer | The current goes straight through the two switches and bypasses the transformer. Only push-pull shorts the winding | Reasoning | Wrong | Logged |
+| 2026-12-28 | *Diagnosing Magnetics* | A sense resistor shows current "with full bandwidth" | Inductance takes over: 10 mΩ with 1 nH above 1.6 MHz | Calculation | Wrong | Logged |
+| 2026-12-28 | *Diagnosing Magnetics* | Hotter at higher frequency, same voltage: the core material is wrong | At a fixed voltage flux falls as frequency rises, so core loss usually falls too. Suspect the winding's AC resistance first | Calculation from the slopes in [TDK N87](https://www.tdk-electronics.tdk.com/download/528882/71e02c7b9384de1331b3f625ce4b2123/pdf-n87.pdf) | Misleading | Logged |
+| 2026-12-28 | *Diagnosing Magnetics* | Core losses rise with temperature, so they run away | Power ferrite loss falls until about 100 °C and rises only beyond. Copper loss rises throughout | [TDK N87](https://www.tdk-electronics.tdk.com/download/528882/71e02c7b9384de1331b3f625ce4b2123/pdf-n87.pdf) | Misleading | Logged |
+| 2026-12-28 | *Diagnosing Magnetics* | One side of the core hotter means DC bias in a push-pull | The same flux passes through the whole path. DC bias heats one switch more, not one side of the core | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Diagnosing Magnetics* | With a saturated inductor, the IC's current limit has not been reached | Saturation causes current spikes, which usually trip the peak limit early. That is why it drops out | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Diagnosing Magnetics* | Ringing that will not damp means too little snubber resistance | The resistor has to match the ringing impedance, and the capacitor has to be big enough. More is not better | Reasoning | Imprecise | Logged |
+| 2026-12-28 | *Tools & Fixtures* | A ¼ W or ½ W series resistor is fine for first power-up | Into a short, 47 Ω at 5 V burns 0.53 W, 47 Ω at 12 V 3 W, and 10 Ω at 12 V 14 W | Calculation | Unsafe | Logged |
+| 2026-12-28 | *Tools & Fixtures* | A dim bulb absorbs the fault current instead of the circuit | It limits current but gives no protection from shock. Already on *Dim Bulb Tester* | *Dim Bulb Tester* | Misleading | Logged |
+| 2026-12-28 | *Tools & Fixtures* | Lists one fixture page | There are twelve | The folder | Imprecise | Logged |
+| 2026-12-28 | *Adjustable Load Bank* | Discharge a battery into a home-made MOSFET load | No fuse, no low-voltage cutoff, no polarity check. A failed MOSFET usually shorts, and then so is the battery | Reasoning | Unsafe | Logged |
+| 2026-12-28 | *Adjustable Load Bank* | Use an IRFZ44 or IRFP150 as a linear load | Switching MOSFETs can form hot spots and fail in linear mode well inside their power rating | [Nexperia MOSFET handbook](https://mouser.com/pdfdocs/Nexperia_MOSFET_Handbook.pdf), thermal runaway in linear mode | Misleading | Logged |
+| 2026-12-28 | *Adjustable Load Bank* | 1, 1.5 and 3 A resistors give a 0.5 A step, with some non-linearity | No combination gives 0.5 A, and at a fixed voltage the currents add exactly | Calculation | Wrong | Logged |
+| 2026-12-28 | *Adjustable Load Bank* | Resistor loads cannot do fast transients | A resistor switched by a MOSFET is one of the fastest load steps there is. Hand switches bounce | Reasoning | Wrong | Logged |
+| 2026-12-28 | *Breakout & Adapter Cables* | Use BNC-to-clip and BNC-to-banana leads on any circuit | The black lead is the scope's earth. On a mains-connected circuit it is a short | *Oscilloscope* | Unsafe | Logged |
+| 2026-12-28 | *Breakout & Adapter Cables* | Bare clips, grabbers and banana plugs, with no voltage limit | Exposed metal is for low voltage. Mains work needs shrouded leads with a CAT rating | *Is My Instrument Rated* | Misleading | Logged |
+| 2026-12-28 | *Breakout & Adapter Cables* | Extend the scope ground lead to reach further | Adds ringing. The same section goes on to say so | *Ground Connection* | Misleading | Logged |
+| 2026-12-28 | *Amplifier Dummy Load* | 100 W into 4 Ω per channel bridges to 400 W into 8 Ω | 200 W into 8 Ω. 400 W needs 4 Ω, and then each channel drives 2 Ω | Calculation | Wrong | Logged |
+| 2026-12-28 | *Amplifier Dummy Load* | Connect a scope across the load | On a bridged output neither side is ground, and the clip shorts half the output stage | *THD & Noise Floor* | Misleading | Logged |
+| 2026-12-28 | *Amplifier Dummy Load* | A resistor suits any amplifier | Filterless Class D relies on the speaker's inductance, and its output needs a filter before the meter | [TI SLOA068](https://www.ti.com/lit/an/sloa068/sloa068.pdf) | Misleading | Logged |
+| 2026-12-28 | *Amplifier Dummy Load* | A 55 W bulb is a 2–3 Ω load for quick tests | Cold, it is about a tenth of that, near 0.3 Ω, which can trip or damage an amplifier | Calculation | Misleading | Logged |
+| 2026-12-28 | *Capacitor Substitution Box* | A 4-decade box covers 10 pF to 11.11 µF in 10 pF steps | That takes six decades. Four stop at about 0.1 µF | Calculation | Wrong | Logged |
+| 2026-12-28 | *Capacitor Substitution Box* | Connect the box in parallel with the lifted lead and the trace | It goes in place of the capacitor, across the two points it connected | Reasoning | Wrong | Logged |
+| 2026-12-28 | *Capacitor Substitution Box* | Change values while the circuit runs | The box keeps its charge, and switching a new capacitor onto a live node causes a surge | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Current Shunt Fixture* | Avoid the ground problem by measuring on the high side | With an earthed scope this shorts the supply rail to earth. Only a differential probe or isolated input helps | *Oscilloscope* | Unsafe | Logged |
+| 2026-12-28 | *Current Shunt Fixture* | A shunt has no bandwidth limit | Its inductance is the limit: 5 nH exceeds 100 mΩ above 3.2 MHz and 10 mΩ above 320 kHz. Said twice, and contradicted under Limitations | Calculation | Wrong | Logged |
+| 2026-12-28 | *Current Shunt Fixture* | A shunt is non-intrusive and does not break the circuit | It goes in series, so the circuit must be opened. A clamp meter is the one that does not | Reasoning | Wrong | Logged |
+| 2026-12-28 | *Decade Resistance Box* | Rotate through values to stand in for a pot | The dials can pass through 0 Ω or go open between steps, which can destroy a biased stage | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Decade Resistance Box* | A decade box can simulate any sensor | 0.1 Ω on a 350 Ω strain gauge is a jump of 143 microstrain. Switch resistance alone can shift a PT100 by 1 °C | Calculation | Misleading | Logged |
+| 2026-12-28 | *Loopback Plugs* | Loopback checks the baud rate generator | Both directions share one clock, so a wrong baud rate still passes | Reasoning | Wrong | Logged |
+| 2026-12-28 | *Loopback Plugs* | If loopback works, the hardware is functional | Shared faults pass: baud rate, swapped TX and RX, weak levels at the far end | Reasoning | Wrong | Logged |
+| 2026-12-28 | *Loopback Plugs* | For audio loopback, join tip to ring | That shorts left to right, or the two halves of a balanced output. Output must go to input | Reasoning | Wrong | Logged |
+| 2026-12-28 | *Signal Injector* | Clip the ground lead to the chassis | On sets without a mains transformer the chassis can be live. The coupling capacitor has no voltage rating either | Glossary, *Hot chassis* | Unsafe | Logged |
+| 2026-12-28 | *Signal Tracer* | Clip the ground lead to circuit ground; blocks DC with a 0.1 µF capacitor | Same two problems, and the page suggests headphones | Glossary, *Hot chassis*; *Signal Present* | Unsafe | Logged |
+| 2026-12-28 | *Signal Tracer* | A 1N5817 suits an RF probe | It is a power diode with tens to over 100 pF: about 1 kΩ at 1 MHz, which swamps the circuit | [onsemi 1N5817](https://www.onsemi.com/download/data-sheet/pdf/1n5817-d.pdf), Fig. 10 | Wrong | Logged |
+| 2026-12-28 | *Signal Tracer* | The RF probe traces from the antenna on | A diode detector needs tens of millivolts or more. Antenna and early RF signals are far weaker | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Signal Tracer* | Hears microvolt signals | An LM386 at its maximum gain of 200 turns 100 µV into 0.05 mW | Calculation | Imprecise | Logged |
+| 2026-12-28 | *Signal Tracer* | Start at the output and work back | The table on the same page says input to output. Either works | The page itself | Imprecise | Logged |
 
 ### Outside the Pilot Pages
 
