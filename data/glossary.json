@@ -2409,7 +2409,7 @@
   },
   {
     "term": "f_knee",
-    "definition": "The frequency below which a signal's spectral content is negligible, approximated as 0.5 / rise_time for digital signals.",
+    "definition": "The frequency above which a signal's spectral content falls off quickly, approximated as 0.5 / rise_time for digital signals.",
     "anchor": "f-knee",
     "aliases": [
       "Knee frequency"
