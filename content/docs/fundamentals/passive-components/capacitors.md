@@ -2,10 +2,10 @@
 title: "Capacitors"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Capacitors
@@ -63,6 +63,9 @@ Capacitors with resistors form RC low-pass and high-pass filters. The cutoff fre
 
 Capacitors provide short-term energy during supply interruptions. Energy = ½CV². Size the cap for the energy needed, and ensure the ESR can handle the discharge current without excessive voltage drop.
 
+> [!WARNING]
+> **A capacitor stays charged after the power is off.** Large or high-voltage ones can give a lethal shock, and even a low-voltage bank can weld a screwdriver or burn. Discharge through a resistor, then measure before touching. Electrolytics can also partly recharge themselves after being discharged. See [Can I Probe This Safely?]({{< relref "/docs/measurement/safety-high-energy/can-i-probe-safely" >}}).
+
 ## Tips
 
 - Always check the DC bias curve for ceramic caps — the actual capacitance at operating voltage may be much lower than the rated value
@@ -75,7 +78,8 @@ Capacitors provide short-term energy during supply interruptions. Energy = ½CV�
 - Polarity matters for electrolytics and tantalums — Reverse voltage destroys them. Tantalums can fail violently (short, smoke, fire)
 - Ceramic caps are microphonic — Mechanical vibration causes voltage on the cap due to the piezoelectric effect of the ceramic dielectric. This matters in audio and precision analog circuits. C0G is less microphonic than X7R
 - ESR is not always bad — In voltage regulator output caps, some ESR helps stability. An LDO designed for electrolytic output caps (which have ESR) might oscillate with ultra-low-ESR ceramic caps. Check the datasheet
-- Capacitors in series halve the capacitance but double the voltage rating — Useful for AC mains work. But the voltage division is only equal if the capacitors are identical. Mismatched caps get unequal voltage sharing, and one might see more than its rating
+- Capacitors in series halve the capacitance but double the voltage rating — But the sharing is only equal for AC, with equal capacitances. At DC, leakage current decides the split, and that varies even between identical parts, so one might see more than its rating. Put equal resistors across each to balance them
+- Mains needs certified capacitors — Anything connected across the mains must be an X-class safety part, and anything from the mains to earth or to a touchable part must be Y-class. Two ordinary capacitors in series are not a substitute: a failure can cause a fire or put mains on the case
 - Temperature and aging effects are almost always larger than expected — a design that works on the bench at 25°C may fail in the field at 60°C, and the failure will trace back to a component whose parameter shifted outside the assumed range
 
 ## In Practice

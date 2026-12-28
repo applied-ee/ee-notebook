@@ -2,10 +2,10 @@
 title: "Transformers"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Transformers
@@ -35,7 +35,10 @@ This means:
 - Common-mode voltage differences between circuits are blocked (up to the transformer's isolation rating)
 - Ground loops can be broken
 
-Isolation voltage ratings matter. A transformer rated for 1500 V isolation can withstand that voltage between windings without breakdown. Exceeding this in a fault condition can be catastrophic. Safety-rated transformers in mains equipment must meet specific creepage and clearance requirements.
+> [!WARNING]
+> **An autotransformer does not isolate.** It has a single winding shared by input and output, so its output is still connected to the mains. Variacs are autotransformers, and so are many step-up/step-down travel transformers.
+
+Isolation voltage ratings matter. A "1500 V isolation" figure is normally a short test voltage, applied for a minute or less. It is not what the transformer can hold off day after day. That is the working voltage, which is far lower: about 250 V is typical for a 1500 V test. Exceeding the rating in a fault condition can be catastrophic. Safety-rated transformers in mains equipment must meet specific creepage and clearance requirements.
 
 ## Ideal vs. Real
 
@@ -53,7 +56,7 @@ The primary winding is still an inductor. Even with no load on the secondary, th
 
 Not all flux from the primary links to the secondary. The flux that doesn't couple shows up as leakage inductance — a series inductance on each winding that limits high-frequency performance and causes voltage spikes during fast current transitions.
 
-Leakage inductance is why switching power supply transformers need careful winding technique (interleaving, sandwich windings) and why flyback transformers are really coupled inductors with intentionally gapped cores.
+Leakage inductance is why switching power supply transformers need careful winding technique (interleaving, sandwich windings) and why flyback converters need a clamp. (The gap in a flyback transformer's core is there to store energy, and doesn't reduce leakage.)
 
 ### Winding Resistance
 
@@ -136,4 +139,4 @@ When winding or specifying a custom transformer, polarity must be defined explic
 - A transformer that hums louder than normal may have DC on the mains, loose laminations, or be approaching saturation
 - Voltage droop under load indicates winding resistance and leakage inductance losses — measure no-load vs. loaded voltage to assess regulation
 - Ringing on the secondary after switching transitions points to leakage inductance resonating with stray capacitance
-- A CT with abnormally high output indicates an open or high-resistance burden — check the burden resistor immediately
+- A CT with abnormally high output indicates an open or high-resistance burden. **Don't touch the secondary:** it can be at hundreds or thousands of volts. Switch off the primary current first, then check the burden resistor
