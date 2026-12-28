@@ -2,10 +2,10 @@
 title: "When Short Wires Stop Being Short"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # When Short Wires Stop Being Short
@@ -14,7 +14,7 @@ There is an assumption buried so deeply in low-frequency electronics that most p
 
 ## Electrical Length Is What Matters
 
-A wire's behavior depends not on its physical length in centimeters, but on its electrical length — how long it is compared to the wavelength of the signal it carries. A 10 cm wire carrying a 1 kHz signal is about 0.000003 wavelengths long. It is electrically invisible. The same 10 cm wire carrying a 1 GHz signal on FR4 is about 0.6 wavelengths long — it is a significant transmission line that supports standing waves, impedance transformations, and radiation.
+A wire's behavior depends not on its physical length in centimeters, but on its electrical length — how long it is compared to the wavelength of the signal it carries. A 10 cm wire carrying a 1 kHz signal is about 0.0000003 wavelengths long. It is electrically invisible. The same 10 cm wire carrying a 1 GHz signal on FR4 is about 0.6 wavelengths long — it is a significant transmission line that supports standing waves, impedance transformations, and radiation.
 
 The [lambda/10 rule]({{< relref "/docs/radio-rf/rf-fundamentals/frequency-vs-wavelength" >}}) sets the rough boundary: when a wire exceeds about one-tenth of the wavelength in the medium it occupies, it can no longer be ignored as a simple connection.
 
@@ -28,7 +28,7 @@ A through-hole resistor with 5 mm leads on each side has approximately 10 nH of 
 |-----------|-------------------|--------|
 | 1 MHz | 0.063 ohm | Negligible for nearly any application |
 | 10 MHz | 0.63 ohm | Negligible unless building precision 50 ohm circuits |
-| 100 MHz | 6.3 ohm | Significant — changes the impedance of a 50 ohm termination by 12% |
+| 100 MHz | 6.3 ohm | Noticeable — 12% of 50 ohm, but in quadrature, so return loss is still about 24 dB |
 | 500 MHz | 31 ohm | Dominant — the lead inductance has more reactance than a 10 ohm resistor |
 | 1 GHz | 63 ohm | The resistor is mostly inductor at this point |
 
@@ -40,7 +40,7 @@ A PCB trace over a ground plane is a microstrip transmission line. At low freque
 
 A 10 cm trace on FR4 microstrip becomes electrically significant (exceeds lambda/10) at roughly:
 - 170 MHz for a microstrip trace (effective wavelength in FR4)
-- 600 MHz in free space
+- 300 MHz in free space
 
 Above this frequency, the trace must be treated as a [transmission line]({{< relref "/docs/radio-rf/transmission-lines/what-makes-a-transmission-line" >}}) with controlled impedance, proper termination, and attention to return path continuity.
 
@@ -63,9 +63,9 @@ This is why RF prototyping moves to copper-clad board and dead-bug (Manhattan) c
 
 **10 cm trace at 1 GHz.** At 1 GHz on FR4 microstrip, the wavelength is about 17 cm. A 10 cm trace is 0.59 wavelengths — more than half a wavelength. It supports standing waves and acts as an impedance transformer. The voltage at the near end can be completely different from the voltage at the far end. If this trace is not designed with controlled impedance and proper termination, the circuit at the far end sees a transformed impedance that may not resemble the source at all.
 
-**3 cm oscilloscope probe ground lead at 500 MHz.** A standard oscilloscope probe ships with a 10-15 cm ground clip lead. At 500 MHz (wavelength about 60 cm in free space), this lead is lambda/4 — a quarter-wave antenna. It presents a high impedance at the probe tip, creating a resonance that amplifies noise at that frequency. The measurement shows a large spike around 500 MHz that is entirely an artifact of the ground lead. This is why RF measurements use a probe tip ground spring (2-3 mm long) instead of the alligator clip lead.
+**15 cm oscilloscope probe ground lead.** A standard oscilloscope probe ships with a 10-15 cm ground clip lead. That is roughly 100-150 nH, and it resonates with the probe's input capacitance (10-15 pF) at about 100-150 MHz. Fast edges set it ringing, and the ringing on the screen is entirely an artifact of the ground lead. By 500 MHz (wavelength about 60 cm in free space) the lead is also lambda/4 long and works as an antenna. This is why RF measurements use a probe tip ground spring (2-3 mm long) instead of the alligator clip lead.
 
-**PCB via at 10 GHz.** A via through a 1.6 mm FR4 board is about 1.6 mm long. At 10 GHz (wavelength in FR4 roughly 1.6 cm), this via is lambda/10 — the boundary of significance. The via inductance (roughly 0.2-0.5 nH depending on geometry) presents 12-31 ohm of reactance. At these frequencies, via design, via stitching, and via pad optimization become critical layout concerns.
+**PCB via at 10 GHz.** A via through a 1.6 mm FR4 board is about 1.6 mm long. At 10 GHz (wavelength in FR4 roughly 1.6 cm), this via is lambda/10 — the boundary of significance. The via inductance (roughly 1.3 nH for a 0.25 mm hole) presents about 80 ohm of reactance. At these frequencies, via design, via stitching, and via pad optimization become critical layout concerns.
 
 ## Why Breadboards Do Not Work at RF
 
@@ -77,7 +77,7 @@ It is worth enumerating the specific reasons, because "breadboards don't work at
 
 3. **Excessive stray capacitance** — Adjacent rows of the breadboard have roughly 1-2 pF of coupling. At 100 MHz, 2 pF has an impedance of 800 ohm — enough to couple meaningful signals between unrelated circuits.
 
-4. **Long, unshielded connections** — Jumper wires act as antennas. A 5 cm jumper at 1 GHz is nearly a third of a wavelength — an efficient radiator and receiver.
+4. **Long, unshielded connections** — Jumper wires act as antennas. A 5 cm jumper at 1 GHz is a sixth of a wavelength — an efficient radiator and receiver.
 
 5. **Parasitic resonances** — The combination of lead inductance and stray capacitance creates resonant circuits at unpredictable frequencies. These resonate and ring, creating oscillations that have nothing to do with the intended circuit.
 
@@ -87,14 +87,14 @@ For most RF work, anything above about 30-50 MHz requires abandoning the breadbo
 
 - Use the shortest practical ground connection for oscilloscope probes at RF — replace the alligator clip lead with a spring-tip ground for measurements above 100 MHz
 - Transition from breadboard to ground-plane-based construction (dead-bug or copper-clad) when working above 30-50 MHz
-- Remove unused dual-footprint pads from PCB designs at GHz frequencies — the unconnected pad acts as a resonant stub
+- Remove unused dual-footprint pads from PCB designs at GHz frequencies — the unconnected pad adds shunt capacitance, and at tens of GHz it becomes a resonant stub
 - Use SMA or smaller connectors instead of BNC for measurements above 1-2 GHz — shorter center pins mean less parasitic inductance
 
 ## Caveats
 
 - **Surface mount does not automatically solve the problem** — SMD components are better, but at 5+ GHz even 0402 packages have significant parasitics. The pad geometry, via connections, and trace routing to the component all matter as much as the component itself
-- **Wire gauge does not predict RF behavior** — A thicker wire has more surface area (lower skin-effect loss) but also more inductance per unit length. The relevant parameters at RF are inductance, characteristic impedance, and electrical length — not DC resistance
-- **Unused component pads are stubs** — A dual-footprint pad on a PCB (to accommodate either 0402 or 0603) leaves an unconnected stub when one size is populated. At GHz frequencies, that stub is a resonant element that can degrade signal integrity
+- **Wire gauge does not predict RF behavior** — A thicker wire has more surface area (lower skin-effect loss) and slightly less inductance per unit length, but doubling the diameter only takes off about 10-20%. The relevant parameters at RF are inductance, characteristic impedance, and electrical length — not DC resistance
+- **Unused component pads are stubs** — A dual-footprint pad on a PCB (to accommodate either 0402 or 0603) leaves an unconnected stub when one size is populated. At a few GHz it acts as a small extra shunt capacitance that upsets the match. A pad about 1 mm long only becomes a resonant element at tens of GHz
 - **Ground lead resonance is real and common** — The most frequent measurement artifact in RF work is the probe ground lead resonating and adding a false peak. A large spike at a particular frequency during oscilloscope measurements warrants shortening the ground lead before concluding the spike is real
 - **Even short wires inside connectors matter** — The center pin of a BNC connector is about 1 cm long. At 4 GHz, that pin is lambda/7 and its inductance creates measurable impedance discontinuity. Precision RF uses SMA or smaller connectors for this reason
 

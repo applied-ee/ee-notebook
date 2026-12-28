@@ -2,10 +2,10 @@
 title: "Phase, Delay & Timing in Physical Space"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Phase, Delay & Timing in Physical Space
@@ -14,7 +14,7 @@ At DC, the entire circuit settles to its final state essentially instantly. At a
 
 ## Propagation Is Not Instantaneous
 
-Electromagnetic waves travel at the speed of light in free space: approximately 3 x 10^8 m/s, or equivalently, about 30 cm per nanosecond. That sounds fast, and at low frequencies it is effectively instant. But at 1 GHz, one complete cycle takes 1 nanosecond — meaning a wave travels only 30 cm in one cycle. On a 15 cm PCB trace, the signal at the far end is half a cycle behind the signal at the near end.
+Electromagnetic waves travel at the speed of light in free space: approximately 3 x 10^8 m/s, or equivalently, about 30 cm per nanosecond. That sounds fast, and at low frequencies it is effectively instant. But at 1 GHz, one complete cycle takes 1 nanosecond — meaning a wave travels only 30 cm in one cycle. Across 15 cm of air, the signal at the far end is half a cycle behind the signal at the near end. On a 15 cm FR4 microstrip trace, where the wave is slower, it is about 0.9 of a cycle behind.
 
 This is the core issue: at RF frequencies, the propagation delay through ordinary circuit dimensions becomes a significant fraction of the wave period.
 
@@ -108,7 +108,7 @@ These delays are built into RF design work. Phase-matched cable assemblies for a
 - **Bends and vias add delay** — A right-angle bend or a via through the board adds a small but measurable phase shift. At microwave frequencies, these are included in simulation models. Mitered bends and controlled-impedance vias are standard practice
 - **Temperature changes propagation velocity** — Dielectric constants are temperature-dependent. A cable or board that is phase-matched at room temperature may drift at operating temperature. Critical applications (radar, phased arrays) compensate for this
 - **Do not confuse group delay and phase delay** — Phase delay is how long a single frequency takes to traverse a structure. Group delay is how long a modulated signal's envelope takes. In dispersive media, they differ, and the group delay is usually what matters for signal integrity
-- **Scope probe ground leads add delay and phase shift** — A 15 cm ground clip on an oscilloscope probe at 500 MHz represents about 45 degrees of electrical length. The measurement itself introduces phase error and resonance
+- **Scope probe ground leads add delay and phase shift** — A 15 cm ground clip on an oscilloscope probe at 500 MHz represents about 90 degrees of electrical length. The measurement itself introduces phase error and resonance
 
 ## In Practice
 

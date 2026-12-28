@@ -2,10 +2,10 @@
 title: "Why RF Problems Feel Non-Local"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Why RF Problems Feel Non-Local
@@ -24,7 +24,7 @@ This means the schematic is an incomplete description of the circuit. Two traces
 
 Crosstalk is unintended signal transfer between conductors. It happens through two mechanisms:
 
-**Capacitive (electric field) coupling.** Two conductors near each other form a capacitor. The coupled voltage is proportional to the rate of change of the source signal (dV/dt) and the mutual capacitance. Higher frequencies and faster edges create more coupling. Two parallel PCB traces 0.2 mm apart with 1 cm of parallel run have roughly 0.5-1 pF of mutual capacitance. At 100 MHz, that 1 pF has an impedance of 1.6 kohm — low enough to couple significant signal energy in a 50 ohm system.
+**Capacitive (electric field) coupling.** Two conductors near each other form a capacitor. The coupled voltage is proportional to the rate of change of the source signal (dV/dt) and the mutual capacitance. Higher frequencies and faster edges create more coupling. Two parallel PCB traces 0.2 mm apart with 1 cm of parallel run have up to a few tenths of a pF of mutual capacitance, and nearer 0.1 pF with a ground plane close underneath. At 1 GHz, 0.1 pF has an impedance of 1.6 kohm — low enough to couple a measurable signal into a 50 ohm system.
 
 **Inductive (magnetic field) coupling.** Current in one conductor generates a magnetic field that links through nearby conductors, inducing a voltage. The induced voltage is proportional to the mutual inductance and the rate of change of current (dI/dt). Two traces sharing a common ground return path have mutual inductance through the shared impedance. This is why ground plane cuts, splits, and slots are so problematic at RF — they force return currents to detour, increasing the shared path and the coupling.
 
@@ -34,7 +34,7 @@ The practical impact is that signals appear where they should not be. An aggress
 
 Any conductor carrying alternating current is an antenna. The question is only how efficient an antenna it is. Radiation efficiency depends on the conductor's length relative to the wavelength — as the length approaches lambda/4 or lambda/2, radiation increases dramatically.
 
-At 100 MHz, a 75 cm wire is a half-wavelength antenna. That might be an Ethernet cable, a power cord, or a long PCB trace. At 2.4 GHz, a 3 cm trace segment is a quarter-wavelength antenna. At these frequencies, unintentional radiation is a real concern — both for EMC compliance (the circuit is transmitting interference) and for circuit performance (energy is leaving the circuit that should stay in it).
+At 100 MHz, a 75 cm wire is a quarter-wavelength antenna. That might be an Ethernet cable, a power cord, or a long PCB trace. At 2.4 GHz, a 3 cm trace segment is a quarter-wavelength antenna. At these frequencies, unintentional radiation is a real concern — both for EMC compliance (the circuit is transmitting interference) and for circuit performance (energy is leaving the circuit that should stay in it).
 
 Common unintended antennas:
 - Cables connected to a PCB (USB, power, serial) act as antennas driven by common-mode currents
@@ -64,7 +64,7 @@ The reasons are cumulative:
 
 **Antenna pattern changes.** A cable or wire that is acting as an unintended antenna has a radiation pattern that depends on its orientation and position relative to other conductors. Moving it changes the pattern, which changes how much energy it radiates and absorbs.
 
-**Loading effects.** A hand near a circuit introduces capacitance (a human body has roughly 100 pF to ground). At 100 MHz, 100 pF has an impedance of 16 ohm. A hand near a high-impedance node adds a significant load. This is why RF circuits on the bench sometimes behave differently depending on operator proximity.
+**Loading effects.** A hand near a circuit introduces capacitance. The body has roughly 100 pF to ground, but the hand couples to the circuit through only a pF or so in series with that, and the small value sets the total. At 100 MHz, 1 pF has an impedance of 1.6 kohm. That hardly loads a 50 ohm line, but it adds a significant load to a high-impedance node or a tuned circuit. This is why RF circuits on the bench sometimes behave differently depending on operator proximity.
 
 **Resonance detuning.** If the wire or cable is part of a resonant structure (even unintentionally), moving it changes the resonant frequency. An oscillator whose frequency shifts when a nearby cable is moved has parasitic coupling to that cable — the cable is part of the resonant circuit.
 

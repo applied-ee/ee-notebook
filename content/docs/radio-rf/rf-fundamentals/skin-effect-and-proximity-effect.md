@@ -2,10 +2,10 @@
 title: "Skin Effect & Proximity Effect"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Skin Effect & Proximity Effect
@@ -40,7 +40,7 @@ For copper (rho = 1.68 x 10^-8 ohm-m), the skin depth simplifies to approximatel
 | 1 GHz | 2.1 um | UHF/microwave — almost all current is on the surface |
 | 10 GHz | 0.66 um | Microwave — current skin is thinner than many surface finishes |
 
-The key takeaway: at 10 MHz, the skin depth in copper is 21 um. Standard 1 oz PCB copper is 35 um thick. This means that at 10 MHz and above, the bottom of the copper trace carries noticeably less current than the top. By 100 MHz, essentially all current flows in the outer few microns.
+The key takeaway: at 10 MHz, the skin depth in copper is 21 um. Standard 1 oz PCB copper is 35 um thick. This means that at 10 MHz and above, current no longer fills the copper evenly. On a microstrip trace it crowds toward the bottom surface, facing the ground plane, and the top carries noticeably less. By 100 MHz, essentially all current flows in the outer few microns.
 
 ## Practical Consequences of Skin Effect
 
@@ -92,14 +92,14 @@ The result is that the current distribution is even more non-uniform than skin e
 
 - Specify low-roughness copper (Rz < 2 um) for PCBs operating above 5 GHz — surface roughness dominates loss at millimeter-wave frequencies
 - Use single-layer, spaced windings for RF inductors to minimize proximity effect losses — tightly wound multi-layer coils can have 5-10x higher AC resistance than skin effect alone predicts
-- Keep gold plating thin (flash gold) on RF conductors — thick gold forces current through a higher-resistivity metal
+- Keep gold plating thin on RF conductors — thick gold forces current through a higher-resistivity metal. Check what is under it: the thin gold of an ENIG finish sits on nickel, which is lossier than either
 - Consider Litz wire for inductors operating below 1-2 MHz where skin depth is comparable to individual strand diameter
 
 ## Caveats
 
 - **Thicker copper does not always mean lower RF loss** — Doubling copper thickness from 1 oz to 2 oz on a PCB halves DC resistance but barely changes loss at 1 GHz, where the skin depth (2.1 um) is far thinner than either copper weight (35 um vs 70 um). The extra copper adds cost without benefit
 - **Surface roughness can increase loss by 30-50% at millimeter-wave** — The current follows the microscopic contours of the surface. Standard electrodeposited copper (Rz around 5-10 um) is much rougher than the skin depth at 10 GHz. Smooth or very-low-profile copper (Rz < 2 um) is specified for mmWave designs
-- **Gold plating can increase loss if too thick** — Gold has about 50% higher resistivity than copper. A thick gold layer (several skin depths) forces current to flow in gold rather than copper. RF gold plating should be thin (flash gold) or avoided where loss matters
+- **Gold plating can increase loss if too thick** — Gold has about 50% higher resistivity than copper. A thick gold layer (several skin depths) forces current to flow in gold rather than copper. RF gold plating should be thin or avoided where loss matters. ENIG's gold is thin, but the nickel layer under it is lossy and often slightly magnetic, so current near the plated surfaces flows in the nickel. Immersion silver or bare copper under solder mask avoids that
 - **Proximity effect is often larger than skin effect in wound components** — Two tightly-wound layers of an inductor may have 5x the AC resistance predicted by skin effect alone. Electromagnetic simulation or measurements are needed for accurate loss prediction
 - **Skin effect changes inductance too, not just resistance** — The internal inductance of a conductor (due to flux linkage inside the conductor) decreases as skin effect forces current to the surface. Total inductance drops slightly at high frequencies, which can shift resonant frequencies in precision circuits
 
