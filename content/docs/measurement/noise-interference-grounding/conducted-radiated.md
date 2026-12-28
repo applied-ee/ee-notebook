@@ -2,10 +2,10 @@
 title: "Is This Conducted or Radiated?"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is This Conducted or Radiated?
@@ -19,9 +19,9 @@ Distinguishing how noise gets from source to victim. Conducted noise travels on 
 | Conductive (galvanic) | Shared wire, trace, or ground | All frequencies, often low-frequency | Separate current paths, improve grounding |
 | Capacitive (electric field) | Between traces/components with voltage difference | Increases with frequency and dV/dt | Shielding, distance, guard traces |
 | Inductive (magnetic field) | Between current loops in proximity | Increases with frequency and dI/dt | Reduce loop area, distance, shielding |
-| Radiated (far-field EM) | Through the air, antenna-to-antenna | Dominant above ~30 MHz | Shielding, filtering, layout |
+| Radiated (far-field EM) | Through the air, antenna-to-antenna | Matters beyond about λ/6 from the source | Shielding, filtering, layout |
 
-At bench distances and PCB scales, most noise below ~30 MHz is near-field (capacitive or inductive coupling). Above ~30 MHz, radiated coupling becomes dominant.
+The boundary depends on distance as well as frequency. The near field reaches roughly λ/2π: 1.6 m at 30 MHz, 50 cm at 100 MHz, 5 cm at 1 GHz. So coupling between traces on one board is nearly always near-field (capacitive or inductive), even at hundreds of MHz, while coupling between instruments across a bench becomes radiated above about 100 MHz. The 30 MHz figure comes from EMC standards, which test conducted emissions below it and radiated emissions above it.
 
 ## Distinguishing Conducted vs. Radiated
 

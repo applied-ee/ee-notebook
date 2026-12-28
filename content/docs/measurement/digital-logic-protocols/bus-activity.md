@@ -2,10 +2,10 @@
 title: "Is This Bus Communicating?"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is This Bus Communicating?
@@ -80,7 +80,7 @@ This reveals whether pull-up resistors are present and working, whether a line i
 
 ## In Practice
 
-- Clock toggling but data flat indicates the master is sending clock but the slave isn't responding — check slave power, address, and CS
+- Clock toggling but SPI MISO flat indicates the slave isn't responding — check slave power and CS. MOSI flat, or I2C SDA stuck high while SCL toggles, points at the master or its wiring instead, because the master sends the address itself
 - Data toggling but clock flat indicates something is driving data without a clock — unusual, suggests configuration error
 - Both lines stuck low with resistance to ground indicates a short — isolate and locate
 - Lines at expected idle levels but no activity when communication expected indicates firmware issue, not electrical

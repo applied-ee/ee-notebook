@@ -2,10 +2,10 @@
 title: "Is There a Ground Loop?"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Is There a Ground Loop?
@@ -28,7 +28,7 @@ AC-couple the scope and set bandwidth limit to 1 kHz or lowest available. Set ve
 
 | Waveform observed | Likely source |
 |-------------------|--------------|
-| Smooth sine at 50/60 Hz | Magnetic coupling — ground loop or transformer leakage |
+| Smooth sine at 50/60 Hz | Ground loop, transformer leakage field, or electric-field pickup on a high-impedance or unshielded node |
 | Distorted waveform at 100/120 Hz, 150/180 Hz | Non-sinusoidal ground current (rectifiers, SCR dimmers) |
 | Buzz with rich harmonic content | Ground loop combined with digital switching or rectifier harmonics |
 
@@ -46,7 +46,8 @@ Set DMM to AC Volts and measure between ground terminals of the two devices (or 
 | < 1 mV | Negligible — unlikely to cause audible hum |
 | 1–10 mV | Possible hum source in sensitive audio |
 | 10–100 mV | Significant — will cause audible hum |
-| > 100 mV | Large — different ground references or wiring issues |
+| 100 mV – 1 V | Large — different ground references or wiring issues |
+| More than a few volts | Stop. One device may have lost its safety earth, and its chassis may be live. Unplug both and check the earth connections before joining them with a signal cable |
 
 ## Fixing Ground Loops
 
@@ -56,13 +57,14 @@ Set DMM to AC Volts and measure between ground terminals of the two devices (or 
 | Balanced connections (XLR, differential) | Ground noise is common-mode and rejected | Audio, instrumentation |
 | Ground loop isolator (transformer) | Breaks galvanic ground connection | Audio, video |
 | DI box | Transformer-isolated balanced output | Audio (guitar, keyboards) |
-| Isolation transformer | Breaks earth ground via transformer | Test setups |
+| Signal isolation transformer | Breaks the signal cable's ground connection | Test setups |
 | Star grounding | All ground connections to single point | System-level design |
 | Optical isolation | Eliminates ground connection entirely | Data links between systems |
 
 ## Tips
 
 - Never lift the safety earth ground to fix a ground loop — this creates a shock hazard
+- A mains isolation transformer is not a ground loop fix. Most pass the safety earth straight through, so the loop stays; defeating that is the same as lifting the earth. See [Isolation Transformer]({{< relref "/docs/debugging/tools-and-fixtures/isolation-transformer" >}})
 - Star grounding only works if the star topology is maintained — a single additional connection creates a loop
 - Balanced connections reject common-mode noise only as well as the receiver's CMRR
 

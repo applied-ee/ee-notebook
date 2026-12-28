@@ -2,10 +2,10 @@
 title: "Are Clock and Data Edges Aligned?"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Are Clock and Data Edges Aligned?
@@ -74,7 +74,7 @@ This reveals whether timing is tight but consistent (narrow band, safe) or jitte
 
 - Both clock and data have rise/fall times — the "edge" isn't instantaneous
 - Probe delay mismatch between channels can introduce apparent skew that isn't real
-- At high SPI clock rates (>10 MHz), trace length differences between SCK and data lines become significant — a few centimeters adds nanoseconds
+- At high SPI clock rates (>10 MHz), fixed delays eat the margin on MISO: the clock has to reach the slave, the slave needs its clock-to-output time from the datasheet, and the data has to travel back. Level shifters and cables add more. Trace length mismatch is small by comparison, about 0.3 ns for 5 cm
 - Bus capacitance accumulates with every device and centimeter of trace — I2C spec limits total bus capacitance to 400 pF
 - Temperature and voltage variations cause timing to shift — room-temperature measurements may look fine while extremes fail
 

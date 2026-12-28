@@ -2,10 +2,10 @@
 title: "EMI/EMC Reality (When the Circuit Becomes a Radio)"
 weight: 5
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # EMI/EMC Reality (When the Circuit Becomes a Radio)
@@ -34,13 +34,13 @@ Most bench debugging is susceptibility work. But fixes are symmetric: reducing e
 
 **It's not clock frequency that causes EMI — it's edge rate.**
 
-A 10 MHz clock is not a 10 MHz sine wave. It's a trapezoidal wave with harmonics at 10, 30, 50, 70... MHz. Harmonic content extends up to:
+A 10 MHz clock is not a 10 MHz sine wave. It's a trapezoidal wave with harmonics at 10, 30, 50, 70... MHz. Harmonic content stays strong up to roughly:
 
-**f_knee ≈ 0.35 / t_rise**
+**f ≈ 0.35 / t_rise**
 
-A signal with 1 ns rise time has significant content up to 350 MHz regardless of fundamental frequency. A 1 MHz signal with 1 ns edges produces more high-frequency EMI than a 100 MHz signal with 10 ns edges.
+A signal with 1 ns rise time has significant content up to 350 MHz regardless of fundamental frequency. (Some texts use a slightly higher "knee" of 0.5 / t_rise.) A 1 MHz signal with 1 ns edges reaches just as high as a 100 MHz clock with the same edges. The clock rate still matters: well above that point each harmonic scales with clock frequency divided by rise time, so slowing the edges tenfold helps as much as slowing the clock tenfold.
 
-Adding a series resistor (22–100 Ohm) to a digital output slows the edge without affecting logic timing. High-frequency harmonic content drops dramatically.
+Adding a series resistor (22–100 Ohm) to a digital output slows the edge, at the cost of a small delay (100 Ohm into 15 pF is about 1.5 ns). That rarely matters except on fast buses. High-frequency harmonic content drops dramatically.
 
 ## Common Symptoms
 
@@ -62,7 +62,7 @@ Adding a series resistor (22–100 Ohm) to a digital output slows the edge witho
 
 **Decouple correctly:** Placement matters more than capacitor value. Under the IC connected by vias is ideal. Use 100 nF ceramic + 10 µF bulk.
 
-**Add series resistance on fast outputs:** 22–100 Ohm resistor creates RC low-pass with trace capacitance, slowing edges without affecting logic level.
+**Add series resistance on fast outputs:** 22–100 Ohm resistor creates RC low-pass with trace capacitance, slowing edges without affecting logic level. Check timing on fast buses.
 
 **Ferrites on cables:** Snap-on ferrites attenuate common-mode high-frequency current. Effective on power cables, USB, motor leads.
 

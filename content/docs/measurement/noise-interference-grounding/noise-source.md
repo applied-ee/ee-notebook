@@ -2,10 +2,10 @@
 title: "Where Is This Noise Coming From?"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Where Is This Noise Coming From?
@@ -23,8 +23,8 @@ Set timebase based on suspected source:
 
 | What appears on scope | Likely source |
 |----------------------|--------------|
-| Smooth sine wave at 50/60 Hz | Mains magnetic coupling (transformer, ground loop) |
-| Sine at 100/120 Hz | Full-wave rectifier ripple — power supply issue |
+| Smooth sine wave at 50/60 Hz | Mains pickup — magnetic (transformer, ground loop) or electric-field (high-impedance or open input) |
+| Sawtooth at 100/120 Hz | Full-wave rectifier ripple — power supply issue |
 | Periodic spikes or sawtooth at 100 kHz–2 MHz | Switching converter noise |
 | Bursts of ringing at irregular intervals | Digital bus activity coupling |
 | Broadband hash, no clear frequency | RF interference, oscillation, or thermal noise |
@@ -48,7 +48,7 @@ Near-field probes (H-field loop or E-field stub) connected to the scope find whi
 
 **E-field probe (short stub):** Sensitive to voltage nodes — high-dV/dt switching nodes, clock traces.
 
-Move the probe slowly across the board while watching the scope. Signal amplitude increases approaching the source. Rotate the H-field probe — it's directional (maximum when perpendicular to current flow).
+Move the probe slowly across the board while watching the scope. Signal amplitude increases approaching the source. Rotate the H-field probe — it's directional. The signal peaks when the plane of the loop lies in line with the trace, so that the field circling the trace passes through the loop, and nearly vanishes when the loop is turned across it.
 
 ## Process of Elimination
 
@@ -75,14 +75,14 @@ When the noise is characterized but the coupling path is uncertain:
 
 ## In Practice
 
-- Noise at exactly 50/60 Hz indicates mains magnetic coupling — check for ground loops or proximity to transformers
-- Noise at 100/120 Hz indicates power supply rectifier ripple — check bulk capacitor ESR
+- Noise at exactly 50/60 Hz indicates mains coupling. On a high-impedance node it is often electric-field pickup, which shielding or a lower impedance fixes: 1 pF to 120V wiring puts about 0.45V across 10 MΩ. On low-impedance circuits, suspect ground loops or nearby transformers
+- Noise at 100/120 Hz indicates power supply rectifier ripple — check bulk capacitance first. 1000 µF is about 1.3 Ω at 120 Hz, far more than its ESR. ESR matters for ripple at switching frequencies
 - Noise at switching frequency indicates conducted or radiated coupling from switcher — check decoupling and layout
 - Noise correlated with digital bus activity indicates crosstalk — increase spacing or slow edges
 - Noise that disappears when moving cables indicates the cable is part of the coupling path
 - **Crosstalk that appears only when two subsystems run simultaneously** indicates physical coupling that the schematic treats as nonexistent — the layout made the abstraction false.
 - **Noise on an analog measurement that correlates with digital bus activity** often shows up as periodic spikes or step changes coinciding with communication transactions — the digital IC's supply current transients are coupling through the shared power rail into the analog circuit's reference or supply.
 - **A block whose output includes oscillation in an amplifier block that isn't supposed to oscillate** is a composition failure, not a component failure. Check the feedback path, the supply bypassing, and the input/output impedance interactions before suspecting bad parts.
-- **Noise on an analog measurement that correlates with a digital bus's activity** is cross-subsystem coupling through power, ground, or proximity. The correlation pattern reveals the coupling mechanism: supply frequency means conducted, clock frequency means radiated, and data-dependent means ground bounce.
+- **Noise on an analog measurement that correlates with a digital bus's activity** is cross-subsystem coupling through power, ground, or proximity. The correlation identifies the source, not the path: any of the three can be conducted or coupled through the air. Moving, shielding, or filtering one thing at a time is what separates them.
 - **Two devices that work independently but interfere with each other when both are active** is frequently a blurred boundary — shared power, shared ground, or electromagnetic coupling between the devices creates an interaction path that doesn't exist during independent testing.
 - **A system that works with two devices but fails when a third is added** often shows up as a coordination failure — the third device introduces bus loading, supply current, or electromagnetic interference that disrupts the coordination between the first two. The third device may be functioning perfectly by its own specification.

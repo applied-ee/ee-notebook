@@ -2,10 +2,10 @@
 title: "Why Does It Fail at Higher Speeds?"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Why Does It Fail at Higher Speeds?
@@ -16,16 +16,16 @@ The circuit works at 1 MHz but fails at 10 MHz. The prototype works on a breadbo
 
 Signal integrity becomes important when the signal's rise time is shorter than about 6× the one-way propagation delay of the trace.
 
-**Propagation delay on FR4 PCB:** ~6.5 ns per meter (~170 ps per cm)
+**Propagation delay on FR4 PCB:** ~6.5 ns per meter (~65 ps per cm, or ~165 ps per inch)
 
 | Rise time | Critical trace length | Typical scenario |
 |-----------|---------------------|------------------|
-| 100 ns | > 15 m | Not a concern on any normal PCB |
-| 10 ns | > 1.5 m | Might matter on long backplane buses |
-| 1 ns | > 15 cm | Matters on most PCBs — modern CMOS |
-| 200 ps | > 3 cm | Matters on almost every trace |
+| 100 ns | > 2.5 m | Not a concern on any normal PCB |
+| 10 ns | > 25 cm | Matters on backplanes and cables |
+| 1 ns | > 2.5 cm | Matters on most PCBs — modern CMOS |
+| 200 ps | > 5 mm | Matters on almost every trace |
 
-If the trace is longer than the critical length, unterminated signals reflect and cause ringing, overshoot, and false triggering.
+This is the cautious rule. A looser one, in common use, compares the rise time with the round trip and gives lengths three times longer (about 8 cm at 1 ns). If the trace is longer than the critical length, unterminated signals reflect and cause ringing, overshoot, and false triggering.
 
 ## Recognizing Signal Integrity Problems
 

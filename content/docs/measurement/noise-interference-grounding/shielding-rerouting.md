@@ -2,10 +2,10 @@
 title: "Does Shielding / Rerouting Fix It?"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Does Shielding / Rerouting Fix It?
@@ -32,9 +32,11 @@ A shield must be grounded to work against electric fields. Gaps and seams leak �
 **Decoupling capacitor test:** Measure noise on power rail at victim device. Add ceramic capacitor (100 nF starting point) from VCC to GND as close to victim IC as possible. Re-measure.
 
 For noise at specific frequency, choose capacitor for lowest impedance at that frequency:
-- 100 nF: low impedance around 5–10 MHz
-- 10 nF: low impedance around 15–30 MHz
-- 1 µF: low impedance around 1–3 MHz
+- 1 µF: lowest impedance around 5–8 MHz
+- 100 nF: lowest impedance around 16–25 MHz
+- 10 nF: lowest impedance around 50–80 MHz
+
+These are for surface-mount ceramics with 0.4–1 nH of inductance. Leaded parts and long connections resonate several times lower.
 
 **Ferrite bead test:** Insert ferrite in series with power rail (between main rail and local bypass cap). The ferrite + bypass cap forms an LC low-pass filter.
 
@@ -58,7 +60,7 @@ For noise at specific frequency, choose capacitor for lowest impedance at that f
 ## Tips
 
 - Measure before and after every change — don't assume a fix worked
-- Use multiple capacitor values in parallel for broadband filtering (1 µF + 100 nF + 1 nF)
+- Several capacitors in parallel can widen the filtering, but mixing values can create an anti-resonance peak between them. Several of the same value in small packages is often safer — measure to find out
 - Jumper wires have different impedance than PCB traces — use for validation, not permanent fixes
 
 ## Caveats

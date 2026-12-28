@@ -2,10 +2,10 @@
 title: "Is the Device ACKing / Responding?"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is the Device ACKing / Responding?
@@ -24,6 +24,7 @@ Most modern scopes have I2C, SPI, and UART decode. The scope overlays decoded by
 | Address byte + NACK | No device at that address, or device is busy/stuck |
 | Data bytes with ACK | Successful data transfer |
 | Repeated START | Master is chaining transactions |
+| Last byte of a read + NACK | Normal — the master NACKs the final byte to tell the device to stop sending |
 | STOP | Transaction complete |
 
 **SPI decode:** Connect channels to SCK, MOSI, MISO, and CS. Set clock polarity (CPOL), clock phase (CPHA), bit order, and word size.
@@ -55,7 +56,7 @@ When long captures, many channels, or detailed protocol analysis is needed beyon
 | Monitor bus activity over long periods | Logic analyzer |
 | Check timing margins with voltage detail | Scope |
 
-Logic analyzers have fixed voltage thresholds — they don't show analog signal quality. A marginal signal that barely crosses the threshold looks the same as a clean one.
+Logic analyzers compare each input to a single threshold (fixed on cheap ones, adjustable on others) — they don't show analog signal quality. A marginal signal that barely crosses the threshold looks the same as a clean one.
 
 ## Debugging Common Protocol Issues
 
@@ -93,7 +94,7 @@ Logic analyzers have fixed voltage thresholds — they don't show analog signal 
 ## In Practice
 
 - I2C NACK on every transaction indicates wrong address, missing device, or device not powered
-- I2C ACK on address but NACK on data bytes indicates device communication but register access problem
+- I2C ACK on address but NACK on written data bytes indicates device communication but register access problem. A NACK on the last byte of a read is normal
 - SPI MISO always returning 0x00 or 0xFF indicates device not responding — check CS and CPOL/CPHA
 - UART framing errors at one baud rate that clear at another indicate baud rate mismatch
 - Intermittent NACKs or framing errors indicate marginal signal quality or timing issues

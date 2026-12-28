@@ -2,10 +2,10 @@
 title: "Are Logic Levels Correct for This Voltage Domain?"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Are Logic Levels Correct for This Voltage Domain?
@@ -27,10 +27,12 @@ For reliable communication: **VOH > VIH** and **VOL < VIL**. The gap between the
 
 | Family | VCC | VOH (min) | VOL (max) | VIH (min) | VIL (max) |
 |--------|-----|-----------|-----------|-----------|-----------|
-| 5V CMOS (HC/HCT) | 5V | 4.4V | 0.1V | 3.5V (HC) / 2.0V (HCT) | 1.0V (HC) / 0.8V (HCT) |
+| 5V CMOS (HC/HCT) | 4.5V | 4.4V (20 µA load) | 0.1V (20 µA load) | 3.15V (HC) / 2.0V (HCT) | 1.35V (HC) / 0.8V (HCT) |
 | 3.3V LVCMOS | 3.3V | 2.4V | 0.4V | 2.0V | 0.8V |
-| 1.8V LVCMOS | 1.8V | 1.2V | 0.45V | 1.17V | 0.63V |
+| 1.8V LVCMOS | 1.8V | 1.2V (at 1.65V supply) | 0.45V | 1.17V | 0.63V |
 | 5V TTL | 5V | 2.4V | 0.4V | 2.0V | 0.8V |
+
+These are typical limits. The load and supply voltage change them, so check the datasheet. HC inputs scale with the supply: about 70% of VCC for high and 30% for low, or 3.5V and 1.5V at 5V.
 
 ## Level Shifting: 3.3V to 5V
 
@@ -43,6 +45,8 @@ A 3.3V LVCMOS output has VOH ≥ 2.4V. Whether a 5V input recognizes this as hig
 | 5V standard TTL | 2.0V | Yes |
 
 This is why HCT-family parts are commonly used for 3.3V-to-5V interfaces — their TTL input thresholds accept 3.3V outputs cleanly.
+
+**The other direction can do damage.** A 5V output driving a 3.3V input that isn't 5V tolerant exceeds the input's maximum rating and pushes current through its protection diode into the 3.3V rail. Check the datasheet for "5V tolerant" on that specific pin; otherwise use a divider, a level shifter, or a buffer with 5V-tolerant inputs.
 
 ## Measuring Logic Levels
 
