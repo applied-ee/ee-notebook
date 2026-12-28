@@ -2,10 +2,10 @@
 title: "Designing for Tolerance & Variation"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Designing for Tolerance & Variation
@@ -32,7 +32,7 @@ The most straightforward tolerance analysis method: assume every component is at
 
 For a voltage divider feeding an ADC reference:
 
-With R1 and R2 both at 1% tolerance, the output voltage can vary by approximately plus or minus 2% from nominal (the tolerances compound). For a 3.3V reference divided to 1.65V, that's a worst-case range of about 1.617V to 1.683V. Whether this matters depends on the ADC resolution and the required measurement accuracy.
+With R1 and R2 both at 1% tolerance, the output of a divide-by-two can vary by approximately plus or minus 1% from nominal. (The resistor ratio can be off by 2%, but only half of that reaches the output when the resistors are equal. With a large division ratio, nearly all of it does.) For a 3.3V reference divided to 1.65V, that's a worst-case range of about 1.634V to 1.667V. Whether this matters depends on the ADC resolution and the required measurement accuracy.
 
 Worst-case analysis is conservative. The probability that every component in a circuit is simultaneously at its extreme is vanishingly small, especially if the components come from different manufacturing lots. But it gives an absolute guarantee: if the circuit works at worst-case, it works everywhere. For safety-critical applications or designs that must achieve 100% yield, worst-case analysis is the right approach.
 
@@ -58,7 +58,7 @@ Components drift with temperature, and the whole system must work across its ope
 
 **Semiconductor parameters** drift with temperature. The forward voltage of a diode drops about 2 mV per degree Celsius. Transistor gain (beta/hFE) changes significantly with temperature. Op-amp offset voltage and bias current increase with temperature. These effects must be accounted for in bias circuits and analog signal paths.
 
-**Crystal oscillators** have specified frequency stability over temperature, typically plus or minus 10-50 ppm for standard crystals. For timing-critical applications (UART communication, USB, real-time clocks), verify that the crystal's frequency stability over the operating temperature range is within the protocol's tolerance.
+**Crystal oscillators** have specified frequency stability over temperature, typically plus or minus 10-50 ppm for standard crystals. For timing-critical applications (USB, radio, real-time clocks), verify that the crystal's frequency stability over the operating temperature range is within the protocol's tolerance. A UART is far more forgiving: it works with a total mismatch of a few percent, so many ceramic resonators and trimmed internal oscillators are good enough.
 
 ## Supply Voltage Variation
 
