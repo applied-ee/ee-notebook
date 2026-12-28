@@ -343,7 +343,7 @@ An isolation transformer breaks the direct connection between mains power and th
 - Doesn't replace proper lockout/tagout when service requires it
 - Doesn't provide surge protection or power conditioning
 
-**Proper use:** Plug the equipment under test into the isolation transformer. Use insulated tools. Keep one hand in your pocket when probing live circuits (reduces the chance of current across the heart). Understand what you're doing — this is not a get-out-of-safety-free card.
+**Proper use:** Plug the equipment under test into the isolation transformer. Use insulated tools. Once a scope ground clip is attached, the circuit is earthed again and every other point is a shock hazard, so connect probes with the power off. Keep one hand in your pocket when probing live circuits (reduces the chance of current across the heart). Understand what you're doing — this is not a get-out-of-safety-free card.
 
 **Differential probes:** For routine probing of mains-referenced circuits, a differential probe is often safer than an isolation transformer because it doesn't change the circuit's ground reference. The isolation transformer is for when you need to power the equipment while probing with a ground-referenced scope.
 

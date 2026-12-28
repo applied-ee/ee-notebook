@@ -1767,7 +1767,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 **Isolated DC-DC converter** — Power converter providing galvanic isolation between input and output, used to create separate power domains for isolated interfaces.
 
 <a id="isolation-transformer"></a>
-**Isolation transformer** — A 1:1 transformer that breaks the galvanic path between mains and the device under test, allowing safe measurement of mains-referenced circuits.
+**Isolation transformer** — A 1:1 transformer that breaks the galvanic path between mains and the device under test, so an earthed scope can be connected without a short. Connecting one earths the circuit again and restores the shock hazard.
 
 <a id="isolator"></a>
 **Isolator** — Passive device allowing signal flow in one direction while blocking the reverse; prevents reflections from affecting a source.

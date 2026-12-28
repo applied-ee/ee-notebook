@@ -2,10 +2,10 @@
 title: "Isolation Transformer"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety page: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 An isolation transformer provides galvanic isolation between the mains power line and your equipment under test. The primary and secondary windings are electrically separate—there's no direct conductive path from line to load. This isolation is essential for safely probing mains-referenced circuits and for eliminating ground loops that can damage equipment or cause measurement errors.
@@ -14,12 +14,12 @@ If you work on mains-connected equipment—power supplies, amplifiers, appliance
 
 ## Why Isolation Matters
 
-In a normal mains outlet, the neutral conductor is bonded to earth ground at the service panel. Equipment plugged into the outlet has its circuit ground referenced to mains neutral. This creates hazards:
+In a normal mains outlet, the neutral conductor is bonded to earth ground at the service panel. Equipment without an isolated supply, and the primary side of equipment that has one, is referenced to mains. This creates hazards:
 
 **Shock hazard from ground-referenced test equipment:**
 When you connect an oscilloscope's ground clip to a point in a non-isolated circuit, you're connecting that point to earth ground through the scope's grounding system. If that point isn't already at ground potential, you create a short circuit—potentially through yourself.
 
-For example: probing the "low side" of a half-wave rectifier that's referenced to neutral, not ground. Connecting a scope ground there creates a direct short across the line.
+For example: probing the "low side" of a half-wave rectifier that's referenced to neutral, not ground. Neutral and earth are bonded at the panel, so the clip gives the load current a second path through the scope's ground lead, and it will trip an RCD or GFCI. If hot and neutral are swapped anywhere, the same clip is a direct short across the line.
 
 **Ground loops:**
 When multiple pieces of equipment share ground connections through both mains wiring and signal cables, ground currents can flow through signal paths. This causes hum, noise, and measurement errors.
@@ -29,7 +29,7 @@ A misplaced ground connection in non-isolated equipment can create large fault c
 
 An isolation transformer breaks these paths. The secondary floats with respect to earth ground, so:
 - No single point on the secondary is inherently "hot"—a single touch won't cause current flow through earth ground
-- Ground clips can be connected to any point without creating a short to mains
+- One ground clip can be connected to any point without creating a short to mains — but doing so earths the circuit again (see Safe Probing)
 - Ground loops through the mains are eliminated
 
 ## What Isolation Doesn't Do
@@ -50,7 +50,7 @@ An isolation transformer breaks these paths. The secondary floats with respect t
 | **Faraday shield** | An electrostatic shield between windings reduces capacitive coupling and common-mode noise. Useful for sensitive measurements |
 | **Construction quality** | Mains equipment should be UL/CE listed or built to equivalent standards. Avoid no-name imports for safety-critical equipment |
 
-**Variable isolation transformers:** Some units combine a variac (variable autotransformer) with an isolation transformer, allowing you to adjust the output voltage. This is useful for slowly bringing up equipment or testing at reduced voltages, but the variable output section is not isolated—only the isolation transformer portion provides the safety benefit.
+**Variable isolation transformers:** Some units combine a variac (variable autotransformer) with an isolation transformer, allowing you to adjust the output voltage. This is useful for slowly bringing up equipment or testing at reduced voltages, and the output is isolated whichever order the two are in. Confirm with a meter that the unit really contains both: a plain variac isolates nothing.
 
 ## Building vs. Buying
 
@@ -75,11 +75,14 @@ For regular use, a commercial isolation transformer is a better investment. They
 
 1. **Plug the isolation transformer into the wall outlet**
 2. **Plug the DUT into the isolation transformer's secondary outlet**
-3. **Now the DUT floats with respect to earth ground**
+3. **Check with a meter that the DUT really floats.** With everything unplugged, measure resistance from each secondary outlet slot to the earth pin. Some units, such as the [Tripp Lite IS1000](https://www.farnell.com/datasheets/2355263.pdf), bond the secondary neutral to earth on purpose. They filter noise but do not float the DUT, and clipping a scope ground to the wrong point still causes a short
 
 ### Safe Probing
 
 With the DUT isolated, you can connect your oscilloscope's ground clip to any single point in the circuit without creating a short to mains. The scope ground becomes the reference for your measurements, not the mains neutral.
+
+> [!WARNING]
+> **Attaching the scope ground ends the isolation.** The circuit is earthed again through the scope, and every other point in it can now shock someone who touches it and anything earthed. An RCD or GFCI upstream of the transformer will not trip. Attach and move probes with the power off and the capacitors discharged, then keep hands out while it is live. ([ESP on isolation transformers](https://sound-au.com/articles/iso-xfmr.htm))
 
 **Example:** To measure across a current-sense resistor on the low side of a rectifier:
 - Connect scope ground to one side of the resistor
@@ -90,7 +93,7 @@ With the DUT isolated, you can connect your oscilloscope's ground clip to any si
 
 ### Multiple Ground Connections
 
-When using multiple pieces of test equipment with an isolated DUT, all equipment grounds connect to the same floating reference point. This is usually the DUT's chassis or circuit ground. Choose this point deliberately and connect all grounds there.
+When using multiple pieces of test equipment with an isolated DUT, all equipment grounds connect to the same point, which is then at earth and no longer floating. This is usually the DUT's chassis or circuit ground. Choose this point deliberately and connect all grounds there.
 
 ### Measuring True Differential Signals
 
@@ -99,7 +102,7 @@ For measurements where neither side is near ground, use differential probes rath
 ## Limitations
 
 - **Capacitive coupling:** Some high-frequency noise passes through inter-winding capacitance. Faraday-shielded transformers reduce this, but don't eliminate it.
-- **Power handling:** You need enough VA capacity for the load. Undersized transformers run hot, saturate, or fail.
+- **Power handling:** You need enough VA capacity for the load. Undersized transformers sag, run hot, and can fail.
 - **Not intrinsically safe:** The secondary still carries full mains voltage potential between its conductors. Two-hand contact is still dangerous.
 - **Ground loops through signal cables:** If your isolated DUT connects to non-isolated equipment via signal cables (audio, video, data), you may recreate ground loop problems. Consider the entire system.
 
@@ -109,7 +112,7 @@ For measurements where neither side is near ground, use differential probes rath
 - **Never assume isolated means safe.** You can still be electrocuted by the secondary voltage.
 - **Use only with one piece of equipment at a time** unless you understand the grounding implications.
 - **Verify isolation with a meter** if you're unsure whether your transformer is actually providing isolation (some "isolation transformers" are mislabeled autotransformers, which don't isolate).
-- **Don't bypass the isolation** by connecting the secondary ground to earth (this defeats the purpose).
+- **Don't bypass the isolation** by connecting the secondary to earth (this defeats the purpose). A scope ground clip does exactly this, so treat the circuit as live mains from then on.
 - **Keep the transformer and its connections in good condition.** Damaged insulation on a mains-rated device is a shock and fire hazard.
 
 ## In Practice

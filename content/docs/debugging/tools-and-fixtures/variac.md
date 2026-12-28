@@ -2,10 +2,10 @@
 title: "Variac"
 weight: 80
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety page: still needs approval by a working engineer. Open: slow ramp on switching supplies."
+  date: "2026-12-28"
 ---
 
 A variac (variable autotransformer) provides adjustable AC voltage from zero to line voltage—and often above. Turn the dial and the output voltage changes smoothly. This makes variacs essential for slowly bringing up repaired equipment, testing behavior at reduced or elevated voltages, and simulating brownout or overvoltage conditions.
@@ -37,7 +37,7 @@ Many variacs can output above line voltage because the tap can access more turns
 
 **Key characteristics:**
 - **No isolation:** Input and output share a ground/neutral connection. Use with an isolation transformer if you need isolation.
-- **Good regulation:** Output voltage stays relatively constant as load changes (within the VA rating).
+- **Good regulation:** Output voltage stays relatively constant as load changes (within the current rating).
 - **Clean waveform:** The output is the same waveform as the input, just scaled.
 - **Efficient:** Minimal power loss—what you put in comes out (minus small core and brush losses).
 
@@ -45,7 +45,8 @@ Many variacs can output above line voltage because the tap can access more turns
 
 | Specification | What to Look For |
 |---------------|------------------|
-| **VA rating** | Must exceed your maximum load. 500VA handles most bench work; 1kVA or more for larger equipment |
+| **Current rating** | The limit at *every* setting, because the winding is the same wire throughout. The VA rating applies only at full voltage: a 10A unit set to 30V can supply 300VA, not 1.2kVA |
+| **Output fuse** | Fuse the output at the rated current. An input fuse alone does not protect the winding and brush at low settings ([ESP on Variacs](https://sound-au.com/articles/variac.htm)) |
 | **Input voltage** | Match your mains: 120V or 240V (some are dual-voltage) |
 | **Output range** | Typically 0–100% of input, sometimes 0–120% or higher |
 | **Metering** | Built-in voltmeter and ammeter are convenient but not essential |
@@ -112,17 +113,20 @@ This order lets you see bulb behavior as you increase voltage—sometimes useful
 
 ### Motor Starting
 
+This suits brushed (universal) motors, as in power tools and vacuum cleaners. **Don't do it with induction motors.** At reduced voltage they can stall, and a stalled motor can burn out, along with the variac.
+
 1. Set variac to ~30% voltage
 2. Apply power—motor should hum but rotate slowly or not at all
 3. Slowly increase voltage, allowing motor to spin up gradually
 4. This reduces inrush current and mechanical stress
-5. Useful for large motors or old motors with uncertain bearings
+5. Useful for old motors with uncertain bearings
+6. If the motor hums without turning, switch off. Don't leave it stalled
 
 ## Limitations
 
 **No isolation:** The variac is an autotransformer. Output is galvanically connected to input. You can still be shocked, and scope ground clips can still cause shorts. Add an isolation transformer for safe probing.
 
-**VA rating limits:** Exceeding the VA rating causes overheating. The variac may have a thermal breaker, or it may just get dangerously hot. Know your load.
+**Current limits:** Exceeding the rated output current causes overheating, and at low settings that is easy to do without noticing, because the input current stays small. The variac may have a thermal breaker, or it may just get dangerously hot. Know your load.
 
 **Brush wear:** The carbon brush wears over time, especially if adjusted frequently under load. Inspect periodically and replace when worn.
 

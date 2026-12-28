@@ -2,10 +2,10 @@
 title: "Dim Bulb Tester"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety page: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 A dim bulb tester is an incandescent light bulb wired in series between the mains outlet and the device under test. It acts as a current-limiting safety device: if the DUT draws excessive current (from a short or fault), the bulb lights brightly and limits current to its rated value instead of blowing fuses, tripping breakers, or causing further damage. If the DUT is healthy, the bulb glows dimly or stays dark.
@@ -35,7 +35,7 @@ This self-limiting behavior is the key:
 | Healthy, moderate load | Bulb glows dimly | DUT is drawing expected current |
 | Fault or short | Bulb glows brightly (full brightness) | DUT is drawing excessive current—investigate before proceeding |
 
-The brightness is roughly proportional to the current being drawn, giving you a visual indication of load.
+Brightness rises much faster than current. At half its rated current the filament is only a dull orange, and below that it looks dark. So a dark bulb means "well under the bulb's rating," not "almost no current." Use an ammeter if the number matters.
 
 ## Choosing a Bulb
 
@@ -136,7 +136,7 @@ The 12V version is simpler than the mains version:
 
 - **No safety enclosure required** — 12V DC is not a shock hazard, though shorts can still cause burns and fire
 - **Simple connections** — alligator clips for quick hookup, or banana jacks for bench use
-- **Inline fuse recommended** — add an automotive blade fuse holder as backup protection; size the fuse above your bulb's current but below your power source's maximum
+- **Inline fuse recommended** — add an automotive blade fuse holder as backup protection; size the fuse above your bulb's current but no higher than the wire's rating, and put it at the source end. A car battery can supply hundreds of amps, and the bulb does nothing about a short that happens before it
 - **Power source options** — bench supply set to 12–14V, car battery, or battery charger
 
 A basic setup is just a bulb socket with two leads: one to positive supply, one to the DUT's positive input, with the DUT's negative connected directly to supply negative.

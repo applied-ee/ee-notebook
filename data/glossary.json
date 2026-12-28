@@ -3346,7 +3346,7 @@
   },
   {
     "term": "Isolation transformer",
-    "definition": "A 1:1 transformer that breaks the galvanic path between mains and the device under test, allowing safe measurement of mains-referenced circuits.",
+    "definition": "A 1:1 transformer that breaks the galvanic path between mains and the device under test, so an earthed scope can be connected without a short. Connecting one earths the circuit again and restores the shock hazard.",
     "anchor": "isolation-transformer"
   },
   {
