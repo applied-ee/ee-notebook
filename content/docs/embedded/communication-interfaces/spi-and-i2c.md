@@ -2,10 +2,10 @@
 title: "SPI & I2C"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # SPI & I2C
@@ -31,7 +31,7 @@ MOSI, MISO, and SCK are shared — all slaves see the same clock and data lines.
 
 ### Configuration Essentials
 
-Four clock modes exist, defined by CPOL (clock idle polarity) and CPHA (which edge samples data). Mode 0 (CPOL=0, CPHA=0) is the most common, but the device datasheet is the only reliable source. Getting the mode wrong produces garbled data that can look almost right — shifted by one bit, or with the MSB and LSB swapped — which is surprisingly hard to diagnose without a logic analyzer.
+Four clock modes exist, defined by CPOL (clock idle polarity) and CPHA (which edge samples data). Mode 0 (CPOL=0, CPHA=0) is the most common, but the device datasheet is the only reliable source. Getting the mode wrong produces garbled data that can look almost right — shifted by one bit — which is surprisingly hard to diagnose without a logic analyzer. Bit order (MSB or LSB first) is a separate setting, and getting it wrong reverses each byte.
 
 Chip select is almost always active-low. Many MCUs offer a hardware-managed CS pin, but in practice most firmware controls CS via GPIO. The reason: hardware CS often deasserts between bytes, which breaks devices that expect CS held low for the entire multi-byte transaction. GPIO control gives firmware full authority over when CS goes low and high.
 
@@ -55,7 +55,7 @@ Synchronous, half-duplex, two wires, addressing built in. I2C is the go-to bus f
      (master)    0x50       0x68      0x48
 ```
 
-All devices share the same two wires — SDA (data) and SCL (clock). Pull-up resistors to VDD are required because all drivers are open-drain. The master addresses each device by its 7-bit address; no chip select lines needed. Any number of devices can share the bus as long as addresses don't conflict.
+All devices share the same two wires — SDA (data) and SCL (clock). Pull-up resistors to VDD are required because all drivers are open-drain. The master addresses each device by its 7-bit address; no chip select lines needed. Devices can share the bus as long as addresses don't conflict and the total capacitance stays low enough for the pull-ups. At 100 kHz, 4.7k ohm allows about 250 pF ([TI SLVA689](https://www.ti.com/lit/an/slva689/slva689.pdf)).
 
 ### Configuration Essentials
 

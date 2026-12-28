@@ -2,10 +2,10 @@
 title: "Determinism & Timing"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Determinism & Timing
@@ -42,7 +42,7 @@ run_control_loop();
 GPIO_CLEAR(DEBUG_PIN);
 ```
 
-This is not elegant, but it is ground truth. Static analysis tools exist (aiT, RapiTime) that attempt to compute WCET from the binary, but they are conservative by design and expensive. For most bench firmware work, the scope measurement is the most trustworthy. See [Jitter]({{< relref "/docs/measurement/time-frequency-spectrum/jitter" >}}) for technique details on measuring timing variation.
+This is not elegant, but it is ground truth. Dedicated tools exist too. Static analyzers (aiT) compute a bound from the binary, and hybrid tools (RapiTime) combine on-target measurement with static analysis. They are conservative by design and expensive. For most bench firmware work, the scope measurement is the most trustworthy. See [Jitter]({{< relref "/docs/measurement/time-frequency-spectrum/jitter" >}}) for technique details on measuring timing variation.
 
 ## Jitter
 
@@ -60,7 +60,7 @@ Jitter is often the real constraint, not average latency. A control loop that ru
 
 The acceptable jitter depends entirely on the application:
 - **1 kHz control loop** (motor, power supply) -- +/-10 us is often acceptable. +/-100 us starts to affect stability
-- **48 kHz audio sample rate** -- the sample period is ~20.8 us, so +/-1 us of jitter is significant. DAC output jitter directly causes audible distortion
+- **48 kHz audio sample rate** -- the sample period is ~20.8 us, and jitter of 1 us at the converter clock would be ruinous: about 44 dB SNR on a 1 kHz tone. Good audio needs nanoseconds or less, which is why the DAC is clocked by hardware (I2S with DMA). ISR jitter then only has to stay within the buffer
 - **PWM generation** -- jitter in the PWM edge timing appears as noise in the output. For LED dimming nobody cares; for precision analog output through a filtered PWM, sub-microsecond jitter matters
 
 The jitter budget is not always known up front. Sometimes it becomes apparent when artifacts appear -- a motor vibrates at a new frequency, or an audio output has unexpected noise. Working backward from the artifact to the jitter source is a common debugging pattern.
@@ -105,7 +105,7 @@ The test setup matters. Run the system under realistic load with all features ac
 ## Caveats
 
 - **Average execution time hides worst-case failures** — A function that averages 20 µs but occasionally takes 200 µs will appear fine in casual testing and fail in the field. Always measure under worst-case conditions
-- **Jitter is cumulative across interrupt priorities** — Every higher-priority interrupt that can fire during a time-critical section adds to the jitter budget. The total worst-case jitter is the sum of all higher-priority ISR execution times
+- **Jitter is cumulative across interrupt priorities** — Every higher-priority interrupt that can fire during a time-critical section adds to the jitter budget. The worst case is at least the sum of all higher-priority ISR execution times, more if any can fire twice in the window, plus the longest stretch with interrupts disabled
 - **Flash erase stalls the entire CPU** — On many MCUs, erasing a flash sector blocks all code execution from that flash bank for milliseconds. Dual-bank flash or execution from RAM is the workaround
 - **Cold cache changes timing dramatically** — The first execution of a function after reset or context switch may take 2-5× longer due to instruction cache misses. Test the cold-cache case specifically
 - **SysTick is not free** — The RTOS tick interrupt fires at 1 kHz (typically) and takes time to execute. On systems with tight microsecond-level deadlines, the SysTick ISR is another jitter source

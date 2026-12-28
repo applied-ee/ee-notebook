@@ -2,10 +2,10 @@
 title: "Signal Integrity Basics"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Signal Integrity Basics
@@ -19,7 +19,7 @@ Signal integrity (SI) is the discipline of ensuring that digital signals arrive 
 **Rule of thumb:** When the signal's rise time is shorter than twice the propagation delay of the trace, the trace must be treated as a transmission line.
 
 - PCB trace propagation: roughly 6 inches per nanosecond (150 mm/ns) for outer layers, slightly slower for inner layers
-- A 1 ns rise time signal on a 3-inch trace: propagation delay ≈ 0.5 ns. Since 1 ns > 2 x 0.5 ns, this is borderline
+- A 1 ns rise time signal on a 3-inch trace: propagation delay ≈ 0.5 ns. Since 1 ns = 2 x 0.5 ns, this is borderline
 - A 0.5 ns rise time signal on the same trace: now 0.5 ns < 2 x 0.5 ns — transmission line effects dominate
 
 **Practical thresholds:**
@@ -82,11 +82,11 @@ A resistor at the receiver end, connected to ground (or a bias voltage), equal t
 
 ### Thevenin Termination
 
-Two resistors at the receiver end — one to VCC, one to GND — forming a voltage divider that equals Z0 and biases the line to a mid-level voltage. Lower DC current than single-resistor parallel termination but uses more components.
+Two resistors at the receiver end — one to VCC, one to GND — forming a voltage divider that equals Z0 and biases the line to a mid-level voltage. It halves the driver's peak current compared with a single resistor to ground, but the divider draws current all the time: two 100 ohm resistors across 3.3 V take 16.5 mA per line, even when idle.
 
 ### AC Termination
 
-A resistor and capacitor in series at the receiver end. The capacitor blocks DC current (saving power) while the resistor terminates high-frequency signal energy. The RC time constant must be much longer than the bit period.
+A resistor and capacitor in series at the receiver end. The capacitor blocks DC current (saving power) while the resistor terminates high-frequency signal energy. This works well for DC-balanced signals such as clocks, where the capacitor is made large enough to hold its charge through each bit. It works poorly for random data on a long line: a capacitor big enough to terminate properly also raises the driver's peak current ([Howard Johnson](https://sigcon.com/Pubs/news/2_24.htm)).
 
 ## Reflections in Practice
 

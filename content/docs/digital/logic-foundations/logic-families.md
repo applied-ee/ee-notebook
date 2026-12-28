@@ -2,10 +2,10 @@
 title: "Logic Families"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Open: 74AC edge rates."
+  date: "2026-12-28"
 ---
 
 # Logic Families
@@ -38,7 +38,7 @@ Built from complementary pairs of NMOS and PMOS transistors. CMOS has largely re
 **Traditional CMOS (4000 series, 74HC series):**
 - Supply voltage: 3 to 15 V (4000 series), 2 to 6 V (74HC)
 - Output swings rail-to-rail — within millivolts of VDD and GND under light loads
-- Input thresholds at approximately VDD/2
+- Input switching point at approximately VDD/2, but the guaranteed limits are wider: about 0.3 x VDD for LOW and 0.7 x VDD for HIGH (74HC)
 - Near-zero static power consumption — current flows only during switching
 
 **Key characteristics:**
@@ -49,7 +49,7 @@ Built from complementary pairs of NMOS and PMOS transistors. CMOS has largely re
 - **Unused inputs must NEVER be left floating.** The gate input is essentially a capacitor (the MOSFET gate oxide). A floating input can sit at any voltage, including mid-supply, where both transistors conduct simultaneously, causing excessive current draw and potential damage. Always tie unused inputs to VDD or GND
 
 **Common CMOS families:**
-- **74HC** — High-speed CMOS, 5 V compatible, replaces 74LS in most applications
+- **74HC** — High-speed CMOS, 5 V compatible. Replaces 74LS when it is driven by other CMOS. A TTL output only guarantees 2.4 V, below the roughly 3.5 V a 74HC input needs at 5 V, so use HCT there
 - **74HCT** — HC with TTL-compatible input thresholds (0.8 V / 2.0 V). Drop-in replacement for TTL in mixed systems
 - **74AC / 74ACT** — Advanced CMOS. Faster than HC, with very fast edges (which can cause signal integrity problems)
 - **74LVC** — Low-voltage CMOS, 1.65-3.6 V. 5 V tolerant inputs on many devices
@@ -63,11 +63,11 @@ The gap between output levels and input thresholds defines the noise margin — 
 - LOW noise margin: V_IL - V_OL = 0.8 V - 0.4 V = 0.4 V
 - HIGH noise margin: V_OH - V_IH = 2.4 V - 2.0 V = 0.4 V
 
-**CMOS noise margins (at 5 V):**
-- LOW noise margin: V_IL - V_OL ≈ 2.5 V - 0.0 V = 2.5 V
-- HIGH noise margin: V_OH - V_IH ≈ 5.0 V - 2.5 V = 2.5 V
+**CMOS noise margins (74HC at 4.5 V, light load, from the [SN74HC04 datasheet](https://www.ti.com/lit/ds/symlink/sn74hc04.pdf)):**
+- LOW noise margin: V_IL - V_OL = 1.35 V - 0.1 V = 1.25 V
+- HIGH noise margin: V_OH - V_IH = 4.4 V - 3.15 V = 1.25 V
 
-CMOS has far better noise margins because its outputs swing rail-to-rail and its thresholds are at mid-supply. This is a major reason CMOS dominates in noisy environments and low-voltage designs.
+CMOS has about three times the noise margin because its outputs swing nearly rail-to-rail and its thresholds are centered. This is a major reason CMOS dominates in noisy environments and low-voltage designs.
 
 ## Fan-Out
 
@@ -84,7 +84,7 @@ Fan-out is how many inputs one output can drive. It is limited by two factors:
 How much current an output can source (pull HIGH) or sink (pull LOW).
 
 - Standard CMOS (74HC): 4-8 mA source/sink
-- Bus drivers (74HCT245): 24 mA
+- Bus drivers: 6 mA for 74HCT245, 24 mA for faster families such as 74LVC
 - Dedicated buffers: 50+ mA
 
 Exceeding drive strength causes the output voltage to sag (for HIGH) or rise (for LOW), reducing noise margin. At extremes, the output may not reach a valid logic level at all.
@@ -105,11 +105,11 @@ When two parts of a system operate at different voltages (3.3 V and 5 V being th
 - Some 3.3 V CMOS inputs are 5 V tolerant (check the datasheet for the "5 V tolerant" specification)
 
 **3.3 V to 5 V (stepping up):**
-- A 3.3 V CMOS output driving a 5 V TTL-threshold input (74HCT) often works — the 3.3 V HIGH (3.0 V minimum) exceeds the TTL V_IH threshold of 2.0 V. But it does NOT meet 5 V CMOS thresholds (2.5 V would be marginal at best)
+- A 3.3 V CMOS output driving a 5 V TTL-threshold input (74HCT) often works — the 3.3 V HIGH (3.0 V minimum) exceeds the TTL V_IH threshold of 2.0 V. But it does NOT meet 5 V CMOS thresholds, which need about 3.5 V
 - MOSFET level shifter — a BSS138 N-channel MOSFET with pull-ups on both sides. Works bidirectionally and handles open-drain protocols (I2C) naturally
 - Dedicated level shifter ICs with direction control for push-pull signals
 
-**Bidirectional level shifting** is needed for buses like I2C and SPI (MISO/MOSI during full-duplex). The MOSFET technique handles I2C elegantly. For SPI and other push-pull interfaces, direction-aware level shifters (like TXB0108) are common but have quirks — they rely on drive strength sensing, which can malfunction with weak signals or open-drain outputs.
+**Bidirectional level shifting** is needed for buses like I2C, where one wire carries data both ways. The MOSFET technique handles it elegantly. SPI doesn't need it: each line has a fixed direction, so ordinary one-way buffers work. For push-pull lines that do change direction, auto-direction level shifters (like TXB0108) are common but have quirks — they rely on drive strength sensing, which can malfunction with weak signals or open-drain outputs.
 
 ## Open-Drain and Open-Collector Outputs
 
@@ -135,7 +135,7 @@ Some outputs have only a pull-down transistor (NMOS for open-drain, NPN for open
 
 - **Floating CMOS inputs are dangerous** — A floating CMOS input can sit at mid-supply, causing both transistors to conduct, drawing excessive current and potentially destroying the gate. Always tie unused inputs HIGH or LOW. TTL inputs are more forgiving (they float HIGH) but should still be tied off for reliability.
 - **Fast edges cause ringing and reflections** — Advanced CMOS families (74AC, 74AUC) have sub-nanosecond edges that cause ringing, reflections, and crosstalk on traces longer than a few centimeters. Controlled impedance layout and termination become necessary at these speeds.
-- **Mixed-voltage systems need careful power sequencing** — If a 3.3 V chip powers up before its 5 V neighbor, its inputs may see 5 V signals while its supply is still ramping. Clamping diodes in the input protection circuit can latch up or be damaged. Power-up sequence matters in mixed-voltage designs.
+- **Mixed-voltage systems need careful power sequencing** — If a 5 V chip powers up before its 3.3 V neighbor, the 3.3 V chip's inputs may see 5 V signals while its own supply is still ramping. Clamping diodes in the input protection circuit can latch up or be damaged. Power-up sequence matters in mixed-voltage designs.
 
 ## In Practice
 
