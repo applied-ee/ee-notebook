@@ -2,10 +2,10 @@
 title: "Winding and Core Losses"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Winding and Core Losses
@@ -63,7 +63,7 @@ The changing magnetic flux induces circulating currents in the core material its
 - Flux swing squared
 - Core conductivity (more conductive core = larger eddy currents)
 
-This is why laminated steel cores use thin insulated laminations — breaking the core into thin layers limits the path for eddy currents. Ferrite cores have very high resistivity (10⁴ to 10⁶ Ω-cm) compared to steel (10⁻⁵ Ω-cm), so eddy current losses are intrinsically low in ferrite. But at MHz frequencies, even ferrite eddy currents matter.
+This is why laminated steel cores use thin insulated laminations — breaking the core into thin layers limits the path for eddy currents. Ferrite cores have very high resistivity compared to steel (10⁻⁵ to 10⁻⁴ Ω-cm): hundreds to thousands of Ω-cm for the MnZn ferrites used in power supplies, and 10⁴ Ω-cm to well above 10⁶ Ω-cm for NiZn. Eddy current losses are therefore low in ferrite. But in MnZn at high frequency, they matter again, which is why NiZn takes over there.
 
 ### The Steinmetz Equation
 
@@ -75,8 +75,8 @@ Core loss is commonly estimated with the empirical Steinmetz equation, which rel
 |---|---|---|
 | 50–400 Hz | Hysteresis | Laminated silicon steel |
 | 10–500 kHz | Hysteresis + eddy current | MnZn ferrite, powdered iron |
-| 500 kHz – 5 MHz | Eddy current | NiZn ferrite, thin-film materials |
-| > 5 MHz | Eddy current, dimensional resonance | NiZn ferrite, air core |
+| 500 kHz – 5 MHz | Eddy current and residual loss in MnZn; residual loss in NiZn | High-frequency MnZn grades, NiZn ferrite, thin-film materials |
+| > 5 MHz | Residual (resonance) loss | NiZn ferrite, air core |
 
 At each frequency range, there's a core material optimized for low loss. Using the wrong material at the wrong frequency wastes power and generates heat. A laminated steel core that works great at 60 Hz would be a space heater at 100 kHz.
 
@@ -89,7 +89,7 @@ A useful rule of thumb: if the inductor can't be touched comfortably (above ~60�
 ### Temperature Effects on Losses
 
 - **Copper loss increases with temperature** — copper resistivity rises ~0.4%/°C, so at 100°C, DCR is ~30% above 25°C spec
-- **Core loss changes with temperature** — ferrite core loss typically has a minimum around 60–100°C and increases above and below that range. The datasheet loss curves are measured at 25°C and may not reflect operating conditions
+- **Core loss changes with temperature** — ferrite core loss typically has a minimum around 60–100°C and increases above and below that range. Datasheets often quote loss at 100°C, near the minimum, so a core running cool can lose more than the headline figure
 - **The interaction creates a thermal equilibrium** — losses heat the component, changing the loss characteristics, which changes the heat. Well-designed magnetics reach a stable operating temperature. Poorly designed ones enter thermal runaway
 
 ## Tips
@@ -110,6 +110,6 @@ A useful rule of thumb: if the inductor can't be touched comfortably (above ~60�
 ## In Practice
 
 - An inductor running hotter than expected despite correct DC current suggests core losses — check if the switching frequency is appropriate for the core material
-- Temperature rise that increases with frequency (at constant current) indicates core loss dominance
+- Temperature rise that increases with frequency points to AC losses, but not to which one: with a fixed ripple current, both core loss and the winding's AC resistance go up. In a converter at fixed voltage, a higher frequency means less ripple and less core flux, so core loss often falls. See [Diagnosing Magnetics]({{< relref "/docs/debugging/diagnosing-magnetics" >}})
 - Temperature rise that increases with current (at constant frequency) indicates copper loss dominance
 - A thermal camera shows where the heat concentrates — uniform heating suggests distributed loss; hot spots suggest localized loss (near gaps, at wire terminations)

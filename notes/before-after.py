@@ -10,8 +10,11 @@ Reasons come from the findings tables in notes/model-review.md.
 import difflib, os, re, subprocess, sys
 
 ALIAS = {
+    'Thévenin & Norton': 'thevenin-norton', 'Energy, Fields & Loads': 'energy-and-loads',
+    "Kirchhoff's Laws": 'kirchhoffs-laws', 'Notation & Schematics': 'notation-schematics',
+    'SI Units & Prefixes': 'si-units-prefixes', 'Watchdogs & Recovery': 'watchdogs-and-recovery',
     'Is My Instrument Rated': 'instrument-ratings', 'Isolation or Differential': 'isolation-differential',
-    'Automotive': 'automotive-power-domain', 'ESD & Transients': 'esd-transient-protection',
+    'Automotive': 'automotive-power-domain',
     'Class AB Output Stage': 'class-ab-output-stage', 'The Complete Linear Architecture': 'complete-linear-architecture',
     'THD & Noise Floor': 'thd-noise-floor', 'Calibration & Compensation': 'calibration-compensation',
     'ESR, Leakage & Gain': 'esr-leakage-gain', 'Short Between Nets': 'short-between-nets',
@@ -19,6 +22,9 @@ ALIAS = {
     'Digital Multimeter': 'dmm', 'Bulk Cap & Battery': 'bulk-cap-battery',
     'Shielding & Rerouting': 'shielding-rerouting', 'Distortion & Clipping': 'distortion-clipping',
     'Rise & Fall Time': 'rise-fall-time',
+    'Field Failure Modes': 'component-field-failures', 'Common Failure Modes': 'failure-modes-and-patterns',
+    'Breakout & Adapter Cables': 'breakout-adapter-cables', 'Tools & Fixtures': 'tools-and-fixtures',
+    'ESD & Transients': 'esd-transient-protection',
     'RF Connectors and Transitions': 'rf-connectors-and-transitions',
 }
 ORDER = {'Unsafe': 0, 'Wrong': 1, 'Misleading': 2, 'Imprecise': 3}
@@ -99,6 +105,8 @@ def main():
             continue
         m = re.search(r'^title: "?(.*?)"?$', git('show', f'{head}:{path}'), re.M) if path.endswith('.md') else None
         name = os.path.splitext(os.path.basename(path))[0]
+        if name == '_index':
+            name = os.path.basename(os.path.dirname(path))
         rows = sorted(why.get(name, []) if path.startswith('content') else [], key=lambda r: ORDER[r[0]])
         pages.append((path, m.group(1) if m else path, rows, blocks))
     pages.sort(key=lambda p: (min([ORDER[r[0]] for r in p[2]] or [9]), p[0]))

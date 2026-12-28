@@ -2,10 +2,10 @@
 title: "SI Units & Prefixes"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # SI Units & Prefixes
@@ -63,7 +63,10 @@ On schematics and in datasheets:
 - **m** = milli (10⁻³)
 - **µ** or **u** = micro (10⁻⁶)
 
-Some older schematics use "M" for both mega and milli depending on context. This is terrible practice but does occur. A "100M" resistor could mean 100 MΩ or 100 mΩ — context is everything.
+Two places where "M" doesn't mean mega:
+
+- **SPICE** ignores capitalization, so `M` means milli. A resistor entered as `1M` is 1 mΩ, not 1 MΩ. Write `1Meg`
+- **Old capacitors and schematics** use "MF" or "MFD" for microfarad, and "MMF" for picofarad
 
 ### Kilo (k) vs. Mega (M) Capitalization
 

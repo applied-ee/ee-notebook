@@ -2,10 +2,10 @@
 title: "Reed Switches"
 weight: 20
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Reed Switches
@@ -76,7 +76,7 @@ Reed switches are not power-handling devices. Their limitations are important to
 
 - Magnet orientation and field shape matter — The reed switch responds to the axial component of the magnetic field (along the length of the reeds). A magnet approaching from the side actuates differently than one approaching end-on. Prototype and test the geometry before committing to a PCB layout
 - Sticking with high-current loads — Exceeding the rated switching current causes arcing that can weld the reed contacts. Unlike a conventional relay where welded contacts can sometimes be physically freed, a welded reed switch is permanently failed
-- Demagnetization — The ferromagnetic reeds can become permanently magnetized over time, especially with high-current switching. This residual magnetization can cause the switch to stick closed or change the actuation threshold. Degaussing can sometimes restore normal operation
+- Residual magnetism — The ferromagnetic reeds can become permanently magnetized over time, especially with high-current switching. This residual magnetization can cause the switch to stick closed or change the actuation threshold. Degaussing can sometimes restore normal operation
 - No flyback diode needed for the switch itself — Reed switches are just contacts. But if the reed switch is switching an inductive load, the inductive kickback still needs suppression — just as with any switch
 - Mounting stress — Soldering too close to the glass envelope or applying mechanical stress to the leads can crack the seal. Follow the datasheet's recommended lead bending and soldering distances
 

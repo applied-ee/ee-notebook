@@ -2,10 +2,10 @@
 title: "MOSFETs"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # MOSFETs
@@ -49,6 +49,7 @@ V_th is the gate voltage at which the MOSFET begins to conduct. Typical values:
 
 - Standard MOSFETs: 1-4 V
 - Logic-level MOSFETs: 1-2 V (designed to be fully on with 3.3 V or 5 V gate drive)
+- V_th only says where conduction barely starts, often at 250 µA. To know whether a part is fully on at a given gate voltage, look for R_DS(on) specified at that voltage
 - Enhancement-mode: normally off (V_th > 0 for NMOS)
 - Depletion-mode: normally on (V_th < 0 for NMOS)
 
@@ -80,27 +81,27 @@ This is a common source of confusion, especially for people coming from digital 
 - g_m and output impedance are the key parameters
 - This is how MOSFETs work in amplifiers, current sources, and analog signal processing
 
-The same physical device serves both purposes — the difference is entirely in how it's biased and which region it operates in.
+In principle the same device serves both purposes — the difference is in how it's biased and which region it operates in. In practice, many modern power MOSFETs are built for switching only. Held in saturation at high voltage, they can form hot spots and fail well inside their power rating. For linear use, check that the datasheet's safe operating area includes a DC line, and stay inside it.
 
 ## MOSFET as an Analog Switch
 
 In the linear region, a MOSFET acts as a voltage-controlled resistor (R_DS varies with V_GS). This makes it useful as an analog switch:
 
 - Gate high = low resistance path between drain and source
-- Gate low = open circuit
+- Gate low = open circuit in one direction only. The body diode still conducts the other way, so a single discrete MOSFET can't block AC. Use two back to back, or an analog switch IC
 - R_DS(on) is not zero — it ranges from milliohms (power MOSFETs) to hundreds of ohms (small-signal), and it varies with the signal voltage
 - Charge injection from the gate capacitance creates voltage spikes when the switch toggles. This matters in sample-and-hold circuits and precision analog multiplexing
 
 ## Tips
 
-- For power switching, select MOSFETs by R_DS(on) and ensure V_GS is well above V_th for full enhancement
+- For power switching, select MOSFETs by R_DS(on) at the gate voltage actually available, not by V_th
 - For analog amplification, bias in saturation and calculate g_m from the operating current
 - Use logic-level MOSFETs when driving from 3.3 V or 5 V logic without a gate driver
 
 ## Caveats
 
 - **Gate capacitance** — The gate is an insulator, but it has significant capacitance (C_GS, C_GD). Driving this capacitance requires current during transitions. At high switching frequencies, gate drive losses can be substantial
-- **Gate oxide is fragile** — Static discharge can punch through the thin gate oxide permanently. Handle MOSFETs with ESD precautions. Most modern MOSFETs have internal protection diodes, but they have limits
+- **Gate oxide is fragile** — Static discharge can punch through the thin gate oxide permanently. So can too much gate drive: the limit is often ±20 V, and lower for logic-level parts. Handle MOSFETs with ESD precautions. CMOS chips and some small MOSFETs have internal protection diodes, but most discrete power MOSFETs have a bare gate
 - **Body diode** — Every MOSFET has a parasitic diode from source to drain (body to drain in NMOS). This conducts when V_DS goes negative. In half-bridge circuits, this diode carries current during dead time — and it's usually slow with poor reverse recovery
 - **MOSFET saturation ≠ BJT saturation** — This terminology trap causes endless confusion. MOSFET saturation = constant current region (good for amplifiers). BJT saturation = fully on switch with low V_CE. They're completely different operating conditions
 - **Sub-threshold conduction** — Below V_th, drain current doesn't drop to exactly zero — it decreases exponentially. In ultra-low-power design, this region is deliberately used. In switching applications, it means nonzero off-state leakage that increases with temperature
@@ -109,6 +110,6 @@ In the linear region, a MOSFET acts as a voltage-controlled resistor (R_DS varie
 ## In Practice
 
 - A MOSFET that doesn't turn on despite adequate V_GS may have a damaged gate oxide — check for gate-source short or open
-- Switching waveforms that show slow transitions or ringing indicate inadequate gate drive or excessive gate impedance
-- A power MOSFET that runs hot in a switching application may not be fully enhanced — verify V_GS is well above V_th
-- Unexpected oscillation in a MOSFET circuit often traces to Miller capacitance and high gate drive impedance — add a gate resistor or use a lower-impedance driver
+- Slow transitions indicate inadequate gate drive or excessive gate impedance. Ringing indicates the opposite: too little resistance to damp the gate loop's inductance
+- A power MOSFET that runs hot in a switching application may not be fully enhanced — verify that V_GS reaches the voltage at which the datasheet specifies R_DS(on)
+- Unexpected oscillation in a MOSFET circuit often traces to the gate loop's inductance ringing with the gate capacitance — shorten the loop and add a small gate resistor. False turn-on when the drain rises quickly is the Miller effect, and that one needs a lower-impedance driver

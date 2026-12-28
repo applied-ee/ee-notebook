@@ -1,6 +1,11 @@
 ---
 title: "Impedance & Reactance"
 weight: 10
+review:
+  status: in-progress
+  method: []
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Impedance & Reactance
@@ -21,7 +26,7 @@ Impedance (Z) combines both into a single quantity. It's the total opposition to
 
 A capacitor opposes changes in voltage. At DC, no current flows through an ideal cap — it's an open wall. At high frequencies, the cap passes current freely and looks nearly like a short. The transition between these extremes is smooth and predictable: double the frequency, and the cap's impedance drops by half. Go up a decade in frequency, and it drops by 10×.
 
-This is why a bypass cap that works great at 1 kHz might be nearly invisible at 1 MHz — its impedance has dropped by three decades. Conversely, a coupling cap that passes audio signals easily will block DC completely.
+This is why a bypass cap that does little at 1 kHz can be nearly a short to ground at 1 MHz — its impedance has dropped by three decades, which is exactly what a bypass cap is for (until its own inductance takes over). Conversely, a coupling cap that passes audio signals easily will block DC completely.
 
 The current through a capacitor leads the voltage by 90°. When voltage is at zero and rising, current is already at its peak. This phase relationship is one of the signatures that distinguishes reactive behavior from resistive behavior.
 

@@ -2,10 +2,10 @@
 title: "Breakout and Adapter Cables"
 weight: 60
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass, by reasoning only. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 Between your test equipment and the circuit you're probing, there's often a mechanical mismatch: scope probes don't fit into IC sockets, multimeter leads can't reach inside connectors, and function generator outputs won't plug into header pins. Breakout and adapter cables bridge these gaps. A well-stocked collection of adapters makes the difference between a quick measurement and a frustrating session of holding bare wires in place.
@@ -42,6 +42,9 @@ Oscilloscopes, function generators, and RF equipment use BNC connectors. Common 
 | **BNC tee** | Splitting a signal for simultaneous viewing and analysis |
 | **BNC barrel** | Extending cables |
 | **BNC terminator (50Ω, 75Ω)** | Proper termination for impedance-matched signals |
+
+> [!WARNING]
+> **On a scope, the black lead of any BNC adapter is connected to earth.** Clipping it to a point that isn't at earth potential shorts that point, and on a mains-connected circuit the result can be explosive. These adapters also skip the 10x probe, so the full voltage reaches the scope's input. See [Isolation or Differential]({{< relref "/docs/measurement/safety-high-energy/isolation-differential" >}}).
 
 BNC cables should be kept short for high-frequency work. A 1-meter cable is fine for audio; for RF or fast digital, shorter is better.
 
@@ -114,7 +117,7 @@ Keep heat-shrink tubing, wire, and spare connectors on hand for quick adapter fa
 
 Scope probe grounds deserve special attention. The standard spring-loaded ground clip is often too short or too clunky for SMD work:
 
-- **Ground lead extensions:** Add a short wire with an alligator clip to reach further
+- **Ground lead extensions:** Add a short wire with an alligator clip to reach further, for DC and audio only. Every added centimeter means more ringing on fast edges
 - **Ground spring tips:** Replace the clip with a small spring that touches a ground point
 - **Solder-on ground wires:** Tack a short ground wire to the board temporarily for stable measurements
 
@@ -138,7 +141,7 @@ Cheap adapters fail at inconvenient times. Look for:
 
 - **Solid electrical connection:** No intermittent contact, no high resistance at the joint
 - **Mechanical durability:** Strain relief, robust connectors, flexible but durable wire
-- **Appropriate ratings:** Voltage and current ratings that match your use case
+- **Appropriate ratings:** Voltage and current ratings that match your use case. Bare alligator clips, grabbers, and unshrouded banana plugs expose metal, so keep them to low voltage. For mains, use shrouded leads with a CAT rating ([Is My Instrument Rated?]({{< relref "/docs/measurement/safety-high-energy/instrument-ratings" >}}))
 
 Test adapters periodically. A banana cable that worked last month may have developed an intermittent open. Continuity check before you spend an hour chasing a phantom fault.
 

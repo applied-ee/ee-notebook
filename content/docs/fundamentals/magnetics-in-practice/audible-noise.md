@@ -2,10 +2,10 @@
 title: "Audible Noise: Whine, Hum & Buzz"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Audible Noise: Whine, Hum & Buzz
@@ -26,7 +26,7 @@ Different core materials have different magnetostriction:
 - **Laminated silicon steel:** Moderate to high magnetostriction. The dominant source of hum in power transformers and mains-frequency magnetics
 - **Ferrite:** Low magnetostriction. Ferrite-core inductors rarely produce significant magnetostrictive noise
 - **Nickel-iron alloys (Permalloy, Mu-metal):** Variable; some compositions are near-zero magnetostriction by design
-- **Amorphous and nanocrystalline metals:** Typically very low magnetostriction — one reason they're used in low-noise audio and measurement transformers
+- **Amorphous and nanocrystalline metals:** Depends on the alloy. Nanocrystalline and cobalt-based amorphous alloys are close to zero, one reason they're used in audio and measurement transformers. The iron-based amorphous metal used in power transformers is high (about 27 ppm), so those cores tend to be noisier than silicon steel
 
 ## Coil Whine in Switching Power Supplies
 
@@ -72,7 +72,7 @@ The classic 120 Hz (or 100 Hz in 50 Hz countries) hum from power transformers, f
 
 All mains transformers hum to some degree. The question is how loud. Factors that increase hum:
 
-- **Higher flux density:** Running a core closer to saturation increases magnetostriction amplitude. An undersized or overloaded transformer hums louder
+- **Higher flux density:** Running a core closer to saturation increases magnetostriction amplitude. A transformer run above its rated voltage, or below its rated frequency, hums louder
 - **Loose laminations:** Over time, the varnish or clamping that holds laminations together can loosen. Individual laminations vibrate against each other, adding a buzzing quality to the hum
 - **DC on the mains:** Even a small DC offset in the mains voltage (from half-wave rectifier loads in the neighborhood, or from geomagnetic events) pushes the core asymmetrically up the B-H curve, increasing the flux swing on one half-cycle. This makes the hum louder and adds even-harmonic frequency components that sound harsher
 - **Mounting:** A transformer bolted rigidly to a metal chassis transmits vibration into the chassis. Rubber grommets or resilient mounts reduce transmitted noise
@@ -84,7 +84,7 @@ A sudden increase in transformer hum indicates a problem:
 - **Shorted turns:** A winding short increases the current in the remaining turns and changes the flux distribution, often increasing core vibration
 - **Loose hardware:** Lamination clamps, mounting bolts, or core screws working loose
 - **Core damage:** Cracked ferrite, burned laminations, or saturated core from a DC bias fault
-- **Overload:** The transformer is being asked to deliver more current than designed for, pushing the core harder
+- **Overload:** The transformer is being asked to deliver more current than designed for. The core flux doesn't rise (voltage and frequency set it), but the force between the windings grows with current squared
 
 ## Tips
 
@@ -95,7 +95,10 @@ A sudden increase in transformer hum indicates a problem:
 
 ## Caveats
 
-- "Coil whine" is not always the coil — Ceramic capacitors, ferrite beads, and even some MOSFET packages can produce audible noise in switching circuits. Isolate the source by touching components with a non-conductive probe (wooden stick, plastic pen) while listening — damping the vibration of the actual source reduces the noise
+> [!WARNING]
+> **Don't poke around inside a running charger, LED driver, or mains supply.** Much of it is at mains voltage or higher, and a pencil or a pen is not an insulated tool. The probe test below is for low-voltage circuits only. For mains equipment, keep the enclosure closed and compare how the sound changes with load.
+
+- "Coil whine" is not always the coil — Ceramic capacitors, ferrite beads, and even some MOSFET packages can produce audible noise in switching circuits. In a low-voltage circuit, isolate the source by touching components with a non-conductive probe (wooden stick, plastic pen) while listening — damping the vibration of the actual source reduces the noise
 - Hum at 60 Hz (not 120 Hz) from a transformer suggests DC magnetization — Normal magnetostrictive hum is at twice the line frequency. If the fundamental frequency is heard, the core is being magnetized asymmetrically, often by DC on the mains or by a rectifier fault that's half-wave loading the transformer
 - Switching frequency is not the only frequency that matters — Intermodulation between the switching frequency and its subharmonics, PWM dimming frequencies (in LED drivers), and control loop bandwidth can all create audio-frequency beat tones
 - Enclosures can amplify or attenuate noise — A plastic enclosure with flat panels can resonate like a drum. A metal enclosure with damping material inside can attenuate. The same circuit may be silent in one enclosure and noisy in another
@@ -103,7 +106,7 @@ A sudden increase in transformer hum indicates a problem:
 
 ## In Practice
 
-- Touching an inductor with a non-conductive probe that reduces the noise confirms it as the source
+- Noise that drops when an inductor is pressed with a non-conductive probe (low-voltage circuits only) confirms it as the source
 - Noise that correlates with load changes suggests burst-mode or variable-frequency operation
 - Replacing ceramic capacitors with film or polymer types that eliminate noise confirms piezoelectric capacitor vibration
 - A transformer that suddenly becomes louder indicates a developing fault — investigate before it fails completely

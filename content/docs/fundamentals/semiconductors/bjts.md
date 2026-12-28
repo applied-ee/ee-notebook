@@ -2,10 +2,10 @@
 title: "BJTs"
 weight: 30
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # BJTs
@@ -100,6 +100,6 @@ The key insight: **the DC bias sets the small-signal parameters.** Change the bi
 ## In Practice
 
 - A BJT that shows V_CE near V_CC with no collector current is in cutoff — check the base drive circuit
-- A BJT that shows V_CE near 0.1-0.3 V regardless of base current is saturated — check if the load is drawing more current than the bias allows
+- A BJT that shows V_CE near 0.1-0.3 V regardless of small changes in base current is saturated — there is more base drive than the load current needs. If the load then demands more than β × I_B, the transistor comes out of saturation, and V_CE and heat both rise
 - Gain that varies significantly between devices of the same type indicates a circuit that depends on beta rather than using proper biasing
 - A transistor that runs hot in a linear application may be biased near its power dissipation limit — verify the operating point

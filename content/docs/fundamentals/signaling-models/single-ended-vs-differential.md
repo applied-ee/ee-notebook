@@ -2,10 +2,10 @@
 title: "Single-Ended vs Differential"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Single-Ended vs Differential
@@ -83,7 +83,7 @@ In a differential system, the signal is carried on two dedicated conductors. The
 **What makes it powerful:**
 - The signal is defined by the relationship between A and B, not by the relationship to ground. Ground noise is irrelevant (up to the receiver's common-mode input range)
 - The two conductors can be routed as a tightly coupled pair (twisted pair, parallel PCB traces), so external noise affects both equally and cancels
-- Voltage swings can be smaller — a ±200 mV differential signal has 400 mV of information, while the individual conductors only swing 200 mV from their common-mode level. Smaller swings mean less power, less radiation, and faster switching
+- Voltage swings can be smaller — a ±200 mV differential signal swings 400 mV peak to peak at the receiver, while each conductor only moves ±100 mV from its common-mode level. Smaller swings mean less power, less radiation, and faster switching
 
 **What makes it cost more:**
 - Two conductors per signal instead of one
@@ -151,7 +151,7 @@ Symmetry is often more effective than shielding because:
 
 - Shielding has gaps (connectors, seams, cable ends) where fields leak in. Symmetry works as long as the two conductors see the same environment, regardless of imperfect shielding
 - Shielding requires a continuous conductive enclosure connected to ground. Symmetry just requires matched conductors
-- Shielding effectiveness degrades with frequency (skin depth, apertures). Good differential balance can maintain high CMRR across a wide bandwidth
+- Shielding effectiveness often degrades at high frequency, because openings, seams, and the shield's connections start to leak. (The metal itself gets better: skin effect keeps the current on the outside.) Good differential balance can maintain high CMRR across a wide bandwidth
 - Shielding adds cost, weight, and cable diameter. A simple twisted pair (no shield) achieves excellent noise rejection through symmetry alone
 
 Cat5e Ethernet cable is unshielded twisted pair — no shield at all — and reliably carries 1 Gbps signals in electrically noisy office environments. The noise rejection comes entirely from the differential signaling and the symmetry of the twisted pair.
@@ -173,7 +173,7 @@ That said, shielding and differential signaling are even more effective in combi
 ## Tips
 
 - **Match trace lengths, impedances, and spacing on differential pairs.** Symmetry is what makes common-mode rejection work — matched routing preserves the balance that rejects noise
-- **Use a true differential probe for differential measurements.** Scope math (Ch1 − Ch2) has poor CMRR because both channels share a ground through the scope chassis. A differential probe takes the difference at the tip, before the ground path matters
+- **Use a true differential probe for differential measurements.** Scope math (Ch1 − Ch2) has poor CMRR because the two channels and probes are never matched exactly in gain, least of all at high frequency. A differential probe takes the difference near the tip, in one matched amplifier
 - **Twisted pair without shielding provides effective noise rejection through symmetry alone.** Adding a shield helps in demanding environments, but the primary rejection mechanism is the differential cancellation, not the shielding
 - **Check that the common-mode voltage stays within the receiver's input range.** Differential receivers reject common-mode noise only up to a specified limit — beyond that, the output saturates or distorts regardless of the differential signal quality
 - **Check pair symmetry by comparing amplitude and timing on the two lines.** Unequal amplitude or skewed timing between the + and − conductors indicates asymmetry that degrades common-mode rejection — often the fastest diagnostic for differential signal integrity problems

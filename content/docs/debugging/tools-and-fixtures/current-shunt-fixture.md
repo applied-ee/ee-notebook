@@ -2,19 +2,19 @@
 title: "Current Shunt Fixture"
 weight: 110
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
-A current shunt is a precision low-value resistor placed in series with a load to measure current. The voltage drop across the shunt is proportional to current (Ohm's law: V = IR), and you measure this voltage with a multimeter or oscilloscope. A dedicated shunt fixture—with connectors, binding posts, and known resistance values—makes current measurement fast and repeatable without modifying the circuit under test.
+A current shunt is a precision low-value resistor placed in series with a load to measure current. The voltage drop across the shunt is proportional to current (Ohm's law: V = IR), and you measure this voltage with a multimeter or oscilloscope. A dedicated shunt fixture—with connectors, binding posts, and known resistance values—makes current measurement fast and repeatable.
 
 ## Why Use a Shunt?
 
-**Non-intrusive inline measurement:** Unlike a clamp meter, a shunt doesn't require the wire to be accessible or separated. Unlike breaking the circuit to insert a meter, a shunt can be permanently or semi-permanently installed.
+**Can stay in place:** A shunt goes in series, so the circuit has to be opened once to fit it, which a clamp meter avoids. After that it can stay installed, and measuring means only connecting to its sense terminals.
 
-**High bandwidth:** Clamp meters and current transformers have frequency limitations. A resistive shunt works from DC to beyond what your oscilloscope can measure. This is essential for observing current waveforms, inrush events, and high-frequency noise.
+**High bandwidth:** Clamp meters and current transformers have frequency limitations. A resistive shunt works from DC up to the point where its own inductance takes over: with 5 nH, that is about 32 MHz for 1Ω, 3 MHz for 0.1Ω, and 0.3 MHz for 0.01Ω. This is essential for observing current waveforms, inrush events, and high-frequency noise.
 
 **Dynamic range:** With appropriate shunt values, you can measure microamps to tens of amps—the same technique scales.
 
@@ -143,7 +143,7 @@ Size the shunt for continuous power handling with margin. Precision shunts often
 ### AC/Pulsed Current Waveforms
 
 1. Insert the shunt in series
-2. Connect oscilloscope to sense terminals
+2. Connect the oscilloscope to the sense terminals. With an ordinary probe, this is only safe if the shunt is in the ground return and the ground clip goes to the circuit-ground side (see Ground loops below)
 3. Set scope vertical scale based on shunt value
 4. Observe current waveform directly
 
@@ -151,7 +151,7 @@ Many oscilloscopes allow custom probe ratios. Set the scope to display amps dire
 
 ### Inrush Current Capture
 
-Shunts respond instantly—no bandwidth limit from the sensing element. Connect scope, trigger on rising edge, and capture inrush events that clamp meters would miss.
+Shunts are fast enough for inrush, which usually lasts microseconds to milliseconds. On faster edges, shunt inductance shows up as false spikes. Connect scope, trigger on rising edge, and capture inrush events that clamp meters would miss.
 
 ### Current Profiling
 
@@ -165,11 +165,11 @@ For battery-powered devices, profile current over time:
 
 **Burden voltage:** The shunt drops voltage. For very low voltage circuits or battery testing, this may affect the result. Use the lowest shunt value that gives measurable voltage.
 
-**Common-mode issues:** When measuring high-side current (shunt on positive rail), the sense voltage rides on top of the supply voltage. Meters handle this fine; oscilloscopes may need differential probes or isolated input.
+**Common-mode issues:** When measuring high-side current (shunt on positive rail), the sense voltage rides on top of the supply voltage. Handheld meters handle this fine within their voltage rating; oscilloscopes need a differential probe or an isolated input.
 
 **Inductance:** Wire-wound shunts have inductance that affects high-frequency response. For fast transients, use non-inductive shunts or account for the inductance.
 
-**Ground loops:** If the shunt is on the ground side and you connect scope ground to both sides, you've shorted the shunt. Either measure high-side, use a differential probe, or use an isolated scope.
+**Ground loops:** If the shunt is on the ground side and you connect scope ground to both sides, you've shorted the shunt. An earthed supply does the same thing with only one clip on the wrong side. Moving the shunt to the high side makes it worse: the scope's ground clip then shorts the supply rail to earth. Use a differential probe or a scope with isolated inputs, and never float an ordinary scope by removing its earth. See [Isolation or Differential]({{< relref "/docs/measurement/safety-high-energy/isolation-differential" >}}).
 
 ## Safety
 
@@ -182,6 +182,6 @@ For battery-powered devices, profile current over time:
 
 - A 0.1Ω/1W shunt handles most bench work from milliamps to a few amps—it's the one to have
 - For quick current checks, a precision resistor and DMM are faster than finding and connecting a clamp meter
-- When debugging switching supplies, the shunt + scope combination shows current waveform shape that you can't get any other way
+- When debugging switching supplies, the shunt + scope combination shows the current waveform shape, which otherwise takes a current probe
 - Label your shunts clearly with their exact value—confusing 0.1Ω with 0.01Ω gives a 10× error in calculated current
 - For battery current profiling, the continuous monitoring capability of a shunt beats spot-checking with a meter

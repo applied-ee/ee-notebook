@@ -3,10 +3,10 @@ title: "Tools & Fixtures for Debugging"
 weight: 45
 bookCollapseSection: true
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Tools & Fixtures for Debugging
@@ -50,15 +50,25 @@ A 10–100 Ω resistor in series with a power rail during first power-up of a ne
 
 - **Limits inrush current** — even if there's a dead short, the resistor caps the current to V/R. A 47 Ω resistor on a 5 V rail limits a hard short to about 100 mA
 - **Provides a current-sense point** — measure the voltage drop across the resistor. Divide by resistance to get current. No need for a current clamp or breaking the circuit for a DMM
-- **Buys time to react** — instead of instant damage, the result is a warm resistor and a sagging rail. Plenty of time to notice and power down
+- **Buys time to react** — instead of instant damage, the result is a hot resistor and a sagging rail. There is time to notice and power down, if the resistor is rated for it
 
 **When to remove it:** Once the board powers up without excessive current draw and basic functions work. The voltage drop across the resistor will sag the rail and may cause brownout resets or unreliable behavior in normal operation.
 
 **When to leave it in:** During repeated power cycles during rework — keep it in until the repair is verified. The annoyance of a slightly sagging rail is nothing compared to burning a second component.
 
-A ¼ W or ½ W resistor is usually fine for initial bring-up. If the circuit needs more current, use a beefier resistor or reduce the resistance — but at that point the "is it shorted?" phase is probably over.
+**Size the resistor for a dead short:** P = V²/R. A small resistor can glow, smoke, or start a fire:
 
-**Dim bulb tester — the same idea at higher power:** For mains-powered equipment (home amplifiers, power supplies, tube gear), wire an incandescent light bulb in series with the AC input. If the circuit is healthy, the bulb glows dimly or not at all — the load draws normally and most of the voltage drops across the circuit. If there's a short, the bulb lights up fully and absorbs the fault current instead of the circuit. A 60–100 W bulb is typical for mains work. For 12 V car amplifiers, a 12 V automotive tail light or headlamp bulb does the same job. Same principle as the series resistor — a filament bulb is just a power resistor that provides a visible indicator for free.
+| Supply | Resistor | Power into a short |
+|--------|----------|--------------------|
+| 3.3 V | 47 Ω | 0.23 W |
+| 5 V | 47 Ω | 0.53 W |
+| 12 V | 47 Ω | 3.1 W |
+| 5 V | 10 Ω | 2.5 W |
+| 12 V | 10 Ω | 14 W |
+
+Pick a rating of at least twice the figure, and keep it off the bench surface. If the circuit needs more current, use a beefier resistor or reduce the resistance — but at that point the "is it shorted?" phase is probably over.
+
+**Dim bulb tester — the same idea at higher power:** For mains-powered equipment (home amplifiers, power supplies, tube gear), wire an incandescent light bulb in series with the AC input. If the circuit is healthy, the bulb glows dimly or not at all — the load draws normally and most of the voltage drops across the circuit. If there's a short, the bulb lights up fully and absorbs the fault current instead of the circuit. A 60–100 W bulb is typical for mains work. For 12 V car amplifiers, a 12 V automotive tail light or headlamp bulb does the same job. Same principle as the series resistor, except that a filament's resistance rises 10 to 15 times as it heats, so it hardly hinders a small load and holds back a large one. It limits fault current but gives no protection from shock: everything on the mains side is still live. See [Dim Bulb Tester]({{< relref "dim-bulb-tester" >}}).
 
 ## Probing Fixtures
 
@@ -112,4 +122,15 @@ The goal is to eliminate the test setup itself as a variable. When the cables, a
 
 The general fixtures above apply to everything. The pages below cover purpose-built test setups for specific device types.
 
+- **[Adjustable Load Bank]({{< relref "adjustable-load-bank" >}})** — Loading power supplies and batteries
 - **[Amplifier Dummy Load]({{< relref "amplifier-dummy-load" >}})** — Building and using a resistive dummy load for amplifier testing
+- **[Breakout and Adapter Cables]({{< relref "breakout-adapter-cables" >}})** — Connecting instruments to circuits
+- **[Capacitor Substitution Box]({{< relref "capacitor-substitution-box" >}})** — Trying capacitor values
+- **[Current Shunt Fixture]({{< relref "current-shunt-fixture" >}})** — Measuring current as a voltage
+- **[Decade Resistance Box]({{< relref "decade-resistance-box" >}})** — Trying resistor values
+- **[Dim Bulb Tester]({{< relref "dim-bulb-tester" >}})** — Limiting fault current in mains equipment
+- **[Isolation Transformer]({{< relref "isolation-transformer" >}})** — Separating equipment from mains earth
+- **[Loopback Plugs]({{< relref "loopback-plugs" >}})** — Testing an interface against itself
+- **[Signal Injector]({{< relref "signal-injector" >}})** — Feeding a test tone into a stage
+- **[Signal Tracer]({{< relref "signal-tracer" >}})** — Listening to a stage
+- **[Variac]({{< relref "variac" >}})** — Adjusting mains voltage

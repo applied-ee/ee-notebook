@@ -2,10 +2,10 @@
 title: "Bench Tooling"
 weight: 5
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Bench Tooling
@@ -24,7 +24,7 @@ The soldering station is the core rework tool. A temperature-controlled iron wit
 
 | Feature | Why it matters |
 |---------|---------------|
-| Temperature control | Consistent tip temperature under load. Uncontrolled irons cool down when touching a large pad and can't recover quickly. Temperature-controlled stations maintain setpoint regardless of thermal demand. |
+| Temperature control | Consistent tip temperature under load. Uncontrolled irons cool down when touching a large pad and can't recover quickly. Temperature-controlled stations hold their setpoint far better, within the limits of their wattage. |
 | Wattage | Higher wattage (60–80W) recovers temperature faster. A 25W iron struggles with ground planes and large pads. |
 | Tip variety | Different jobs need different tips. Chisel tips transfer heat faster; fine conical tips access tight spaces. |
 | ESD safety | The tip should be grounded to avoid ESD damage to sensitive components. Check with a meter. |
@@ -124,7 +124,7 @@ Reflow soldering melts solder paste to attach components. It's how production bo
 
 **Toaster oven / hot plate reflow:** Hobbyist approach for small boards. Works but requires temperature monitoring (thermocouple) and practice. Not recommended for boards with temperature-sensitive components (electrolytic capacitors, connectors, LEDs).
 
-**Lead-free vs leaded:** Lead-free solder melts ~30–40°C higher than leaded. Most commercial boards are lead-free; hobby boards often use leaded for easier rework. Don't mix — lead-free joints reworked with leaded solder have unreliable metallurgy.
+**Lead-free vs leaded:** Lead-free solder melts ~30–40°C higher than leaded. Most commercial boards are lead-free; hobby boards often use leaded for easier rework. Avoid mixing where reliability matters: a small amount of lead (around 2–5%) in a lead-free joint can shorten its fatigue life. For bench repairs, leaded solder on a lead-free joint is common and probably no worse than an ordinary leaded joint. Wick off the old solder first. BGAs are the exception, because the balls and the paste may not mix fully.
 
 ## Handling & Precision Tools
 
@@ -140,7 +140,7 @@ Tweezers are the primary manipulator for SMD work. The cheap ones from variety p
 | **Fine point (curved)** | Bent tips for angled approach | Reaching into assemblies, holding parts during soldering |
 | **Blunt / flat** | Wider tips, more grip | Larger components, through-hole leads |
 | **Reverse action** | Normally closed, squeeze to open | Holding components hands-free during soldering |
-| **Ceramic tip** | Non-conductive, heat-resistant | Working near live circuits, holding during hot air |
+| **Ceramic tip** | Non-conductive, heat-resistant | Holding during hot air, adjusting parts in low-voltage circuits. Not a rated insulated tool, so never for mains |
 
 **Materials:**
 - **Stainless steel:** Standard choice. Get anti-magnetic (non-magnetic stainless) to avoid magnetizing and picking up stray components.
@@ -236,6 +236,9 @@ Dental mirrors work well. Articulated models adjust to different angles. A light
 
 Isopropyl alcohol (IPA) is the standard solvent for flux residue. 90% or higher concentration; 70% has too much water.
 
+> [!WARNING]
+> **IPA is highly flammable.** Its vapor can ignite at 12°C and above, so at room temperature it is always ready to burn. Many aerosol flux removers and contact cleaners are flammable too. Power the equipment off, keep the iron and hot air away, ventilate, and let everything dry before switching anything on.
+
 **Technique:**
 1. Apply IPA to the work area (squeeze bottle, brush, or swab)
 2. Scrub with a stiff brush (ESD-safe brush, acid brush, or dedicated flux brush)
@@ -280,7 +283,7 @@ Conformal coating protects boards from moisture and contamination. It also preve
 | Method | Description | Notes |
 |--------|-------------|-------|
 | **Solvent** | Commercial conformal coating remover dissolves the coating | Match solvent to coating type (acrylic, silicone, urethane). Takes time. |
-| **Thermal** | Soldering iron burns through coating | Works for spot rework. Produces fumes — use fume extraction. |
+| **Thermal** | Soldering iron burns through coating | Last resort. Heating polyurethane coatings gives off isocyanates, which can cause permanent asthma. Identify the coating first; if it is urethane or unknown, use solvent or scrape it instead. A small carbon-filter fan is not enough protection |
 | **Mechanical** | Scrape with a blade | Risk of trace damage. Good for small areas. |
 | **Abrasive** | Pencil eraser, fiberglass scratch pen | Removes coating and some copper. Careful. |
 
@@ -297,26 +300,29 @@ Electrostatic discharge damages sensitive components — MOSFETs, ICs, and anyth
 | Element | Purpose | Notes |
 |---------|---------|-------|
 | **ESD mat** | Provides a grounded, dissipative work surface | Connect to ground through a 1 MΩ resistor (safety). Don't use as a ground reference for circuits. |
-| **Wrist strap** | Keeps you at the same potential as the mat and circuit | Must be connected to ground. Check with a wrist strap tester. |
+| **Wrist strap** | Keeps you at the same potential as the mat and circuit | Must be connected to ground through the cord's built-in resistor, usually 1 MΩ. Check with a wrist strap tester. |
 | **Grounded iron tip** | Prevents ESD from the iron | Most modern stations are grounded. Verify with a meter. |
-| **ESD-safe packaging** | Protects components in storage and transit | Pink poly bags dissipate charge; black conductive bags for higher sensitivity. |
+| **ESD-safe packaging** | Protects components in storage and transit | Pink poly bags only avoid generating charge, so they suit storage at a protected bench. For transit, use metallized shielding bags, which also block a discharge from outside. |
+
+> [!WARNING]
+> **Never wire a wrist strap straight to ground, and never wear one around exposed circuits of 250V or more.** The resistor in the cord limits the current if a hand touches something live. It is typically rated for only 250V. Without it, the strap makes any shock worse.
 
 **Common mistakes:**
 - Wearing a wrist strap connected to nothing (does nothing)
 - Grounding to a different reference than the circuit (can cause discharge when touching)
 - Ignoring ESD for "just a quick fix" (the damage you don't see today shows up as field failures)
 
-**Reality check:** Not every component is ESD-sensitive. Through-hole resistors and power semiconductors are robust. CMOS logic, microcontrollers, and MOSFETs are sensitive. RF front-ends and precision analog can be damaged by very small discharges. When in doubt, handle as sensitive.
+**Reality check:** Not every component is ESD-sensitive. Through-hole resistors and power bipolar transistors are robust. CMOS logic, microcontrollers, and MOSFETs are sensitive, including big power MOSFETs, whose gates can fail at 100–2,000V. RF front-ends and precision analog can be damaged by very small discharges. When in doubt, handle as sensitive.
 
 ### Fume Extraction
 
-Solder fumes contain flux decomposition products, not lead vapor (lead doesn't vaporize at soldering temperatures, though lead solder does create particulate). The fumes are irritating and potentially harmful with prolonged exposure.
+Solder fumes contain flux decomposition products, not lead vapor (lead doesn't vaporize at soldering temperatures, though lead solder does create particulate). The fumes do more than irritate: fume from rosin (colophony) flux is one of the top causes of occupational asthma, and once someone is sensitized, tiny amounts can set it off. Lead gets into the body mostly by swallowing it, so wash hands after soldering and before eating.
 
 **Options:**
 
 | Type | Description | Best for |
 |------|-------------|----------|
-| **Bench-top extractor** | Fan draws fumes through activated carbon filter | Personal protection, occasional soldering |
+| **Bench-top extractor** | Fan draws fumes through activated carbon filter | Occasional soldering. Carbon alone doesn't stop the smoke particles, so choose one with a HEPA filter |
 | **Fume arm** | Articulated duct to overhead or external ventilation | Heavier use, shared bench spaces |
 | **Filtered solder station** | Built-in extraction at the iron tip | Portable, all-in-one solution |
 

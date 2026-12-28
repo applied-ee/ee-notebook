@@ -3,10 +3,10 @@ title: "Magnetics in Practice"
 weight: 32
 bookCollapseSection: true
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # Magnetics in Practice (Inductors & Transformers Beyond the Ideal)

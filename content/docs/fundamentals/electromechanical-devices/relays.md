@@ -2,10 +2,10 @@
 title: "Relays"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Relays
@@ -17,8 +17,8 @@ An electromagnet that closes (or opens) a set of contacts. Apply current to the 
 Solid-state switches (MOSFETs, triacs, SSRs) can do most of what relays do, faster and with no moving parts. But relays have properties that are hard to replicate:
 
 - **True galvanic isolation** — The coil circuit and contact circuit share no electrical connection. No leakage current, no parasitic coupling, no sneak paths. The isolation voltage can be thousands of volts
-- **Near-zero on-resistance** — Metal-to-metal contact. Milliohms, not the tens of milliohms of a power MOSFET. No on-state voltage drop worth mentioning
-- **Bidirectional, any signal type** — DC, AC, audio, RF (with the right relay). No polarity, no minimum holding current, no gate charge. The contacts don't care what's flowing through them
+- **Near-zero on-resistance** — Metal-to-metal contact. Typically milliohms to tens of milliohms, at any voltage rating. Large low-voltage MOSFETs now match or beat that, but high-voltage ones, triacs, and IGBTs don't
+- **Bidirectional, any signal type** — DC, AC, audio, RF (with the right relay). No polarity, no holding current, no gate charge. The one catch is a **minimum load**: power contacts need some current to keep themselves clean, often tens of milliamps or more. For small signals, use a relay with gold contacts
 - **Multi-pole, multi-throw** — A single relay can switch multiple independent circuits simultaneously (DPDT, 4PDT, etc.). Doing this in solid-state requires multiple devices and careful isolation
 
 ## Coil Drive
@@ -30,7 +30,7 @@ The coil is an inductor. Driving it requires understanding inductive loads.
 - **Coil voltage** — The nominal voltage to activate the relay. Common values: 3.3 V, 5 V, 12 V, 24 V, 48 V
 - **Coil resistance** — Determines coil current: I = V / R. A 12 V relay with a 400 Ω coil draws 30 mA
 - **Pick-up voltage** — The minimum voltage to reliably pull in the relay (typically 75% of nominal)
-- **Drop-out voltage** — The voltage at which the relay releases (typically 25-50% of nominal). The gap between pick-up and drop-out provides hysteresis
+- **Drop-out voltage** — The voltage at which the relay releases (often 25-50% of nominal in practice, but many datasheets only guarantee release at about 10%). A small leakage current through the driver can therefore hold a relay in. The gap between pick-up and drop-out provides hysteresis
 
 ### Driving from Microcontrollers
 
@@ -39,11 +39,14 @@ A microcontroller GPIO pin typically can't drive a relay coil directly — the c
 - NPN transistor (or N-channel MOSFET) as a low-side switch
 - Coil connected between the supply rail and the transistor's collector (or drain)
 - Base resistor sized for adequate saturation (for BJT) or gate connected through a resistor for noise immunity (for MOSFET)
-- **Flyback diode across the coil** — absolutely essential
+- **Flyback diode across the coil** — absolutely essential for a DC coil
 
 ### The Flyback Diode
 
 When the transistor turns off, the coil's magnetic field collapses. The inductance tries to maintain current flow (V = L × dI/dt), generating a voltage spike that can reach hundreds of volts from a 12 V coil. This spike destroys transistors.
+
+> [!WARNING]
+> **Never put a flyback diode across an AC coil.** It shorts the supply on every other half-cycle. AC coils use an RC snubber or a varistor instead.
 
 A diode across the coil (cathode to the positive supply side, anode to the transistor side) clamps this spike to one diode drop. Problem solved — but at a cost: the diode slows the relay's release time because the coil current now decays through the diode instead of stopping instantly.
 
@@ -95,19 +98,23 @@ Not actually relays — no mechanical contacts. An optocoupler drives a MOSFET (
 - No contact bounce, no arcing, no mechanical wear
 - Silent operation
 - Higher on-state resistance (milliohms to ohms) — generates heat
-- Leakage current when off (a few mA for triac types) — this can be a problem for low-power loads that stay partially energized
+- Leakage current when off (a few mA for triac types) — this can be a problem for low-power loads that stay partially energized. It also means **the load side is live while the relay is off**
+- Usually fails shorted, so the load stays on
 - No multi-pole capability (one SSR per circuit)
 - Vulnerable to voltage spikes and overcurrent in ways that mechanical contacts aren't (contacts can survive brief overloads; semiconductors die instantly)
 
+> [!WARNING]
+> **No relay is a safe disconnect.** An SSR leaks enough to give a shock while off and usually fails on. Mechanical contacts can weld shut. Before working on the load, disconnect the supply upstream and measure that it is dead.
+
 ## Tips
 
-- Always use a flyback diode on the coil — omitting it is a time bomb
+- Always use a flyback diode on a DC coil — omitting it is a time bomb. AC coils need a snubber or varistor instead
 - Match contact ratings to the actual load type (resistive, inductive, capacitive)
-- Use slow-blow fuses or add snubbers when switching inductive loads
+- Add a snubber (AC) or a flyback diode (DC) at the load when switching inductive loads. A fuse protects the wiring, not the contacts
 
 ## Caveats
 
-- Flyback diode is mandatory — Driving a relay coil without one is a time bomb. It might work for a while. Then the transistor fails, usually at the worst possible time
+- Flyback diode is mandatory for DC coils — Driving one from a transistor without a diode is a time bomb. It might work for a while. Then the transistor fails, usually at the worst possible time
 - Contact welding — Exceeding the contact rating (especially with inductive or capacitive loads) can weld the contacts shut permanently. The relay appears stuck on and cannot be released by de-energizing the coil. The only fix is replacement
 - Coil power consumption — A relay that's energized continuously draws continuous power. A 12 V, 30 mA relay consumes 360 mW. In battery-powered applications, this adds up. Latching relays solve this
 - Mechanical life vs. electrical life — Datasheets list both. Mechanical life (no load) might be 10 million cycles. Electrical life (at rated load) might be 100,000 cycles. The difference is entirely due to contact erosion from arcing

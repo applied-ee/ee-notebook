@@ -2,10 +2,10 @@
 title: "Go & Return Paths"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass. Safety content, checked by calculation and reasoning: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Go & Return Paths
@@ -101,7 +101,7 @@ This is why continuous ground planes work so well at high frequencies: the retur
 
 ## The Loop Area Determines Noise
 
-The signal loop — the area enclosed between the go path and the return path — is an antenna. It radiates energy proportional to the loop area and the frequency squared, and it picks up external noise proportional to the same parameters.
+The signal loop — the area enclosed between the go path and the return path — is an antenna. The field it radiates is proportional to the loop area and the frequency squared. The noise voltage it picks up from a magnetic field is proportional to the loop area and the frequency.
 
 | Smaller loop area | Larger loop area |
 |-------------------|------------------|
@@ -162,6 +162,9 @@ digraph split_ground {
 {{< /graphviz >}}
 
 The right approach for mixed analog/digital designs is usually a continuous ground plane with careful component placement — put the analog section on one side, the digital section on the other, and let the return currents sort themselves out on the unbroken plane. The return current for each signal naturally stays under its own trace and doesn't interfere with other signals, as long as the plane is continuous.
+
+> [!WARNING]
+> **A safety isolation barrier is the exception.** Between mains and low-voltage circuits, the ground plane must stop on each side, with no copper on any layer across the gap. Bridging it with a plane, or with a component not rated for the job, can put mains on the low-voltage side.
 
 ## Tips
 

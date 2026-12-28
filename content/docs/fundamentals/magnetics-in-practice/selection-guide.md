@@ -2,10 +2,10 @@
 title: "Selecting Magnetics by Application"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Selecting Magnetics by Application
@@ -28,7 +28,7 @@ The workhorse of switching power conversion. The inductor stores energy during o
 
 ### What Matters Most
 
-- **Saturation current** — Must exceed the peak inductor current (DC load current + half the ripple current) under worst-case conditions (maximum load, maximum input voltage for boost, minimum input voltage for buck). Temperature derating required — check the saturation current at operating temperature, not at 25°C
+- **Saturation current** — Must exceed the peak inductor current (DC load current + half the ripple current) under worst-case conditions (maximum load, with minimum input voltage for a boost and maximum input voltage for a buck). Temperature derating required — check the saturation current at operating temperature, not at 25°C
 - **DCR** — Directly subtracts from efficiency. At 5 A load, every 10 mΩ of DCR costs 0.25 W. For battery-powered designs, this is critical. For wall-powered designs with generous thermal budget, less so
 - **Inductance at operating DC bias** — The inductance at operating current, not the zero-current value on the datasheet front page. A "10 µH" inductor might deliver 7 µH at rated current. Use the inductance vs. DC bias curve
 - **Core material** — Soft saturation (powdered iron, composite) is more forgiving of transient overloads. Hard saturation (ferrite) is more efficient at high frequency but less tolerant of current spikes
@@ -48,7 +48,7 @@ Used on power inputs and signal lines to attenuate high-frequency noise.
 
 - **Impedance at the noise frequency** — Not the inductance value itself, but the impedance (resistive + reactive) at the frequency to be blocked. A 10 µH inductor has an impedance of about 6 Ω at 100 kHz. If 50 Ω of impedance is needed at that frequency, a larger inductance or a ferrite bead is required
 - **Self-resonant frequency** — Above the SRF, the inductor becomes capacitive and its impedance drops. The useful filtering range is below the SRF. For broadband EMI filtering, multiple stages with different SRFs may be needed
-- **DC bias handling** — Common-mode chokes carry the full load current as DC. If the core saturates from DC bias, the common-mode impedance drops and filtering is lost. Differential-mode filter inductors also carry DC and must avoid saturation
+- **DC bias handling** — In a common-mode choke, the load current flows out through one winding and back through the other, so its flux cancels and doesn't saturate the core. Large common-mode currents or an imbalance between the windings can. Differential-mode filter inductors have no such cancellation: they carry the full load current and must be rated for it
 - **Rated current** — Thermal, not just saturation. EMI components are often in the power path and must handle full load current continuously without overheating
 
 ### What Matters Less
@@ -72,8 +72,7 @@ The "transformer" in a flyback converter is really two coupled inductors sharing
 
 ### What Matters Less
 
-- DCR (significant only in high-current, low-voltage designs)
-- AC resistance (unless operating at very high frequency with significant AC ripple)
+- DCR on its own (significant only in high-current, low-voltage designs). AC resistance is a different matter: both windings carry current in pulses, not smooth DC, so skin and proximity losses are often larger than the DCR loss
 - Shielding (the magnetic field is mostly contained in the core)
 
 ## Audio Output Transformer
@@ -83,7 +82,7 @@ Matches the high-impedance output of a tube amplifier to a low-impedance speaker
 ### What Matters Most
 
 - **Frequency response** — The transformer must pass the audio band (20 Hz to 20 kHz minimum) with minimal rolloff. Low-frequency response is limited by magnetizing inductance (too low = bass rolloff). High-frequency response is limited by leakage inductance and stray capacitance (too high = treble rolloff)
-- **Magnetizing inductance** — Must be high enough that the inductive reactance at the lowest frequency of interest is much greater than the reflected load impedance. For 20 Hz into 8 Ω reflected, the magnetizing inductance needs to be at least several henries
+- **Magnetizing inductance** — Must be high enough that the inductive reactance at the lowest frequency of interest is much greater than the reflected load impedance. A tube stage that wants a 5 kΩ load needs about 40 H just for the reactance to equal the load at 20 Hz (the −3 dB point with a high source impedance), and more for flat bass
 - **Leakage inductance** — Must be low enough that the series impedance at 20 kHz doesn't attenuate the signal. Tight winding coupling (interleaved primaries and secondaries) is essential
 - **Core saturation at low frequency** — Large flux swing at low frequency requires a large core with high B_sat material. This is why audio output transformers are physically large and heavy — the core size is set by the lowest frequency and the maximum power level
 - **DC balance** — Push-pull output stages cancel DC in the core. Single-ended designs pass DC through the primary, biasing the core and reducing available flux swing. Single-ended transformers need gapped cores or cores with high B_sat to accommodate the DC bias
@@ -91,7 +90,7 @@ Matches the high-impedance output of a tube amplifier to a low-impedance speaker
 
 ### What Matters Less
 
-- DCR (contributes to insertion loss and damping factor, but audio transformers have relatively low turns count)
+- DCR, within reason (all those henries take thousands of primary turns, so tens to hundreds of ohms is normal. It adds insertion loss and lowers the damping factor)
 - Efficiency in the power conversion sense (a few percent loss is acceptable for signal quality)
 - Size and weight (audio transformers are expected to be large)
 

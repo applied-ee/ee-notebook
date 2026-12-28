@@ -2,10 +2,10 @@
 title: "Fault Isolation Strategies"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Fault Isolation Strategies
@@ -39,6 +39,8 @@ The most powerful general strategy. Split the signal path in half and determine 
 4. Repeat, halving the search space each time
 
 This is O(log n) debugging — for a 16-stage signal chain, at most 4 measurements are needed to find the faulty stage.
+
+**Two cases break the rule.** A stage after the midpoint can load the signal down, so a bad reading doesn't always mean the fault is upstream: disconnect the second half and measure again. And inside a feedback loop, such as a power amplifier or a switching supply, one fault makes every node look wrong. Treat the whole loop as one block, or break the loop deliberately.
 
 ### Where It Applies
 
@@ -87,6 +89,8 @@ When a node can't be observed passively, force it to a known state and see how t
 | Force a voltage with a bench supply | Does the circuit work with clean, adjustable power? Isolates power supply issues from the rest of the circuit |
 | Replace sensor with fixed voltage | Does the ADC/processor see the right value? Isolates the sensor from the signal chain |
 
+**Before forcing a node, make sure nothing else is driving it.** Tying an active output high or low makes two outputs fight, and one can be damaged. Disconnect the driver, or go through a resistor of about 1 kΩ. Before powering a rail from a bench supply, disconnect the board's own regulator so it isn't back-fed, set the voltage before connecting, and set a current limit.
+
 Forcing a known state turns a "something is wrong somewhere" into a "this specific block does/doesn't work" — it converts a vague symptom into a localized fact.
 
 ## Working Without a Schematic
@@ -98,7 +102,7 @@ Sometimes there's no documentation — or only a partial schematic that covers t
 Power is the skeleton of the board. Everything else hangs off it.
 
 - Find the power input (barrel jack, USB, battery connector, header pins)
-- Follow the input to voltage regulators — look for 3-terminal devices (SOT-223, TO-220, SOT-23-5) near the input, often with chunky capacitors on both sides
+- Follow the input to voltage regulators — look for small power packages (SOT-223, TO-220, SOT-23-5) near the input, often with chunky capacitors on both sides
 - Measure each regulator's output to identify the rails (common: 5 V, 3.3 V, 1.8 V, 1.2 V)
 - Trace where each rail goes. On a 2-layer board, one side is often a ground pour — check with continuity
 - Label the rails on a photo or sketch along the way. Everything downstream depends on knowing which rail feeds which section
@@ -117,7 +121,7 @@ Clocks reveal what the board does and whether the brain is running.
 - Look for crystals and crystal oscillators — silver cans, small 4-pin packages, or 2-pin HC49 packages
 - Read the frequency marking on the crystal (e.g., 8.000 MHz, 12.000, 25.000, 32.768 kHz for RTC)
 - Trace which IC the crystal connects to — that's the processor, FPGA, or communications chip
-- Probe the crystal/oscillator output with a scope. If the clock isn't running, nothing downstream will work. This is one of the highest-value early measurements on an unknown board
+- Probe a buffered clock output or an oscillator module's output with a scope. Avoid the crystal's own pins: an ordinary 10x probe adds 10–15 pF, which can stop a healthy crystal, especially at 32.768 kHz. If the clock isn't running, little downstream will work, though many microcontrollers fall back to an internal oscillator. This is one of the highest-value early measurements on an unknown board
 
 ### Step 4: Find Reset Pin Behavior
 
@@ -133,7 +137,7 @@ A processor held in reset looks dead but isn't broken.
 For figuring out "what connects to what" without a netlist.
 
 - **Visual tracing** — Follow traces on the board surface. A magnifying lamp or USB microscope helps. Traces on the top layer are usually visible; bottom-layer traces may be partially hidden by solder mask
-- **Continuity meter** — Set the DMM to continuity mode. Touch one probe to the pin under investigation, then systematically check candidate destinations (nearby IC pins, connector pins, test points). A beep confirms the connection exists; silence rules it out
+- **Continuity meter** — Remove power and let capacitors discharge. Set the DMM to continuity mode. Touch one probe to the pin under investigation, then systematically check candidate destinations (nearby IC pins, connector pins, test points). Silence rules out a direct connection. A beep usually confirms one, but low-value resistors, inductors, and processor core rails beep too, so check the resistance reading
 - **IC datasheets as cheat sheets** — Once a part number is identified, the datasheet's pinout shows what *should* be connected to each pin. Use continuity to confirm the actual connections match, and to figure out where each net goes on the board
 - **Connector pinouts** — Connectors are the board's external interface. Identifying what each pin carries (power, ground, data, clock) often reveals the board's functional blocks. Standard connectors (USB, JTAG, SPI headers, UART) have known pinouts — check against the standard first
 

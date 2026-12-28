@@ -2,10 +2,10 @@
 title: "Protection & Clamping Devices"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Protection & Clamping Devices
@@ -86,7 +86,7 @@ A **flyback diode** (also called a catch diode or freewheeling diode) across the
 - The diode must handle the steady-state load current (when clamping) and the forward surge current
 - Fast-recovery diodes aren't required at relay switching speeds; standard diodes work fine
 
-The tradeoff: the flyback diode slows the release of the relay or solenoid because the stored energy must dissipate through the diode's forward resistance instead of instantly collapsing. For faster release, a Zener in series with the flyback diode allows a higher clamp voltage (V_Z + V_f) and faster energy dissipation — at the cost of higher voltage stress on the switch.
+The tradeoff: the flyback diode slows the release of the relay or solenoid. The current keeps circulating through the diode, and the stored energy is lost mostly in the coil's own resistance, with only about 0.7 V across the diode to help it along. For faster release, a Zener in series with the flyback diode allows a higher clamp voltage (V_Z + V_f) and faster energy dissipation — at the cost of higher voltage stress on the switch.
 
 ## MOVs (Metal Oxide Varistors)
 
@@ -96,18 +96,24 @@ MOVs differ from TVS diodes:
 
 - **Higher energy absorption** — MOVs can absorb joules, not just millijoules
 - **Slower response** — Nanoseconds vs. picoseconds for TVS
-- **Degradation** — MOV clamping voltage creeps upward with each surge; they wear out
+- **Degradation** — Each large surge damages an MOV a little. Its varistor voltage falls and its leakage rises, until it heats up on normal mains voltage
 - **Higher leakage** — MOV leakage current increases with age and surge history
 
 For repetitive transients or when long-term reliability matters, TVS diodes are preferred. For single high-energy events (lightning), MOVs provide more raw absorption capacity.
+
+> [!WARNING]
+> **A worn or overloaded MOV can overheat and catch fire.** On mains, it needs a fuse upstream and a thermal cutout in contact with it, or a thermally protected MOV that has one built in.
 
 ## Gas Discharge Tubes (GDTs)
 
 GDTs are arc-gap devices that fire (ionize) when voltage exceeds their threshold, creating a low-impedance path. They handle very high surge currents but:
 
 - Fire slowly (microseconds to ionize the gas)
-- Have high arc voltage (60-90 V once conducting)
-- Require the surge current to drop below a holding value before extinguishing
+- Drop to a very low voltage once fully conducting (an arc of roughly 10-30 V, after a brief glow stage at a higher voltage)
+- Require the current to drop below a holding value before extinguishing
+
+> [!WARNING]
+> **Never put a GDT alone across the mains or a DC supply.** The supply can hold the arc on after the surge has passed, and that follow current burns the tube and the wiring. Put a varistor in series, which stops conducting once the surge is over. The only exceptions are GDTs specifically rated to interrupt it.
 
 GDTs are typically used as the first stage of protection, absorbing the bulk of a surge. A TVS behind the GDT handles the faster, lower-energy residual that gets through before the GDT fires.
 
@@ -124,9 +130,9 @@ GDTs are typically used as the first stage of protection, absorbing the bulk of 
 - Consider the protection of both differential and common-mode transients
 
 **AC mains protection:**
-- MOV as primary (high energy capacity)
+- MOV as primary (high energy capacity), with a fuse and thermal protection
 - TVS as secondary (faster, tighter clamping)
-- GDT for extreme surge environments (lightning)
+- GDT for extreme surge environments (lightning), always in series with a varistor when connected to the line
 
 **Inductive load switching:**
 - Flyback diode (standard rectifier is fine)
@@ -145,13 +151,13 @@ GDTs are typically used as the first stage of protection, absorbing the bulk of 
 - **Clamping voltage is not breakdown voltage** — During a surge, the voltage across the TVS is V_C, which is higher than V_BR. Ensure the protected circuit tolerates V_C, not just V_BR
 - **Protection devices have limits** — Exceeding the rated surge energy destroys the protection device (and leaves the circuit unprotected for subsequent surges)
 - **Capacitance affects signal integrity** — Protection on high-speed lines must be low-capacitance; verify the bandwidth impact
-- **MOVs wear out** — Each surge degrades the MOV. For repetitive events, replace MOVs periodically or use TVS instead
+- **MOVs wear out** — Each surge degrades the MOV, and a worn one is a fire risk. For repetitive events, replace MOVs periodically or use TVS instead
 - **Internal IC protection is limited** — Built-in ESD diodes are designed for handling and assembly, not operational transients. External protection is still needed
 
 ## In Practice
 
 - A protection device that runs warm during normal operation is seeing too much leakage — check that the working voltage isn't too close to the actual signal voltage
 - A TVS that fails shorted typically saw a surge beyond its rated energy — increase the rating or add upstream protection (MOV, GDT)
-- A TVS that fails open is often a sign of repetitive lower-energy surges that fatigued the device
+- A TVS that has failed open usually saw a very large pulse, or failed short first and then burned out from the current that followed. It no longer protects anything, and nothing looks wrong in normal operation
 - An input that fails in the field but works on the bench often has inadequate transient protection — the bench doesn't have the same surge environment
 - Inductive load switching that destroys the driver despite a flyback diode may have the diode placed at the wrong location (at the driver instead of across the load)

@@ -2,10 +2,10 @@
 title: "Amplifier Dummy Load"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Amplifier Dummy Load
@@ -58,6 +58,8 @@ At audio frequencies (20 Hz – 20 kHz), a purely resistive load is ideal. Induc
 **Wirewound resistors:** Most high-power resistors are wirewound. Standard wirewound construction is slightly inductive, but the inductance is negligible at audio frequencies. For most amplifier testing, this is fine.
 
 **Non-inductive wirewound:** If you need to test at higher frequencies or want to eliminate any inductance, use non-inductive wirewound resistors (bifilar wound or Ayrton-Perry wound). These cost more but are purely resistive to much higher frequencies.
+
+**Filterless Class D is the exception.** Small Class D chips without an output filter rely on the speaker's inductance to smooth the switching. A bare resistor gives false efficiency figures and can overheat the chip, so follow the datasheet, which usually asks for an inductor in series with the resistor. Measure through a low-pass filter, or the meter reads the switching as well as the audio.
 
 **Reactive loads (advanced):** Real speakers have complex impedance — resistive at some frequencies, inductive at others, with resonant peaks. Some amplifier test standards specify a reactive dummy load that mimics this behavior. For repair verification and basic testing, a resistive load is sufficient.
 
@@ -130,20 +132,20 @@ Purpose-built audio dummy loads are available from test equipment suppliers. Com
 
 ### The Halogen Bulb Trick
 
-A halogen bulb (car headlight, work light) works as a rough dummy load in a pinch. A 55 W H7 bulb presents roughly 2–3 Ω when hot.
+A halogen bulb (car headlight, work light) works as a rough dummy load in a pinch. A 55 W H7 bulb presents roughly 3 Ω when hot, but only about 0.3 Ω when cold. That is close to a short at switch-on, and it can trip or damage an amplifier.
 
 **Limitations:**
 - Resistance changes dramatically with temperature (cold filament is much lower resistance)
 - Not suitable for accurate measurements
 - Provides a visual power indicator (brightness)
 
-Use only for quick smoke tests when a proper load isn't available.
+Use only for quick smoke tests when a proper load isn't available, on an amplifier with short-circuit protection, and bring the volume up slowly from zero.
 
 ## Using the Dummy Load
 
 ### Measuring Output Power
 
-1. Connect scope or True RMS DMM across the load
+1. Connect a True RMS DMM or scope across the load. On a bridged or BTL output (most car amplifiers and Class D chips), neither terminal is ground, so an earthed scope clip shorts half the output stage. Use a differential probe, or two channels and CH1 − CH2 with both clips on circuit ground
 2. Drive the amplifier with a sine wave at the frequency of interest (typically 1 kHz)
 3. Read the RMS voltage (V_rms) across the load
 4. Calculate: **Power = V_rms² / R_load**
@@ -180,9 +182,10 @@ For multi-channel amplifiers (stereo, 4-channel, etc.), load all channels being 
 - Thermal behavior differs under full load vs. single-channel
 - Channel crosstalk and power supply sag only appear with realistic loading
 
-**Bridged mode:** Bridging combines two channels to drive one load at higher voltage. The load sees doubled voltage, so power is roughly 4× per-channel power into double the impedance.
+**Bridged mode:** Bridging combines two channels to drive one load at higher voltage. The load sees doubled voltage, so power is roughly 4× the single-channel power into the same impedance, or 2× into double the impedance.
 
-- If each channel is rated 100 W into 4 Ω, bridged mode delivers roughly 400 W into 8 Ω
+- If each channel is rated 100 W into 4 Ω, bridged mode delivers roughly 200 W into 8 Ω. Each channel then sees half the load, 4 Ω, which is what it is rated for
+- 400 W would need a 4 Ω load, and each channel would see 2 Ω. Only amplifiers rated for 2 Ω per channel can do that
 - The dummy load must be rated accordingly
 
 ## Safety

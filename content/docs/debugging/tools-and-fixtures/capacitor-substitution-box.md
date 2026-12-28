@@ -2,10 +2,10 @@
 title: "Capacitor Substitution Box"
 weight: 120
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 A capacitor substitution box provides selectable precision capacitance using rotary switches, similar to a decade resistance box but for capacitors. Dial in a value from picofarads to microfarads and substitute for a suspect capacitor, tune a filter, or experiment with time constants. Like its resistor counterpart, a capacitor substitution box speeds up troubleshooting and design by eliminating the search through parts bins.
@@ -26,7 +26,7 @@ A capacitor substitution box provides selectable precision capacitance using rot
 
 A capacitor substitution box contains multiple precision capacitors connected to selector switches. The switches may be:
 
-**Decade-style:** Each switch selects 0–9 times a base value (1pF, 10pF, 100pF, 1nF, etc.). Total capacitance is the sum of all switch positions. A 4-decade box might cover 10pF to 11.11µF in 10pF steps.
+**Decade-style:** Each switch selects 0–9 times a base value (1pF, 10pF, 100pF, 1nF, etc.). Total capacitance is the sum of all switch positions. A 4-decade box starting at 10pF reaches only about 0.1µF; covering 10pF to 11µF in 10pF steps takes six decades.
 
 **Discrete value:** Individual switches or buttons select specific standard values (100pF, 220pF, 470pF, 1nF, etc.). Values combine in parallel when multiple switches are on.
 
@@ -67,11 +67,13 @@ Avoid boxes with cheap ceramic capacitors—their values drift with voltage and 
 
 1. **Power off the circuit**
 2. **Disconnect or lift one lead** of the suspect capacitor
-3. **Connect the substitution box** in parallel with the remaining lead and the disconnected trace
+3. **Connect the substitution box** in place of the capacitor, across the two points it was connected to. The suspect part must stay out of circuit, or the two values add
 4. **Set the box to the nominal capacitor value**
 5. **Power on and test**
 6. **If the circuit works correctly,** the original capacitor was suspect
 7. **If the problem persists,** the capacitor wasn't the issue
+
+**Change values with the power off where you can.** The box's capacitors keep their charge, so switching one onto a live node causes a current surge, and its terminals can stay live after the circuit is off. Low-voltage timing and filter circuits usually tolerate switching while running.
 
 ### Finding the Optimal Value
 

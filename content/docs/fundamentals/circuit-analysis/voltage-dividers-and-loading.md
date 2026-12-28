@@ -2,10 +2,10 @@
 title: "Voltage Dividers & Loading"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Voltage Dividers & Loading
@@ -42,7 +42,7 @@ The loaded output is always lower than the unloaded output (assuming a resistive
 
 ### The Rule of Thumb
 
-The load should be at least 10× the divider's output impedance (R1 || R2, or approximately R2 if R2 << R1 isn't true, the Thévenin output resistance is R1 || R2) for the loading error to be under about 10%.
+The load should be at least 10× the divider's output impedance (R1 || R2, which is approximately R2 when R2 is much smaller than R1) for the loading error to be under about 10%.
 
 For less than 1% error, the load should be at least 100× the source impedance.
 
@@ -102,7 +102,7 @@ Voltage dividers aren't limited to resistors. Capacitive and inductive dividers 
 ## Caveats
 
 - The unloaded voltage divider equation is almost never the whole story — Any real circuit connected to the output is a load. Even a 10 MΩ oscilloscope probe loads a high-impedance divider
-- Divider impedance and noise — Higher impedance = more thermal noise (V_noise = √(4kTRB)). In precision or low-noise circuits, this sets a practical lower limit on bandwidth or an upper limit on impedance
+- Divider impedance and noise — Higher impedance = more thermal noise (V_noise = √(4kTRB)). In precision or low-noise circuits, this sets a practical upper limit on bandwidth, on impedance, or on both
 - Voltage dividers waste power — The current through R1 and R2 is wasted as heat. In battery-powered designs, use the highest impedance the load allows, or replace the divider with a switched/regulated solution
 - Don't use voltage dividers as power supplies — A voltage divider can set a voltage, but it can't regulate it. Any load variation changes the output. For stable supply voltages, use a regulator
 - Potentiometers are variable voltage dividers — A pot is R1 and R2 in one package with an adjustable tap. All the loading analysis applies — the pot's output impedance varies with the wiper position (maximum at the midpoint)

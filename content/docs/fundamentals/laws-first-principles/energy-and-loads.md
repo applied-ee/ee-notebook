@@ -1,6 +1,11 @@
 ---
 title: "Energy, Fields & Loads"
 weight: 5
+review:
+  status: in-progress
+  method: []
+  notes: "Model-led first pass. Safety content, checked by reasoning only: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Energy, Fields & Loads
@@ -94,7 +99,7 @@ For the quantitative relationship between voltage, current, and power in differe
 - **Start with the energy path** — before analyzing a circuit in detail, trace where energy enters, where it's stored, and where it leaves. This gives you the big picture before diving into specific voltages and currents.
 - **Classify the load first** — knowing whether a load is resistive, reactive, nonlinear, or active tells you what the source must provide and which measurements will be meaningful. It's the single most useful thing to establish early.
 - **Return path as a first-class concern** — when debugging, give the return path as much attention as the forward path. Many "mystery" failures trace back to an inadequate or unintended return.
-- **Use heat as a diagnostic** — unexpected warmth localizes unintended energy conversion. An IR thermometer or even a finger check narrows the search faster than voltage measurements in many cases.
+- **Use heat as a diagnostic** — unexpected warmth localizes unintended energy conversion. An IR thermometer or thermal camera narrows the search faster than voltage measurements in many cases. A finger is only for low-voltage circuits: in mains equipment, heatsinks and transformer cores can be live. See [Can I Probe This Safely?]({{< relref "/docs/measurement/safety-high-energy/can-i-probe-safely" >}}).
 
 ## Caveats
 

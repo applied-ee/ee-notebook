@@ -2,10 +2,10 @@
 title: "Series & Parallel Analysis"
 weight: 10
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Series & Parallel Analysis
@@ -61,7 +61,7 @@ Most circuits aren't purely series or purely parallel. The approach:
 3. Repeat until simplification is no longer possible
 4. Apply KVL/KCL to whatever remains
 
-Some networks (bridges, T-networks, pi-networks) can't be fully reduced by series/parallel alone. These require node or loop analysis, or delta-wye transformations.
+Some networks (bridges, bridged-T networks, or a T or pi seen as a three-terminal block) can't be fully reduced by series/parallel alone. These require node or loop analysis, or delta-wye transformations.
 
 ## Tips
 

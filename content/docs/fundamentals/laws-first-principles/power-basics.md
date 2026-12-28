@@ -2,10 +2,10 @@
 title: "Power Basics"
 weight: 25
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Power Basics
@@ -38,9 +38,9 @@ Straightforward: P = V × I, constant over time. A 12 V supply delivering 500 mA
 
 In AC circuits with reactive components, voltage and current aren't in phase. This creates three power concepts:
 
-- **Real power (P, watts)** — The power actually dissipated as heat. This is what the utility bills for and what heats things up
+- **Real power (P, watts)** — The power actually delivered, on average: turned into heat, mechanical work, light, or sound. This is what the utility bills for
 - **Reactive power (Q, VAR)** — Power that sloshes back and forth between source and reactive elements. No net energy transfer, but it still causes current to flow
-- **Apparent power (S, VA)** — V_rms × I_rms. The product of what the voltmeter and ammeter read. S² = P² + Q²
+- **Apparent power (S, VA)** — V_rms × I_rms. The product of what the voltmeter and ammeter read. For sine waves, S² = P² + Q². Rectifiers and switching supplies draw current in pulses, and those harmonics add a third term, so S comes out larger than P and Q alone suggest
 
 **Power factor** = P / S. A purely resistive load has PF = 1. A purely reactive load has PF = 0.
 

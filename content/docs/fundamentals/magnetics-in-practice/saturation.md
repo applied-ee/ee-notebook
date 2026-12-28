@@ -2,10 +2,10 @@
 title: "Saturation in Practice"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Saturation in Practice
@@ -18,7 +18,7 @@ A magnetic core stores energy by aligning magnetic domains in the core material.
 
 At that point, the permeability of the core drops toward the permeability of air. Since inductance is proportional to permeability, the inductance drops dramatically. For a ferrite core, this can be a 90%+ drop over a narrow current range.
 
-The key relationship is B = (L × I) / (N × A_e), where B is flux density, N is turns count, and A_e is the effective core cross-section. Saturation occurs when B reaches the material's B_sat — typically 300–500 mT for ferrites and 1.0–1.5 T for powdered iron and laminated steel.
+The key relationship is B = (L × I) / (N × A_e), where B is flux density, N is turns count, and A_e is the effective core cross-section. Saturation occurs when B reaches the material's B_sat — typically 300–500 mT for ferrites about 1.0–1.5 T for powdered iron, and 1.6–2.2 T for laminated transformer steel.
 
 ## Why It's Current-Dependent
 
