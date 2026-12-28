@@ -2,10 +2,10 @@
 title: "Timing, Latency & Determinism"
 weight: 70
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Timing, Latency & Determinism
@@ -28,13 +28,13 @@ The combined effect: measured GPIO toggle latency on a stock Raspberry Pi 4 show
 
 ## PREEMPT_RT
 
-The PREEMPT_RT patch set is the most significant software improvement available for Linux real-time performance. It transforms the kernel from a throughput-optimized system into one that can provide bounded worst-case latency.
+PREEMPT_RT, for years a separate patch set, is the most significant software improvement available for Linux real-time performance. It transforms the kernel from a throughput-optimized system into one that can provide bounded worst-case latency.
 
 The key change is making nearly all kernel code preemptible. Stock kernels have non-preemptible regions (spinlock-held sections) that can block high-priority threads. PREEMPT_RT converts most spinlocks to sleeping mutexes with priority inheritance, and converts most interrupt handlers to schedulable kernel threads. A high-priority real-time thread can preempt nearly anything.
 
 The practical result is substantial. On a Raspberry Pi 4, worst-case latency under heavy load drops from 1-2 milliseconds (stock kernel) to under 80 microseconds (PREEMPT_RT) — a 10-20x improvement. The cost: slight throughput reduction from additional context switches, and not all drivers are RT-safe.
 
-PREEMPT_RT has been progressively merged into mainline Linux, and most core patches are in the 6.x kernel series. Yocto and Buildroot both support building PREEMPT_RT kernels. See [RTOS Fundamentals]({{< relref "/docs/embedded/real-time-concepts/rtos-fundamentals" >}}) for how dedicated real-time operating systems compare.
+PREEMPT_RT was merged into mainline Linux piece by piece, and since version 6.12 it can be enabled without any patches on x86, arm64 and RISC-V. Vendor kernels for SBCs are often older and still need the patch set. Yocto and Buildroot both support building PREEMPT_RT kernels. See [RTOS Fundamentals]({{< relref "/docs/embedded/real-time-concepts/rtos-fundamentals" >}}) for how dedicated real-time operating systems compare.
 
 ## When to Offload: Co-Processors and Bare Metal
 
@@ -42,7 +42,7 @@ When even PREEMPT_RT is not fast enough, the answer is to stop fighting Linux an
 
 Even simple hardware bypass helps. Many SoC peripherals operate autonomously once configured — a hardware timer generates PWM, an SPI controller clocks out a buffer via DMA, an ADC samples on a timer trigger and fills a DMA buffer — all with zero software jitter. This is the easiest form of "real-time on Linux" and it is underutilized.
 
-For tasks requiring deterministic code execution, dedicated co-processors are the answer. The TI PRU on BeagleBone boards provides 200 MHz RISC cores with single-cycle I/O — no caches, no MMU, no pipeline hazards. Cortex-M companion cores on hybrid SoCs (STM32MP1's M4, i.MX 8M's M4/M7) operate exactly like standalone MCUs, with Linux on the A-cores handling networking, filesystems, and UI while the M-core handles hard real-time tasks.
+For tasks requiring deterministic code execution, dedicated co-processors are the answer. The TI PRU on BeagleBone boards provides 200 MHz RISC cores with single-cycle I/O — no caches, no MMU, and fixed timing as long as the code stays within the PRU's own registers, pins and memory. Cortex-M companion cores on hybrid SoCs (STM32MP1's M4, i.MX 8M's M4/M7) operate exactly like standalone MCUs, with Linux on the A-cores handling networking, filesystems, and UI while the M-core handles hard real-time tasks.
 
 A rough decision framework: for anything requiring better than ~100 microseconds worst-case response, use PREEMPT_RT. For better than ~20 microseconds, use a co-processor or dedicated MCU. For sub-microsecond determinism, bare-metal MCU code or a specialized peripheral like the PRU.
 

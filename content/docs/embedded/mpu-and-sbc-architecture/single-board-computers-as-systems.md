@@ -2,10 +2,10 @@
 title: "Single-Board Computers as Systems"
 weight: 90
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Single-Board Computers as Systems
@@ -22,7 +22,7 @@ A point that is easy to underestimate: how much of the SBC's behavior depends on
 
 ## The Raspberry Pi Ecosystem
 
-The Raspberry Pi dominates the SBC landscape. The progression from the BCM2835 (Pi 1/Zero) through the BCM2711 (Pi 4: quad Cortex-A72, 1-8 GB) to the BCM2712 (Pi 5: quad Cortex-A76, 4-8 GB) tracks a decade of capability growth while keeping the board dimensions and connector layout roughly stable.
+The Raspberry Pi dominates the SBC landscape. The progression from the BCM2835 (Pi 1/Zero) through the BCM2711 (Pi 4: quad Cortex-A72, 1-8 GB) to the BCM2712 (Pi 5: quad Cortex-A76, 1-16 GB) tracks a decade of capability growth while keeping the board dimensions and connector layout roughly stable.
 
 Raspberry Pi OS (Debian-based) is well-maintained, and the ecosystem's real strength is software support: kernel patches upstreamed, extensive documentation, deep community troubleshooting resources. The 40-pin GPIO header has become a de facto standard that other manufacturers copy, and the HAT specification allows add-on boards to auto-configure via EEPROM-stored device tree overlays.
 
@@ -30,11 +30,11 @@ One important distinction: the Raspberry Pi Pico (RP2040) is not an SBC. It is a
 
 ## BeagleBone and PRU Co-Processors
 
-The BeagleBone family takes a different approach. The BeagleBone Black uses TI's AM335x SoC — a single Cortex-A8 that is slower than any recent Pi — but the SoC includes two PRU (Programmable Real-time Unit) cores. These are 200 MHz 32-bit RISC processors with deterministic, single-cycle execution: one instruction per 5-nanosecond clock cycle, guaranteed. No caches, no pipeline stalls.
+The BeagleBone family takes a different approach. The BeagleBone Black uses TI's AM335x SoC — a single Cortex-A8 that is slower than any recent Pi — but the SoC includes two PRU (Programmable Real-time Unit) cores. These are 200 MHz 32-bit RISC processors with deterministic execution: register instructions and accesses to the PRU's own I/O pins take one 5-nanosecond clock cycle, with no caches and no branch prediction. Memory reads take longer, and reads from outside the PRU subsystem vary with what the rest of the chip is doing.
 
 The PRUs share memory with the A8, enabling hard real-time I/O (nanosecond-precision GPIO toggling, protocol bitbanging) while Linux runs normally on the A8. This bridges the gap that PREEMPT_RT cannot fully close. See [Timing, Latency & Determinism]({{< relref "timing-latency-and-determinism" >}}) for how this compares to other approaches.
 
-The BeagleBone's weakness is community size and documentation density. TI's reference manuals are thorough but dense, and the PRU programming model has a steep learning curve. But once it works, the deterministic timing is something no Pi can offer.
+The BeagleBone's weakness is community size and documentation density. TI's reference manuals are thorough but dense, and the PRU programming model has a steep learning curve. But once it works, the deterministic timing is something the Linux cores of a Pi cannot offer. (The Pi 5's I/O chip does include PIO state machines, which handle simple fixed-timing protocols but are far less capable than a PRU.)
 
 ## Other Platforms Worth Knowing
 
