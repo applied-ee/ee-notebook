@@ -2,10 +2,10 @@
 title: "Partitioning Analog, Digital, Power & RF"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Partitioning Analog, Digital, Power & RF
@@ -53,9 +53,9 @@ Power circuits handle high currents and generate magnetic fields:
 
 RF circuits are the prima donnas — demanding and unforgiving:
 
-- **Impedance control is essential.** A 50-ohm transmission line that varies by 10% creates reflections that degrade signal quality. RF traces need controlled stackups and consistent geometry.
+- **Impedance control is essential.** Every deviation from 50 ohms creates a reflection. A 10% error gives a return loss of about 26 dB, which is good enough for most designs, but an uncontrolled trace can be off by a factor of two. RF traces need controlled stackups and consistent geometry.
 - **Shielding may be required.** RF circuits both radiate and are susceptible. Shield cans, guard traces, and ground plane isolation are common partitioning techniques.
-- **Placement is dictated by physics.** The antenna, matching network, and RF front-end must be co-located with minimal trace length. Routing a 2.4 GHz signal across the board will not work.
+- **Placement is dictated by physics.** The antenna, matching network, and RF front-end must be co-located with minimal trace length. A 2.4 GHz signal can cross the board on a 50-ohm line over solid ground, but it loses power and picks up noise along the way.
 - **Ground plane continuity under RF traces.** Any gap or slot in the ground plane under an RF trace creates an impedance discontinuity and increases radiation.
 
 ## Physical Partitioning Strategies

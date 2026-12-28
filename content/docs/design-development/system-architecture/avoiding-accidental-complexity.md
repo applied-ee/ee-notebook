@@ -2,10 +2,10 @@
 title: "Avoiding Accidental Complexity"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Avoiding Accidental Complexity
@@ -65,7 +65,7 @@ Premature optimization in hardware takes several forms:
 
 - **Optimizing power consumption before knowing the power budget.** Spending weeks on sleep mode current optimization when the battery has 10x the capacity needed for the application.
 - **Optimizing BOM cost before knowing the production volume.** Spending design time to save $0.50 per board when only five units will be built.
-- **Optimizing signal integrity before measuring it.** Adding termination resistors, impedance-controlled traces, and matched-length routing on a 1 MHz SPI bus that would work fine with standard routing.
+- **Optimizing signal integrity before measuring it.** Adding termination resistors, impedance-controlled traces, and matched-length routing on a 1 MHz SPI bus that runs a few centimeters and would work fine with standard routing. (Edge rate matters more than clock rate here: a fast driver on a long trace or cable can ring at any clock speed.)
 - **Optimizing thermal design before measuring temperatures.** Adding heatsinks and thermal vias to a design that dissipates 200 mW and will never overheat.
 
 Optimization adds complexity — matched terminations, controlled impedances, thermal management, sleep mode firmware — and complexity has costs. Optimizing before measuring risks adding complexity to solve a problem that doesn't exist.
