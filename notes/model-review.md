@@ -58,7 +58,7 @@ Then report errors per page by severity and section, and **stop for a decision**
 
 ### After the Pilot
 
-**Decided on 2026-12-28:** continue at full depth, starting with Measurement & Test.
+**Decided on 2026-12-28:** continue at full depth, starting with Measurement & Test. The engineer's approval of safety content waits until the whole review is finished.
 
 This follows the vetting plan's order, except that Audio & Signal moves up, because the amplifier book depends on it.
 
@@ -132,10 +132,10 @@ Run on 2026-12-28, after the pilot. Safety & High Energy was done in the pilot a
 
 | Subsection | Pages checked | Unsafe | Wrong | Misleading | Imprecise | Per page |
 |---------|---------------|--------|-------|------------|-----------|----------|
-| Guides | 8 | 6 | 4 | 11 | 3 | 3.0 |
+| Guides | 8 | 6 | 5 | 11 | 3 | 3.1 |
 | Magnetics | 1 | 2 | 2 | 4 | 1 | 9.0 |
 | Tools & Fixtures | 11 | 6 | 11 | 11 | 3 | 2.8 |
-| **Total** | **20** | **14** | **17** | **26** | **7** | **3.2** |
+| **Total** | **20** | **14** | **18** | **26** | **7** | **3.2** |
 
 Run on 2026-12-28. The three fixture pages checked in the pilot are not repeated. 19 of the 20 pages had at least one finding.
 
@@ -355,6 +355,7 @@ Every change, old text and new, with the reason and a box to tick:
 | 2026-12-28 | *Fault Isolation* | Probe the crystal with a scope; no clock means nothing works | An ordinary probe can stop the crystal, and many chips run from an internal oscillator. Already right on *Clock Frequency* | [ST AN2867](https://www.st.com/resource/en/application_note/an2867-guidelines-for-oscillator-design-on-stm8afals-and-stm32-mcusmpus-stmicroelectronics.pdf): probe of 1 pF or less | Misleading | Fixed |
 | 2026-12-28 | *Fault Isolation* | A continuity beep confirms the connection | Low-value resistors, inductors and core rails beep too. The page also never says to remove power first | Reasoning | Misleading | Fixed |
 | 2026-12-28 | *Fault Isolation* | SOT-23-5 and SOT-223 are 3-terminal devices | Five and four terminals | Package drawings | Imprecise | Fixed |
+| 2026-12-28 | *Post-Mortems* | An AMS1117 needs 0.1–0.5 Ω of output capacitor ESR | The datasheet gives no such range. The owner confirmed that the example is invented, so it now uses an LM1117, which needs at least 10 µF and 0.3–22 Ω | [TI LM1117](https://www.ti.com/lit/ds/symlink/lm1117.pdf) | Wrong | Fixed |
 | 2026-12-28 | *Post-Mortems* | A bad output capacitor "always" shows as a low voltage | Oscillation can also read high, or look normal on a DMM | Reasoning | Wrong | Fixed |
 | 2026-12-28 | *Rework & Repair* | Starts desoldering without removing power | Omits disconnecting mains and batteries, and discharging capacitors | Reasoning | Unsafe | Fixed |
 | 2026-12-28 | *Rework & Repair* | Glue a lifted pad with super glue, then solder it | Loctite 401 keeps about a third of its strength at 140 °C, and soldering is far hotter. The accepted repair uses epoxy or a dry film adhesive. Said twice | [Loctite 401](https://datasheets.tdx.henkel.com/LOCTITE-401-en_GL.pdf); [IPC-7721 methods](https://iconnect007.com/article/110151/pcb-pad-repair-techniques/110154/smt) | Wrong | Fixed |
@@ -439,7 +440,6 @@ Added by the Measurement & Test session:
 
 Added by the Debugging session:
 
-- **AMS1117 example** (*Post-Mortems*) — the example gives an ESR limit of 0.1–0.5 Ω. The AMS1117 datasheet asks for 22 µF tantalum and states no ESR range; TI's LM1117 allows 0.3–22 Ω, so 15 Ω would pass. If this is a real repair, the notes should stay as they were written. **Question for the owner.**
 - **Bare ferrite reads low on an IR thermometer** (*Diagnosing Magnetics*) — ferrite is a dark ceramic, so its emissivity may be high. No source opened.
 - **Gigabit loopback plugs** (*Loopback Plugs*) — four-pair plugs are sold, so "doesn't work the same way" may be too strong. No wiring diagram opened.
 - **Solid-state amplifiers that are unsafe unloaded** (*Amplifier Dummy Load*) — no example found.
