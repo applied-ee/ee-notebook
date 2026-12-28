@@ -2,10 +2,10 @@
 title: "Latency & Throughput"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Latency & Throughput
@@ -16,7 +16,7 @@ Latency is the time between when a signal enters a system and when the correspon
 
 Every stage in a signal chain adds latency. The total is the sum:
 
-**Analog latency** — Propagation through analog circuits is nearly instantaneous (nanoseconds to microseconds). Analog filters add group delay, which is frequency-dependent: a 4th-order Bessel filter at 20 kHz adds roughly 30 µs. Analog latency is negligible for audio but matters in high-speed control loops.
+**Analog latency** — Propagation through analog circuits is nearly instantaneous (nanoseconds to microseconds). Analog filters add group delay, which is frequency-dependent: a 4th-order Bessel filter at 20 kHz adds roughly 17 µs. Analog latency is negligible for audio but matters in high-speed control loops.
 
 **Conversion latency** — ADCs and DACs introduce delay:
 - SAR ADC: ~1-10 µs per conversion (nearly negligible)

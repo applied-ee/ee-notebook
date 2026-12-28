@@ -2,10 +2,10 @@
 title: "Multistage Signal Chains"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Multistage Signal Chains
@@ -29,11 +29,11 @@ A signal flow diagram maps the path from source to destination, showing each pro
 | Stage | Gain | Signal Level | Noise Floor | Headroom |
 |-------|------|-------------|-------------|----------|
 | Mic output | — | -50 dBu | -120 dBu | N/A |
-| Preamp (40 dB) | +40 dB | -10 dBu | -80 dBu (ref input) | ~14 dB to clip |
+| Preamp (40 dB) | +40 dB | -10 dBu | -80 dBu | ~14 dB to clip |
 | Anti-alias filter | 0 dB | -10 dBu | -78 dBu | ~14 dB |
 | ADC (0 dBu = -12 dBFS) | — | -22 dBFS | -118 dBFS (noise) | 22 dB |
 
-The limiting stage here is the preamp — it has only 14 dB of headroom, while the ADC has 22 dB. A loud source could clip the preamp while the ADC still has margin.
+The -118 dBFS is the ADC's own noise. The noise arriving from the filter is -78 dBu, or -90 dBFS, so the converter adds almost nothing. The limiting stage here is the preamp — it has only 14 dB of headroom, while the ADC has 22 dB. A loud source could clip the preamp while the ADC still has margin.
 
 ## Noise Accumulation: Friis for Signal Chains
 
@@ -70,7 +70,7 @@ When a signal chain doesn't perform as expected, work through it systematically:
 **Divide and conquer:** Split the chain in half. Test each half independently. The half that misbehaves contains the problem — repeat recursively.
 
 **Common system-level problems:**
-- **Ground loops** — Current flowing through shared ground paths creates voltage offsets and hum. Look for 50/60 Hz and harmonics. Break the loop with isolation or star grounding
+- **Ground loops** — Current flowing through shared ground paths creates voltage offsets and hum. Look for 50/60 Hz and harmonics. Break the loop in the *signal* connection, with an audio transformer or a balanced link, or use star grounding inside the equipment. **Never disconnect the mains safety earth.** See [Is There a Ground Loop?]({{< relref "/docs/measurement/noise-interference-grounding/ground-loop" >}})
 - **Power supply coupling** — Stages sharing a power supply can modulate each other. A power amplifier's current draw modulating a preamp's supply rail causes cross-contamination. Use separate regulators or adequate decoupling
 - **Crosstalk** — Signal from one channel couples into another through capacitive or inductive proximity, shared grounds, or multiplexer leakage. Layout and shielding are the primary defenses
 
@@ -94,13 +94,13 @@ Every chain has a limiting stage. Designing a signal chain means identifying whi
 
 - **Specifications don't compose simply** — A chain of stages each with 0.01% THD doesn't produce 0.01% THD overall. Distortion products from one stage can be amplified, filtered, or intermodulate with distortion from other stages. Total distortion must be measured end-to-end
 - **The best stage is irrelevant** — A signal chain with one excellent stage and one mediocre stage performs like the mediocre stage. Upgrading the already-excellent stage produces no improvement. Identify and fix the bottleneck
-- **AC coupling creates cumulative low-frequency rolloff** — Each AC coupling stage (series capacitor) adds a high-pass pole. Three stages each with -3 dB at 10 Hz produce a combined -3 dB at about 17 Hz and steeper rolloff below. Account for all coupling stages in the frequency response
+- **AC coupling creates cumulative low-frequency rolloff** — Each AC coupling stage (series capacitor) adds a high-pass pole. Three stages each with -3 dB at 10 Hz produce a combined -3 dB at about 20 Hz and steeper rolloff below. Account for all coupling stages in the frequency response
 - **Thermal gradients cause drift** — In precision signal chains, temperature differences between stages cause offset drift. Matched component temperatures and thermal isolation from heat sources (regulators, power stages) matter for DC and low-frequency accuracy
 - **Test equipment can be the weakest link** — If the oscilloscope or analyzer has worse noise, bandwidth, or distortion than the circuit under test, the measurement reflects the instrument, not the circuit. Always verify that the test equipment exceeds the DUT's specifications
 
 ## In Practice
 
-- Hum at 50/60 Hz (and harmonics) indicates a ground loop — find where the loop closes
+- Hum at 50/60 Hz (and harmonics) often indicates a ground loop — find where the loop closes. Hum mostly at 100/120 Hz points to supply ripple instead, and hum that changes when a cable or circuit is moved is magnetic or electric pickup
 - Distortion that varies with signal level suggests a stage running out of headroom
 - Bandwidth that's narrower than any single stage's spec indicates cumulative rolloff or loading effects
 - Noise that increases when a stage is bypassed indicates the bypassed stage was providing gain that masked downstream noise
