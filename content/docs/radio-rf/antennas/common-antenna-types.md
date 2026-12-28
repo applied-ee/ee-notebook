@@ -2,10 +2,10 @@
 title: "Common Antenna Types"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Common Antenna Types
@@ -80,7 +80,7 @@ For compact products, the choice between wire antennas, PCB trace antennas, and 
 | Full-wave loop | 3.4 | 5-10% | ~0.32 lambda diameter | ~100-120 ohms | Linear | HF, limited space |
 | Patch/microstrip | 5-7 | 1-5% | ~0.5 lambda x 0.5 lambda | ~50-300 ohms (feed-dependent) | Linear or circular | GPS, WiFi, IoT |
 | Yagi-Uda (3 el.) | 7-8 | 2-5% | ~0.5 lambda boom | ~20-50 ohms | Linear | Directional comm, amateur |
-| Helical (axial) | 10-15 | 15-25% | ~0.32 lambda diameter | ~140 ohms | Circular | Satellite, space comm |
+| Helical (axial) | 10-15 | ~50% | ~0.32 lambda diameter | ~140 ohms | Circular | Satellite, space comm |
 | Chip antenna | -3 to 2 | 2-8% | << lambda | Varies (matched) | Linear | IoT, compact products |
 | PCB trace (IFA) | 0-3 | 3-8% | < 0.25 lambda | ~50 ohms (designed) | Linear | WiFi, Bluetooth, IoT |
 

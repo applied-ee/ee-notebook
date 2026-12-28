@@ -2,10 +2,10 @@
 title: "Polarization & Orientation"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Polarization & Orientation
@@ -85,7 +85,7 @@ This is actually one reason why circular polarization is less advantageous indoo
 
 **Ground reflections.** A signal bouncing off the ground changes polarization. Horizontal polarization reflects with a phase reversal at low angles (which can cancel the direct path signal near the ground). Vertical polarization reflects without reversal at angles above the Brewster angle. These effects influence propagation and are why VHF/UHF broadcast antennas use specific polarizations depending on terrain and coverage goals.
 
-**Faraday rotation.** Radio waves passing through the ionosphere experience Faraday rotation — the polarization plane rotates due to the Earth's magnetic field and ionospheric electron density. At HF frequencies, this rotation can be many complete turns, making the received polarization essentially random. This is why HF communication systems typically use circular polarization or accept the 3 dB statistical average loss from using linear.
+**Faraday rotation.** Radio waves passing through the ionosphere experience Faraday rotation — the polarization plane rotates due to the Earth's magnetic field and ionospheric electron density. At HF frequencies, this rotation can be many complete turns, making the received polarization essentially random. Most HF systems use linear antennas anyway and accept the fading and the average loss of about 3 dB. Circular polarization is mainly used on satellite links below a few GHz, where the same rotation happens.
 
 ## Orientation Effects on Signal Strength
 

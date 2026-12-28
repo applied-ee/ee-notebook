@@ -2,10 +2,10 @@
 title: "Radiation Resistance & Efficiency"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Radiation Resistance & Efficiency
@@ -36,7 +36,7 @@ For small loops, it's even more extreme: radiation resistance goes as the fourth
 
 Everything that isn't radiation resistance is loss resistance (R_loss) — power dissipated as heat in the antenna system:
 
-- **Conductor loss**: resistance of the wire, trace, or radiating element itself. For copper wire at RF, skin effect concentrates current at the surface, increasing effective resistance. A 1 mm diameter copper wire has about 0.08 ohms per meter at DC, but about 0.26 ohms per meter at 100 MHz due to skin effect.
+- **Conductor loss**: resistance of the wire, trace, or radiating element itself. For copper wire at RF, skin effect concentrates current at the surface, increasing effective resistance. A 1 mm diameter copper wire has about 0.02 ohms per meter at DC, but about 0.8 ohms per meter at 100 MHz due to skin effect.
 - **Ground system loss**: for monopole antennas, current returns through the ground plane or radial system. Imperfect ground connections have resistance.
 - **Loading component loss**: if the antenna uses loading coils (to make an electrically short antenna resonant), the coil's winding resistance adds to R_loss. A loading coil for an HF mobile antenna might have Q of 200, contributing several ohms of loss resistance.
 - **Dielectric loss**: in PCB antennas and patch antennas, the substrate material (FR4, Rogers, etc.) absorbs some energy. FR4 has a loss tangent of about 0.02 at 1 GHz; Rogers 4003 is about 0.0027.
@@ -59,10 +59,10 @@ This is usually expressed in percent or in dB (eta_dB = 10 * log10(eta)).
 | Half-wave dipole, copper wire | 73 ohms | ~1.5 ohms | 98% | -0.1 dB |
 | Quarter-wave monopole, good ground | 36 ohms | ~2 ohms | 95% | -0.2 dB |
 | 1/4-wave mobile whip, lossy ground | 36 ohms | ~15 ohms | 71% | -1.5 dB |
-| 1/10-wave loaded monopole (HF mobile) | ~2 ohms | ~8 ohms | 20% | -7 dB |
+| 1/10-wave loaded monopole (HF mobile) | ~4 ohms | ~16 ohms | 20% | -7 dB |
 | Chip antenna (2.4 GHz, typical) | ~5 ohms | ~15 ohms | 25% | -6 dB |
 | Small loop (1/20 wavelength) | ~0.05 ohms | ~0.5 ohms | 9% | -10.5 dB |
-| Electrically tiny antenna (1/50 wave) | ~0.005 ohms | ~1 ohm | 0.5% | -23 dB |
+| Electrically tiny antenna (1/50 wave) | ~0.08 ohms | ~16 ohms (mostly the loading coil) | 0.5% | -23 dB |
 
 The pattern is unmistakable: as antennas get smaller relative to the wavelength, efficiency drops dramatically. A full-size dipole is over 95% efficient. A 1/10-wave loaded antenna might be 20% efficient. A tiny 1/50-wave antenna is essentially a dummy load that happens to radiate a little.
 
@@ -79,11 +79,11 @@ This means:
 
 Practical implications:
 
-| ka (antenna size in wavelengths) | Minimum Q | Max fractional bandwidth | Character |
+| ka (2*pi * radius / wavelength) | Minimum Q | Max fractional bandwidth | Character |
 |---|---|---|---|
 | 1.0 (large antenna) | ~2 | ~50% | No significant constraint |
-| 0.5 | ~5 | ~20% | Moderate constraint |
-| 0.3 | ~15 | ~7% | Noticeable limitation |
+| 0.5 | ~10 | ~10% | Moderate constraint |
+| 0.3 | ~40 | ~2.5% | Noticeable limitation |
 | 0.1 | ~1000 | ~0.1% | Severe — very narrowband |
 | 0.05 | ~8000 | ~0.01% | Essentially single-frequency |
 
@@ -124,7 +124,7 @@ For hobby purposes, the Wheeler cap method with a tin can is surprisingly practi
 - **Loading coils reduce efficiency** -- a coil-loaded mobile antenna is physically compact, but the coil's loss resistance adds to R_loss and reduces efficiency; higher-Q coils (air-core, silver-plated wire) help, but the efficiency hit is inherent to the approach
 - **Antenna efficiency and system efficiency are different** -- the antenna might be 80% efficient, but if the matching network has 1 dB loss and the cable has 2 dB loss, the system efficiency from transmitter to radiated power is only about 40%
 - **The Chu-Harrington limit applies to all antennas, including "revolutionary" ones** -- if a startup claims to have broken the size-bandwidth-efficiency tradeoff, it has not; it may have made a clever engineering tradeoff within the limits, but the physics has not changed
-- **Ground system losses are often the dominant loss** -- for HF vertical antennas, improving the ground radial system often helps more than improving the antenna element itself; going from 4 radials to 32 radials can improve efficiency by 3-6 dB
+- **Ground system losses are often the dominant loss** -- for HF vertical antennas, improving the ground radial system often helps more than improving the antenna element itself; going from 4 radials to 32 radials can improve efficiency by 3 dB or more on a short vertical with a few ohms of radiation resistance, and by about 1 dB on a full quarter-wave
 - **FR4 substrate loss matters at GHz frequencies** -- a 2.4 GHz PCB antenna on FR4 (loss tangent ~0.02) might lose 1-2 dB in the substrate alone; low-loss substrates like Rogers or Isola make a measurable difference for efficiency-critical designs
 
 ## In Practice

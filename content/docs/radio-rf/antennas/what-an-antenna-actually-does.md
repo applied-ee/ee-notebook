@@ -2,10 +2,10 @@
 title: "What an Antenna Actually Does"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # What an Antenna Actually Does
@@ -96,7 +96,7 @@ At higher frequencies, lambda is smaller, so the effective aperture for the same
 - **Radiation patterns are idealized** -- published patterns assume free space or specific ground conditions; real installations always have distorted patterns from ground reflections, nearby structures, and feedline radiation
 - **Radiation resistance is not a real resistor** -- it cannot be measured with an ohmmeter; it is the real part of the antenna impedance that accounts for radiated power, extracted from impedance measurements or calculated from field theory
 - **dBi vs dBd catches people constantly** -- an antenna spec that says "8 dB gain" is ambiguous; 8 dBi is a modest antenna, while 8 dBd is the same as 10.15 dBi -- a high-gain antenna; manufacturers sometimes use the larger number without specifying the reference
-- **Effective aperture is larger than physical size for low-frequency antennas** -- a half-wave dipole at 7 MHz (40m band) has an effective aperture of about 218 m^2, yet the wire is only 20 m long; the fields extend well beyond the physical conductor
+- **Effective aperture is larger than physical size for low-frequency antennas** -- a half-wave dipole at 7 MHz (40m band) has an effective aperture of about 240 m^2, yet the wire is only 20 m long; the fields extend well beyond the physical conductor
 - **Reciprocity does not mean symmetry in a system** -- the antenna is reciprocal, but the transmitter and receiver are not; a system may perform differently in each direction due to power levels, noise figures, and sensitivity, even though the antenna behaves identically
 
 ## In Practice
