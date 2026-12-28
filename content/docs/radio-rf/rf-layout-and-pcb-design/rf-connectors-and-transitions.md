@@ -97,7 +97,7 @@ Key principles:
 
 The cable connecting two connectors is as important as the connectors themselves:
 
-**Loss.** Cable loss is specified in dB per meter or dB per foot at a given frequency. Loss increases with frequency (roughly proportional to the square root of frequency). At 2.4 GHz, a cheap RG-174 cable loses about 1.1 dB/m. A better RG-316 loses about 0.9 dB/m. A quality cable like LMR-240 loses about 0.35 dB/m.
+**Loss.** Cable loss is specified in dB per meter or dB per foot at a given frequency. Loss increases with frequency (roughly proportional to the square root of frequency). At 2.4 GHz, a cheap RG-174 cable loses about 1.6 dB/m. A better RG-316 loses about 0.9 dB/m. A quality cable like LMR-240 loses about 0.35 dB/m.
 
 **Phase stability.** Flexing a cable changes its electrical length slightly, which changes the phase. For phase-sensitive measurements, use phase-stable cables (often semi-rigid or conformable) that maintain consistent phase when moved.
 
@@ -105,7 +105,7 @@ The cable connecting two connectors is as important as the connectors themselves
 
 | Cable Type | Diameter | Loss at 2.4 GHz (dB/m) | Flexibility | Use Case |
 |-----------|----------|------------------------|-------------|----------|
-| RG-174 | 2.8 mm | 1.1 | Very flexible | Short jumpers, low power |
+| RG-174 | 2.8 mm | 1.6 | Very flexible | Short jumpers, low power |
 | RG-316 | 2.5 mm | 0.9 | Flexible | Test leads, internal wiring |
 | RG-58 | 5.0 mm | 0.6 | Moderate | General purpose |
 | LMR-240 | 6.1 mm | 0.35 | Moderate | Antenna runs |

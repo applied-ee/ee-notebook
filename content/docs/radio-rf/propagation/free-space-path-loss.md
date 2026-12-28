@@ -2,10 +2,10 @@
 title: "Free-Space Path Loss"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Free-Space Path Loss
@@ -101,13 +101,13 @@ The difference between WiFi's -82 dBm and LoRa's -137 dBm is 55 dB — a factor 
 - **FSPL is the best case, never the real case** — Real environments add reflection loss, absorption, diffraction, and multipath fading on top of free-space spreading; use FSPL as a baseline and add margin for everything else
 - **The frequency term is not atmospheric absorption** — Higher FSPL at higher frequencies comes from the shrinking effective aperture of an isotropic antenna, not from the air absorbing more; atmospheric effects are separate and additional
 - **Antenna gain compensates path loss, but narrows coverage** — A 15 dBi antenna adds 15 dB to the link budget, but it concentrates the signal into a narrow beam; if the receiver moves out of that beam, the link fails; gain is not free — it comes from directionality
-- **Cable loss eats the link budget before the signal leaves** — A 3-meter run of RG-174 at 2.4 GHz loses about 3 dB; that is half the transmit power gone before it reaches the antenna; use low-loss cable or mount the radio close to the antenna
+- **Cable loss eats the link budget before the signal leaves** — A 3-meter run of RG-174 at 2.4 GHz loses about 5 dB (scaled from 32 dB per 100 ft at 1 GHz); that is about two-thirds of the transmit power gone before it reaches the antenna; use low-loss cable or mount the radio close to the antenna
 - **dBm and dBi are not the same thing** — dBm is absolute power referenced to 1 milliwatt; dBi is antenna gain referenced to an isotropic radiator; mixing them up in a link budget produces nonsense; keep units straight
 - **Link budgets assume clear line of sight** — If there is no direct line of sight between antennas, the actual loss can be 20-40 dB worse than FSPL; always check whether the path is actually clear, including Fresnel zone clearance (see [Antenna Height & Placement Effects]({{< relref "/docs/radio-rf/propagation/antenna-height-and-placement" >}}))
 
 ## In Practice
 
-- A WiFi link reading -75 dBm at 10 meters with clear line of sight is already 15 dB below what FSPL alone predicts — the gap reveals how much loss the local environment is adding
+- A WiFi link reading -75 dBm at 10 meters with clear line of sight is about 40 dB below what FSPL alone predicts for the link budget above (-35 dBm) — the gap reveals how much loss the local environment is adding
 - When a short-range wireless module (Bluetooth, Zigbee) loses connectivity at distances well within its rated range, computing the FSPL at the operating frequency helps distinguish between a propagation problem and a hardware fault
 - Measuring received signal strength at several known distances and comparing against the 6 dB-per-doubling rule reveals whether the environment is behaving like free space or adding substantial extra loss
 - A sudden 3 dB drop in link budget on an otherwise stable bench setup often points to a bad cable or connector rather than a propagation issue — FSPL does not change, so the loss is local

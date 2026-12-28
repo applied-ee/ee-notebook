@@ -2,10 +2,10 @@
 title: "RF Capacitors & Inductors"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. SRF table recalculated; needs checking against manufacturer tools. Open: inductor Q and multilayer SRF."
+  date: "2026-12-28"
 ---
 
 # RF Capacitors & Inductors
@@ -16,13 +16,13 @@ A capacitor is not always a capacitor, and an inductor is not always an inductor
 
 The quality factor (Q) measures how well a reactive component stores energy versus how much it dissipates per cycle:
 
-**Q = (Energy stored per cycle) / (Energy dissipated per cycle)**
+**Q = 2 * pi * (Peak energy stored) / (Energy dissipated per cycle)**
 
 For a capacitor: **Q = 1 / (2 * pi * f * C * ESR)**
 
 For an inductor: **Q = 2 * pi * f * L / R_series**
 
-Higher Q means lower loss. A Q of 100 means the component dissipates 1% of its stored energy per cycle. A Q of 10 means 10% loss per cycle.
+Higher Q means lower loss. A Q of 100 means the component dissipates about 6% of its stored energy per cycle (2 * pi / 100). A Q of 10 means roughly half is lost per cycle.
 
 Why Q matters at RF:
 
@@ -72,14 +72,16 @@ Smaller packages have shorter internal connections, which means lower parasitic 
 
 **Capacitors — approximate SRF:**
 
-| Package | 1 pF | 10 pF | 100 pF | 1 nF | 10 nF | 100 nF |
-|---------|------|-------|--------|------|-------|--------|
-| 0201 | >15 GHz | >8 GHz | 3-5 GHz | 1.5-2.5 GHz | 0.5-1 GHz | 200-400 MHz |
-| 0402 | >10 GHz | 5-8 GHz | 2-4 GHz | 0.8-1.5 GHz | 300-600 MHz | 100-250 MHz |
-| 0603 | 8-12 GHz | 3-6 GHz | 1-3 GHz | 0.5-1 GHz | 150-400 MHz | 50-150 MHz |
-| 0805 | 5-8 GHz | 2-4 GHz | 0.5-2 GHz | 200-600 MHz | 80-200 MHz | 30-80 MHz |
+| Package | Assumed ESL | 1 pF | 10 pF | 100 pF | 1 nF | 10 nF | 100 nF |
+|---------|-------------|------|-------|--------|------|-------|--------|
+| 0201 | 0.2-0.4 nH | 8-11 GHz | 2.5-3.6 GHz | 0.8-1.1 GHz | 250-360 MHz | 80-110 MHz | 25-36 MHz |
+| 0402 | 0.3-0.8 nH | 6-9 GHz | 1.8-2.9 GHz | 560-920 MHz | 180-290 MHz | 56-92 MHz | 18-29 MHz |
+| 0603 | 0.5-0.9 nH | 5-7 GHz | 1.7-2.3 GHz | 530-710 MHz | 170-230 MHz | 53-71 MHz | 17-23 MHz |
+| 0805 | 0.6-1.05 nH | 5-6.5 GHz | 1.6-2.1 GHz | 490-650 MHz | 160-210 MHz | 49-65 MHz | 16-21 MHz |
 
-These values are approximate and vary by manufacturer. Always check the specific part's impedance vs. frequency plot from the datasheet or manufacturer's simulation tool (Murata SimSurfing, TDK SEAT, etc.).
+I calculated these from SRF = 1 / (2 * pi * sqrt(ESL * C)). AVX [measured](https://kyocera-avx.com/docs/techinfo/CeramicCapacitors/parasitc.pdf) 0.87 nH for 0603 and 1.05 nH for 0805 with a 100 nF part. The lower ends and the smaller packages are my estimates. Capacitance matters far more than package size, and pads and vias add inductance that lowers the in-circuit figure further.
+
+These values vary by manufacturer. Always check the specific part's impedance vs. frequency plot from the datasheet or manufacturer's simulation tool (Murata SimSurfing, TDK SEAT, etc.).
 
 ## Parasitic Models
 
@@ -116,7 +118,7 @@ Above approximately 5-10 GHz, discrete inductors become impractical (SRF too low
 ## Tips
 
 - Always verify component behavior at the actual operating frequency using manufacturer impedance simulation tools (Murata SimSurfing, TDK SEAT, Coilcraft design tools) rather than relying on nominal values
-- Select the smallest practical package size to maximize SRF headroom — an 0402 part generally doubles the usable frequency range compared to an 0805
+- Select the smallest practical package size to maximize SRF headroom — an 0402 part raises SRF by very roughly 15-40% compared to an 0805
 - Use C0G/NP0 dielectric for any capacitor in a tuning, matching, or filter application; reserve X7R and X5R for bypass and decoupling only
 - Check inductor Q at the actual operating frequency, not just the peak Q listed in the headline specifications
 
@@ -125,7 +127,7 @@ Above approximately 5-10 GHz, discrete inductors become impractical (SRF too low
 - **A "100 nF" capacitor is not 100 nF at RF** — The impedance vs. frequency curve, not the marked capacitance value, determines what the component does at the operating frequency. Use manufacturer impedance tools to verify behavior
 - **Voltage coefficient makes X7R capacitors unpredictable for tuning** — A 10 nF X7R capacitor across a 3.3V rail might effectively be 6 nF. For anything that depends on precise capacitance (filters, matching), use C0G
 - **Inductor Q varies dramatically with frequency** — A wirewound inductor might have Q of 50 at 100 MHz but Q of 10 at 900 MHz. Check Q at the actual operating frequency, not the peak Q
-- **Package size limits SRF, which limits usable frequency** — An 0805 100 pF capacitor might self-resonate at 800 MHz. The same value in 0402 resonates at 2 GHz. Moving to a smaller package buys higher usable frequency
+- **Package size limits SRF, which limits usable frequency** — An 0805 100 pF capacitor might self-resonate around 550 MHz, and the same value in 0402 around 700 MHz. A smaller package helps, but a smaller value helps more
 - **Component placement orientation affects parasitic coupling** — Two 0402 capacitors placed parallel and close together couple more than the same two placed perpendicular. Orient components to minimize coupling in sensitive circuits
 - **Manufacturer simulation tools are more reliable than generic models** — Murata SimSurfing, TDK SEAT, and Coilcraft design tools use measured S-parameter data for each specific part number. Generic parasitic estimates are much less accurate
 

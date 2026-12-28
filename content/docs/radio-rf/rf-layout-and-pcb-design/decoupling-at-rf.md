@@ -19,24 +19,24 @@ Every real capacitor has parasitic series inductance from its internal structure
 | Capacitor Value | Package | Typical SRF | Impedance at SRF |
 |----------------|---------|-------------|-------------------|
 | 10 uF | 0805 | 1-3 MHz | 5-20 mohm |
-| 1 uF | 0402 | 15-30 MHz | 10-50 mohm |
-| 100 nF | 0402 | 80-200 MHz | 10-30 mohm |
-| 10 nF | 0402 | 200-500 MHz | 20-50 mohm |
-| 1 nF | 0402 | 500 MHz - 1.2 GHz | 30-80 mohm |
-| 100 pF | 0402 | 1-3 GHz | 50-150 mohm |
-| 10 pF | 0402 | 3-8 GHz | 100-300 mohm |
+| 1 uF | 0402 | 5-9 MHz | 10-50 mohm |
+| 100 nF | 0402 | 18-29 MHz | 10-30 mohm |
+| 10 nF | 0402 | 56-92 MHz | 20-50 mohm |
+| 1 nF | 0402 | 180-290 MHz | 30-80 mohm |
+| 100 pF | 0402 | 560-920 MHz | 50-150 mohm |
+| 10 pF | 0402 | 1.8-2.9 GHz | 100-300 mohm |
 
 The SRF is approximately:
 
 **f_SRF = 1 / (2 * pi * sqrt(L_ESL * C))**
 
-Smaller packages have lower ESL and therefore higher SRF for the same capacitance value. This is why 0402 and 0201 components dominate in GHz-frequency designs. A 100 nF capacitor in an 0805 package might self-resonate at 30 MHz, while the same value in 0402 resonates around 150 MHz.
+Smaller packages have lower ESL and therefore higher SRF for the same capacitance value. This is why 0402 and 0201 components dominate in GHz-frequency designs. A 100 nF capacitor in an 0805 package might self-resonate around 16 MHz, while the same value in 0402 resonates around 20-30 MHz.
 
 ## The Parallel Resonance Problem
 
 A common instinct is to place multiple capacitor values in parallel — say 10 uF, 100 nF, and 100 pF — to "cover all frequencies." Each capacitor provides low impedance near its SRF. But between any two capacitors, a parallel resonance forms where the inductive behavior of the lower-frequency cap resonates with the capacitive behavior of the higher-frequency cap. At this resonance, the parallel combination has a high impedance — an anti-resonance peak.
 
-For example, a 100 nF cap (SRF at 150 MHz, inductive above) in parallel with a 100 pF cap (SRF at 2 GHz, capacitive below) creates a parallel resonance somewhere around 400-600 MHz. At that frequency, the combined impedance can be 10-100 times higher than either capacitor alone.
+For example, a 100 nF cap (SRF around 22 MHz, inductive above) in parallel with a 100 pF cap (SRF around 700 MHz, capacitive below) creates a parallel resonance somewhere around 400-600 MHz. At that frequency, the combined impedance can be 10-100 times higher than either capacitor alone.
 
 This does not mean multiple values should be avoided — it means the combined impedance across frequency must be analyzed, not just assumed to improve with more values. Simulation tools like SPICE can model the combined impedance of multiple bypass capacitors including their ESL and ESR.
 
@@ -83,7 +83,7 @@ A ferrite bead in series with the power supply, followed by a bypass capacitor t
 ## Designing a Decoupling Strategy
 
 1. **Identify the frequency range** — What frequencies need to be decoupled? For a 2.4 GHz radio IC, the target is low impedance from DC to at least 3-5 GHz.
-2. **Choose capacitor values based on SRF** — Select values whose SRFs cover the critical frequency bands. For 2.4 GHz, reasonable choices include 10 nF (SRF around 400 MHz) and 1 pF (SRF around 6 GHz), plus a bulk 1 uF for low-frequency bypassing.
+2. **Choose capacitor values based on SRF** — Select values whose SRFs cover the critical frequency bands. For 2.4 GHz, reasonable choices include 10 nF (SRF around 70 MHz) and 10 pF (SRF around 2.4 GHz), plus a bulk 1 uF for low-frequency bypassing.
 3. **Simulate the combined impedance** — Use SPICE or an impedance calculator to plot the total impedance of the parallel combination, including ESL and ESR for each cap, plus via and trace inductance.
 4. **Minimize trace and via inductance** — Place caps as close to the pin as possible, use multiple vias, and consider blind/buried vias for the lowest inductance.
 5. **Add ferrite beads if needed** — For isolating noisy power sections or preventing conducted emissions.
@@ -97,7 +97,7 @@ A ferrite bead in series with the power supply, followed by a bypass capacitor t
 
 ## Caveats
 
-- **A capacitor above its SRF is an inductor** — Placing a 100 nF cap for "high-frequency decoupling" does nothing at 1 GHz because it self-resonated at 150 MHz and is inductive above that; always check the SRF for the chosen package
+- **A capacitor above its SRF is an inductor** — Placing a 100 nF cap for "high-frequency decoupling" does nothing at 1 GHz because it self-resonated around 20-30 MHz and is inductive above that; always check the SRF for the chosen package
 - **More capacitor values can make things worse** — Parallel resonances between capacitor values create impedance peaks; simulate before adding values
 - **Trace length to the bypass cap matters more than cap value at GHz** — A perfect capacitor at the end of a 10 mm trace is worse than a mediocre capacitor at 1 mm; minimize the loop area first
 - **Ferrite beads saturate with DC current** — A 600-ohm ferrite bead rated for 200 mA might drop to 100-ohm impedance at 500 mA; always check the saturation curve
