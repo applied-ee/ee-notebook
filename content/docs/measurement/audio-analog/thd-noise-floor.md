@@ -2,10 +2,10 @@
 title: "What's the THD / Noise Floor?"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # What's the THD / Noise Floor?
@@ -72,6 +72,7 @@ Apply a full-scale sine wave (maximum level before clipping) and measure output 
 
 - Most bench scopes can reliably measure THD down to about -50 to -60 dB (0.1–0.3%) — below that, the scope's distortion dominates
 - FFT windowing matters — flat-top for amplitude accuracy, Hann for frequency resolution
+- **Power amplifiers need a dummy load and a ground check** — full-scale sine waves can burn out a speaker, so use a load resistor rated for the power. On a bridge-tied (BTL) output, common in Class D and car amplifiers, neither speaker terminal is ground: an earthed scope clip on either one can short half the output stage. Use a differential probe, or two channels and CH1 − CH2 with both clips on circuit ground
 - Make sure the scope input isn't clipping — a clipped input adds harmonics from the scope, not the circuit
 - Measurement bandwidth directly affects noise reading — wider bandwidth captures more noise
 - The scope's own input noise may be comparable to the circuit's noise — check scope noise floor first

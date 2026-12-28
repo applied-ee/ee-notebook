@@ -2,10 +2,10 @@
 title: "Where in the Chain Does It Go Wrong?"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Where in the Chain Does It Go Wrong?
@@ -35,7 +35,7 @@ This reveals each stage's transfer function in isolation — gain, frequency res
 
 With the circuit powered but no input signal (or with a known DC input), measure DC voltages at key nodes: supply pins of each active device, bias points (transistor base/gate, op-amp inputs), and output DC levels. Compare to schematic expected values or datasheet typical operating conditions.
 
-A stage with wrong DC bias voltages won't process signals correctly — fix the bias first. A transistor with 0V on its collector is saturated or has no power — it can't amplify. An op-amp with both inputs at the same voltage as the negative rail has lost its positive supply.
+A stage with wrong DC bias voltages won't process signals correctly — fix the bias first. A transistor with 0V on its collector is saturated or has no power — it can't amplify. An op-amp whose inputs differ by more than a few millivolts while its output sits at a rail isn't controlling its loop: check its supply pins, then the feedback path.
 
 ## Tips
 
@@ -49,6 +49,7 @@ A stage with wrong DC bias voltages won't process signals correctly — fix the 
 - AC-coupled stages need time to settle when first probed — wait for the DC blocking capacitor to charge before judging the waveform
 - Feedback paths mean a fault in a later stage can manifest as wrong behavior in an earlier stage — if something doesn't make sense, consider whether downstream loading or feedback is pulling the earlier stage off its expected operating point
 - Some stages (oscillators, PLLs) don't have an "input" in the signal-chain sense — these need to be checked for correct operation independently
+- Inject through a DC-blocking capacitor rated above the stage's DC voltage — otherwise the generator's 50 Ω output pulls the bias point away, and the stage's DC can damage the generator
 - Match the injected signal to what the stage expects — don't inject 1Vpp into a stage that normally sees 10 mV, which would overdrive it
 - DC bias is necessary but not sufficient — a stage can have correct DC bias and still not pass the signal (open coupling capacitor, bad feedback component, oscillation eating up headroom)
 

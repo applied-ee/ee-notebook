@@ -2,10 +2,10 @@
 title: "Is the Signal Present at This Node?"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Is the Signal Present at This Node?
@@ -32,7 +32,10 @@ The reading is RMS voltage — useful for rough amplitude comparison between nod
 
 ## Audio Signal Tracing
 
-For tracing audio signals through an audio chain without a scope, connect a small speaker or headphone through a DC-blocking capacitor (~1–10 µF) to avoid DC current through the speaker. Touch the probe to each stage: input jack, preamp output, tone control, power amp input. Listening reveals exactly where in the chain the signal stops, plus qualitative assessment of distortion, hum, and noise — the ear is remarkably good at detecting these.
+For tracing audio signals through an audio chain without a scope, use a small battery-powered amplifier and speaker, fed through a DC-blocking capacitor (~100 nF) and a series resistor (10–100 kΩ). A bare speaker won't do: 8 Ω shorts out a preamp stage, and 10 µF into 8 Ω passes nothing below about 2 kHz. [Signal Tracer]({{< relref "/docs/debugging/tools-and-fixtures/signal-tracer" >}}) covers building one. Touch the probe to each stage: input jack, preamp output, tone control, power amp input. Listening reveals exactly where in the chain the signal stops, plus qualitative assessment of distortion, hum, and noise — the ear is remarkably good at detecting these.
+
+> [!WARNING]
+> **The blocking capacitor is all that stands between the circuit and the listener.** Valve stages carry hundreds of volts, and some radios and amplifiers have a chassis connected directly to mains. Use a capacitor rated well above the highest voltage in the equipment, never trace a mains-connected circuit this way, and use a speaker instead of headphones, because the thump on contact can be very loud.
 
 ## Tips
 
@@ -42,7 +45,7 @@ For tracing audio signals through an audio chain without a scope, connect a smal
 
 ## Caveats
 
-- DMM AC mode has limited bandwidth (typically a few hundred Hz to 100 kHz for average-responding meters, up to ~1 MHz for true RMS). Signals above the meter's bandwidth read low or zero — a 10 MHz clock reads nothing on most DMMs
+- DMM AC mode has limited bandwidth (often about 1 kHz for basic handhelds, 20–100 kHz for better true RMS models). Signals above the meter's bandwidth read low or zero — a 10 MHz clock reads nothing on most DMMs
 - DMM shows RMS, which doesn't reveal waveshape — a 1V RMS sine wave and a 1V RMS square wave look identical on the meter
 - AC-coupled DMM measurement misses the DC component — useful for ripple checks but misleading when expecting full signal level
 - Always use a DC-blocking capacitor when probing with a speaker — many circuit nodes have a DC bias that could damage a speaker or headphone, or cause a loud pop

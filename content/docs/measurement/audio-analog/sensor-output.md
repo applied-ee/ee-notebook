@@ -2,10 +2,10 @@
 title: "Is This Sensor Outputting the Expected Voltage/Current?"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is This Sensor Outputting the Expected Voltage/Current?
@@ -19,7 +19,7 @@ Analog sensor interfaces — thermocouples, strain gauges, photodiodes, micropho
 | Potentiometer | Ratiometric DC | 0V to Vref, proportional to position | Rotate and check for smooth voltage change |
 | Thermistor (in divider) | DC voltage | Depends on divider and temperature | Measure at known temperature, compare to calculated |
 | LM35 / TMP36 | DC voltage | 10 mV/°C (LM35), 10 mV/°C + 500 mV offset (TMP36) | At 25°C: LM35 = 250 mV, TMP36 = 750 mV |
-| Phototransistor | DC voltage | Varies with light intensity | Cover = near 0V; shine light = increased voltage |
+| Phototransistor | DC voltage | Varies with light intensity | Load resistor at the emitter: covered = near 0V, light raises it. Pull-up at the collector: covered = near Vcc, light lowers it |
 | Hall effect (linear) | DC voltage | Vcc/2 ± proportional to field | No magnet = Vcc/2; magnet = offset from center |
 | Pressure sensor (bridge) | DC differential (mV-range) | Ratiometric to excitation | Zero pressure = near 0 mV differential |
 
@@ -29,8 +29,9 @@ Wire the DMM in series with the sensor loop (break loop, insert DMM on mA range)
 
 - 4 mA = zero/minimum (sensor powered, reporting low end)
 - 20 mA = full scale
-- < 4 mA = sensor fault, wiring open, or power issue
-- > 20 mA = sensor fault or wiring error
+- Slightly outside 4–20 mA = measurement just out of range. Transmitters that follow NAMUR NE43 use 3.6–21 mA
+- Below 3.6 mA = sensor fault, open wiring, or power issue
+- Above 21 mA = sensor fault or wiring error
 
 ## Dynamic Sensor Output
 
@@ -42,7 +43,7 @@ Piezoelectric sensors (accelerometers, some microphones) are AC-only — they pr
 
 With a thermocouple-capable DMM, connect to the TC input (observing polarity), set to temperature mode and thermocouple type (K, J, T, etc.), and read temperature directly — the DMM handles cold junction compensation.
 
-With a standard DMM in mV mode, read millivolt output and look up in thermocouple reference table, then add cold junction compensation (the reading is the difference between hot and cold junctions).
+With a standard DMM in mV mode, read the millivolt output, which is the difference between the hot and cold junctions. Measure the cold-junction temperature, convert it to millivolts with the thermocouple reference table, add that to the reading, and look up the total. Adding temperatures instead of millivolts is a shortcut that drifts as the curve bends: about 1.5°C off for type K at 500°C.
 
 **Type K reference (0°C cold junction):**
 | Temperature | Voltage |
@@ -70,7 +71,7 @@ Bridge outputs are small — 1–3 mV/V at full scale. A 10V excitation at full 
 - Thermocouple cold junction compensation is essential — without it, reading is relative to meter temperature
 - Open thermocouple wire reads random voltage (often railing on dedicated TC meters)
 - Piezo sensors don't produce DC — don't expect steady voltage
-- Lead resistance matters for bridge sensors — use 4-wire connection for long cable runs
+- Lead resistance matters for bridge sensors — a full bridge already uses four wires (two excitation, two signal). For long runs, add two sense wires so the excitation is measured at the bridge (6-wire)
 - Temperature affects strain gauges — allow thermal equilibration before measuring
 
 ## In Practice

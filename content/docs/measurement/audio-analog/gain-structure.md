@@ -2,10 +2,10 @@
 title: "Is the Gain Structure Correct Through the Signal Chain?"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is the Gain Structure Correct Through the Signal Chain?
@@ -62,7 +62,8 @@ Headroom = clip point − nominal signal level.
 | Stage type | Typical clip point |
 |-----------|-------------------|
 | Op-amp (±15V supply) | ±13V (1–2V from rail) |
-| Op-amp (single 5V) | ~0.2V to ~4.5V |
+| Op-amp (single 5V, rail-to-rail) | Within tens of mV of each rail at light load |
+| Op-amp (single 5V, LM358 type) | Near 0V to ~3.5V |
 | ADC input | Full-scale voltage |
 
 ## Tips
@@ -77,8 +78,8 @@ Headroom = clip point − nominal signal level.
 - Some stages soft-clip (gradual compression) rather than hard-clip — use THD measurement to find distortion onset, not just visual clipping
 - ADC clipping is particularly bad — data is lost and can't be recovered
 - AC-coupled stages introduce low-frequency rolloff — use test frequency well within passband
-- DMM bandwidth limits apply — most are accurate only to a few hundred kHz
-- True RMS meters give correct readings on any waveshape; average-responding meters only accurate on sine waves
+- DMM bandwidth limits apply — most handhelds are accurate only to about 1 kHz, better ones to 20–100 kHz
+- True RMS meters read correctly on any waveshape within their bandwidth and crest factor; average-responding meters only accurate on sine waves
 
 ## In Practice
 

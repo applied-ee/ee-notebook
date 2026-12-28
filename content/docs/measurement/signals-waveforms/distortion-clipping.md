@@ -2,10 +2,10 @@
 title: "Is This Stage Adding Distortion or Clipping?"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is This Stage Adding Distortion or Clipping?
@@ -21,7 +21,8 @@ Compare a stage's input and output. CH1 on the input, CH2 on the output, trigger
 | Flat tops or bottoms on output | Clipping — signal exceeds the stage's output swing, hitting supply rail or internal limit |
 | Flat tops on positive half only (or negative only) | Asymmetric clipping — one side of the output stage is limiting. Bias issue, failed transistor, or asymmetric supply |
 | Notch or step at zero crossing | Crossover distortion — class-B or class-AB output stage with insufficient bias current |
-| Rounded edges on what should be sharp | Slew-rate limiting — the output stage can't change voltage fast enough |
+| Straight sloping ramps where edges should be steep, or a sine turning into a triangle | Slew-rate limiting — the output stage can't change voltage fast enough. Gets worse with amplitude |
+| Rounded edges on what should be sharp | Limited bandwidth — looks the same at any amplitude |
 | Waveshape changes with amplitude | Nonlinearity — small signals look clean, large signals get distorted |
 | Ringing or oscillation on edges | Instability — the stage is borderline oscillating |
 
@@ -54,8 +55,8 @@ Apply a clean sine wave at the frequency of interest and capture the output. Run
 
 ## Tips
 
-- Use DC coupling when checking for clipping — AC coupling can make a clipped signal look non-clipped by shifting the DC level
-- Ensure digital scope sample rate is at least 5× the signal frequency — aliasing can make a clean signal look distorted
+- Use DC coupling when checking for clipping — flat tops still show with AC coupling, but not which voltage they sit at, so they can't be compared to the supply rails
+- Set the sample rate well above twice the highest harmonic of interest — at least 10× the signal frequency just to reach the fifth harmonic, and more in practice. Aliasing can make a clean signal look distorted
 - Use a low-distortion signal generator for THD measurements — distortion in the test signal shows up in the output and can't be distinguished from circuit distortion
 
 ## Caveats
