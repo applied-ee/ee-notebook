@@ -2,10 +2,10 @@
 title: "Analog-to-Digital Converters"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Analog-to-Digital Converters
@@ -49,7 +49,7 @@ Oversamples at a very high rate and uses a noise-shaping feedback loop to push q
 - **Speed:** Slow to moderate output rate — the high internal clock yields low output rates after decimation
 - **Resolution:** 16-32 bits (highest available)
 - **Power:** Moderate
-- **Characteristics:** Excellent for DC and low-frequency measurements (precision instruments, audio). Inherent anti-aliasing from the digital filter. Settling time means multiplexing is slow. Most 24-bit audio converters are delta-sigma
+- **Characteristics:** Excellent for DC and low-frequency measurements (precision instruments, audio). Needs only a simple RC as an anti-alias filter: the digital filter handles everything except signals near the modulator clock, which it can't remove. Settling time means multiplexing is slow. Most 24-bit audio converters are delta-sigma
 
 ### Pipeline
 
@@ -88,7 +88,7 @@ For MCU ADC peripherals, the sampling rate is often limited by the conversion ti
 ## Key Specifications Beyond Resolution
 
 - **INL (Integral Non-Linearity)** — Maximum deviation of the actual transfer function from a straight line. Affects accuracy across the full range
-- **DNL (Differential Non-Linearity)** — Variation in step size between adjacent codes. DNL > 1 LSB means missing codes
+- **DNL (Differential Non-Linearity)** — Variation in step size between adjacent codes. A DNL of -1 LSB means that a code is missing. Datasheets promise "no missing codes" when DNL stays above -1
 - **Input bandwidth** — The -3 dB frequency of the input stage, often much higher than the Nyquist frequency. Useful for bandpass sampling
 - **Reference quality** — The ADC is only as accurate as its reference. Reference noise and drift directly appear in the output
 
@@ -101,7 +101,7 @@ For MCU ADC peripherals, the sampling rate is often limited by the conversion ti
 ## Caveats
 
 - **ENOB drops with input frequency** — ADC specs are usually given at low input frequencies. At higher input frequencies, ENOB degrades due to aperture jitter, comparator settling, and other dynamic effects. Check the datasheet's ENOB vs frequency plot
-- **Missing codes** — If DNL exceeds 1 LSB, some output codes never appear. A "12-bit" ADC with missing codes effectively has lower resolution. Check DNL specs
+- **Missing codes** — If DNL reaches -1 LSB, some output codes never appear. A "12-bit" ADC with missing codes effectively has lower resolution. Check DNL specs
 - **SAR ADCs have a kickback transient** — The sampling capacitor switching creates a current pulse on the input. The source must settle from this disturbance within the acquisition window. Use a low-impedance buffer or an RC filter designed for the ADC's sampling behavior
 - **Delta-sigma settling time** — After changing channels or input conditions, a delta-sigma ADC needs multiple output samples to settle its internal filters. Don't trust the first several readings after a change
 - **Don't confuse throughput with bandwidth** — A 1 Msps SAR ADC doesn't necessarily have 500 kHz analog bandwidth. The actual usable bandwidth depends on ENOB at the frequency of interest

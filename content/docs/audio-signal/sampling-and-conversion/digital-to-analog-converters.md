@@ -2,10 +2,10 @@
 title: "Digital-to-Analog Converters"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Digital-to-Analog Converters
@@ -20,7 +20,7 @@ A resistor network that produces binary-weighted currents using only two resisto
 
 - **Speed:** Moderate to fast (settling is determined by resistor and switch parasitics)
 - **Resolution:** Practical up to 12-16 bits (resistor matching limits accuracy)
-- **Characteristics:** Simple, well-understood. Monotonicity is guaranteed by design. Resistor matching determines linearity — at 16 bits, the MSB resistor must match to 0.0015%. Laser-trimmed thin-film resistors are used in high-resolution versions
+- **Characteristics:** Simple, well-understood. Resistor matching determines linearity and monotonicity — at 16 bits, the MSB resistor must match to 0.0015%. Laser-trimmed thin-film resistors are used in high-resolution versions
 
 ### Current-Steering
 
@@ -68,8 +68,8 @@ When a DAC changes output code, the transition is not instantaneous:
 
 ## Key Specifications
 
-- **INL / DNL** — Same meaning as for ADCs. DNL > 1 LSB means non-monotonic output (increasing codes don't always produce increasing output), which is a serious problem for control loops
-- **Monotonicity** — Every increasing code produces an equal or increasing output. Guaranteed by design in R-2R ladders, not guaranteed in all architectures
+- **INL / DNL** — Same meaning as for ADCs. DNL below -1 LSB means non-monotonic output (increasing codes don't always produce increasing output), which is a serious problem for control loops
+- **Monotonicity** — Every increasing code produces an equal or increasing output. Guaranteed by design in resistor-string DACs. In R-2R ladders it depends on resistor matching, so check the datasheet
 - **Output impedance** — Voltage-output DACs have low impedance; current-output DACs have high impedance and need an external transimpedance amplifier or load resistor
 - **SFDR** — Spurious-free dynamic range: the ratio of the signal to the largest spurious component. Often the limiting spec for communications DACs
 
@@ -81,7 +81,7 @@ When a DAC changes output code, the transition is not instantaneous:
 
 ## Caveats
 
-- **PWM DAC resolution is limited by jitter** — Clock jitter modulates the pulse edges, adding noise. At high resolution, jitter noise can exceed quantization noise, making additional timer bits useless. A 1 ns jitter on a 62.5 kHz PWM limits effective resolution to roughly 10 bits
+- **PWM DAC resolution is limited by jitter** — Clock jitter modulates the pulse edges, adding noise. At high resolution, jitter noise can exceed quantization noise, making additional timer bits useless. A 1 ns jitter on a 62.5 kHz PWM limits effective resolution to roughly 12 bits
 - **Reconstruction filter must match the application** — An audio DAC needs a flat passband to 20 kHz with steep rolloff above. A control DAC needs fast settling with no overshoot. Different applications demand different filter designs
 - **Current-output DACs need a good output amp** — The output op-amp must settle fast enough, handle the compliance voltage range, and not add significant distortion. The amplifier often limits the DAC's dynamic performance
 - **Reference quality matters as much as DAC quality** — A noisy or drifting voltage reference directly modulates the output. A 24-bit DAC with a noisy reference performs like a 16-bit DAC

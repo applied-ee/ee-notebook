@@ -2006,7 +2006,7 @@
   },
   {
     "term": "DNL",
-    "definition": "Differential Non-Linearity — variation in ADC/DAC step size between adjacent codes; DNL > 1 LSB means missing codes.",
+    "definition": "Differential Non-Linearity — variation in ADC/DAC step size between adjacent codes; a DNL of -1 LSB means a missing code.",
     "anchor": "dnl",
     "aliases": [
       "Differential Non-Linearity"
@@ -2378,7 +2378,7 @@
   },
   {
     "term": "Even harmonics",
-    "definition": "Distortion products at 2nd, 4th, 6th multiples of the fundamental; perceived as warm, characteristic of tube amplifier clipping.",
+    "definition": "Distortion products at 2nd, 4th, 6th multiples of the fundamental; perceived as warm, characteristic of asymmetric clipping, as in single-ended tube amplifiers.",
     "anchor": "even-harmonics"
   },
   {
@@ -4401,7 +4401,7 @@
   },
   {
     "term": "Odd harmonics",
-    "definition": "Distortion products at 3rd, 5th, 7th multiples of the fundamental; sound harsher, characteristic of semiconductor clipping.",
+    "definition": "Distortion products at 3rd, 5th, 7th multiples of the fundamental; characteristic of symmetrical clipping. The high-order ones sound harsh.",
     "anchor": "odd-harmonics"
   },
   {
@@ -5204,7 +5204,7 @@
   },
   {
     "term": "R-2R ladder",
-    "definition": "DAC resistor network using only two resistor values to produce binary-weighted output currents; simple, monotonic by design.",
+    "definition": "DAC resistor network using only two resistor values to produce binary-weighted output currents; simple, with linearity set by resistor matching.",
     "anchor": "r-2r-ladder",
     "aliases": [
       "R-2R DAC"

@@ -3,10 +3,10 @@ title: "Sampling & Conversion"
 weight: 30
 bookCollapseSection: true
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # Sampling & Conversion

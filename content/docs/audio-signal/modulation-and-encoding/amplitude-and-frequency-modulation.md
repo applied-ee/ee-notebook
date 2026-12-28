@@ -2,10 +2,10 @@
 title: "Amplitude & Frequency Modulation"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Amplitude & Frequency Modulation
@@ -45,9 +45,9 @@ where m is the modulation index (0 to 1 for conventional AM), x(t) is the baseba
 
 The carrier frequency varies proportionally to the modulating signal:
 
-s(t) = cos(2π[f_c + Δf × x(t)] × t)
+s(t) = cos(2πf_c × t + 2πΔf × ∫x(τ)dτ)
 
-where Δf is the peak frequency deviation — how far the carrier frequency swings from its center value.
+The integral is there because frequency is the *rate* at which phase advances, so the phase is the running sum of the frequency. Here Δf is the peak frequency deviation — how far the carrier frequency swings from its center value.
 
 **Deviation and modulation index:** The FM modulation index β = Δf / f_m, where f_m is the modulating frequency. For FM broadcast: Δf = 75 kHz, so β ranges from about 5 (for 15 kHz audio) down to very large values for low-frequency content.
 
@@ -65,7 +65,7 @@ FM broadcast bandwidth is about 200 kHz — much wider than AM's ~10 kHz, but th
 
 Modulation techniques appear in signal processing and measurement contexts far from radio:
 
-**Chopper amplifiers** — Modulate a DC or low-frequency signal to a higher frequency (typically kHz), amplify it in a region free of 1/f noise and DC offset, then demodulate back. Modern zero-drift op-amps (e.g., OPAx177, ADS1235) use this technique internally to achieve microvolt-level offset and negligible drift.
+**Chopper amplifiers** — Modulate a DC or low-frequency signal to a higher frequency (typically kHz), amplify it in a region free of 1/f noise and DC offset, then demodulate back. Modern zero-drift op-amps (e.g., the OPA188) use this technique internally to achieve microvolt-level offset and negligible drift.
 
 **Lock-in amplifiers** — Modulate the excitation signal at a known reference frequency. The lock-in detector demodulates the response at exactly that frequency, rejecting all noise at other frequencies. This allows measurement of signals buried 60-100 dB below the noise floor. See [Noise & Signal Quality]({{< relref "/docs/audio-signal/signals-and-waveforms/noise-and-signal-quality" >}}).
 
@@ -85,7 +85,7 @@ Modulation techniques appear in signal processing and measurement contexts far f
 - **FM deviation must match the receiver bandwidth** — Too little deviation wastes SNR advantage. Too much deviation exceeds the receiver filter bandwidth and causes distortion. The modulation index must be designed for the channel
 - **Carson's rule is approximate** — It captures about 98% of FM signal power. The actual FM spectrum has infinite extent (Bessel function sidebands). For strict out-of-band emission limits, the true spectrum must be calculated
 - **Chopper artifacts** — Residual carrier feedthrough in chopper amplifiers appears as small spikes at the chopping frequency. These are usually filtered by an output low-pass filter, but they limit the useful output bandwidth
-- **AM envelope detectors distort on fast signals** — The diode-capacitor detector tracks the envelope, but the discharge time constant must be slow enough to follow the carrier and fast enough to follow the modulation. Wrong time constant = diagonal clipping distortion
+- **AM envelope detectors distort on fast signals** — The diode-capacitor detector tracks the envelope, but the discharge time constant must be slow enough to hold between carrier peaks and fast enough to follow the modulation. Wrong time constant = diagonal clipping distortion
 
 ## In Practice
 

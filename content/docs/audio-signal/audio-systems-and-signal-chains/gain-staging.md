@@ -2,10 +2,10 @@
 title: "Gain Staging"
 weight: 10
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Gain Staging
@@ -16,8 +16,8 @@ Gain staging is the art of distributing amplification across a signal chain so t
 
 **Headroom** is the margin between the current signal level and the maximum level a stage can handle before clipping. It's measured in dB above the nominal operating level:
 
-- **Analog clipping** — Soft, progressive. As the signal approaches the supply rails, distortion increases gradually. Op-amps produce increasing harmonic distortion before hard clipping. Tube amplifiers and some discrete designs clip even more gradually, which is why "analog warmth" is associated with gentle overload
-- **Digital clipping** — Hard, instant. At 0 dBFS, the signal hits the maximum code. The next sample wraps or clamps, producing harsh odd-harmonic distortion with no gradual onset. Digital clipping sounds dramatically worse than analog clipping at the same amount of overdrive
+- **Analog clipping** — Depends on the circuit. Op-amps and other amplifiers with a lot of feedback stay clean almost up to their limit, then clip hard and flat. Tube amplifiers and simple discrete designs with little feedback clip softly, with distortion rising gradually, which is why "analog warmth" is associated with gentle overload
+- **Digital clipping** — Hard, instant. At 0 dBFS, the signal hits the maximum code. The next sample wraps or clamps, producing harsh odd-harmonic distortion with no gradual onset. Digital clipping sounds dramatically worse than soft analog clipping at the same amount of overdrive. It also adds aliasing: harmonics above half the sample rate fold back to unrelated frequencies
 
 **Operating level conventions:**
 

@@ -2,10 +2,10 @@
 title: "Pulse-Based Encoding"
 weight: 20
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Pulse-Based Encoding
@@ -46,9 +46,9 @@ The signal value is encoded as the density of pulses in a bitstream. A high sign
 
 ## Class-D Amplifiers
 
-Class-D audio amplifiers are essentially high-power PWM (or PDM) systems. The audio input modulates the duty cycle of a switching output stage, and a low-pass filter (the speaker's inductance, sometimes augmented with an LC filter) reconstructs the analog audio.
+Class-D audio amplifiers are essentially high-power PWM (or PDM) systems. The audio input modulates the duty cycle of a switching output stage, and a low-pass filter (usually an LC filter; in low-power filterless designs, just the speaker's inductance) reconstructs the analog audio.
 
-**Why Class-D dominates modern audio:** Efficiency. The output transistors are either fully ON or fully OFF, so they dissipate minimal power (no linear region operation). Practical efficiency: 85-95%, compared to 25-50% for Class-A/B. This means less heat, smaller heat sinks, and longer battery life.
+**Why Class-D dominates modern audio:** Efficiency. The output transistors are either fully ON or fully OFF, so they dissipate minimal power (no linear region operation). Practical efficiency: 85-95%, compared to at most 25-50% for Class A and 50-65% for Class AB. This means less heat, smaller heat sinks, and longer battery life.
 
 **PWM vs PDM in Class-D:**
 - **PWM-based (analog or digital):** Most common. Fixed switching frequency, variable duty cycle. EMI spectrum is concentrated at the switching frequency and harmonics — easier to filter

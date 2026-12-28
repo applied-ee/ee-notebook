@@ -2,10 +2,10 @@
 title: "Transforms"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Transforms
@@ -22,7 +22,7 @@ where k is the bin index (0 to N-1), f_s is the sample rate, and N is the transf
 
 **The FFT** is not a different transform — it's an algorithm that computes the DFT in O(N log N) operations instead of O(N²). For N = 1024, that's roughly 10,000 operations instead of 1,000,000. This speedup is what makes real-time spectral analysis practical.
 
-Most FFT implementations require N to be a power of 2 (256, 512, 1024, 2048, …). Non-power-of-2 lengths use zero-padding or mixed-radix algorithms, which are less efficient.
+Many FFT libraries for microcontrollers require N to be a power of 2 (256, 512, 1024, 2048, …). Desktop libraries accept any length, and are nearly as fast when N has only small prime factors (such as 4800).
 
 ## Spectral Bins and Frequency Resolution
 
@@ -39,7 +39,7 @@ An N-point FFT at sample rate f_s produces N/2 + 1 unique frequency bins (for re
 | 1024 | 46.88 Hz | 43.1 Hz |
 | 4096 | 11.72 Hz | 10.8 Hz |
 
-**What resolution means practically:** Two frequency components closer than Δf apart cannot be distinguished — they'll merge into one bin. To resolve a 1000 Hz tone from a 1010 Hz tone (10 Hz apart), Δf ≤ 10 Hz is needed, which means N ≥ f_s / 10 = 4800 samples at 48 kHz.
+**What resolution means practically:** Two frequency components closer than Δf apart cannot be distinguished — they'll merge into one bin. To resolve a 1000 Hz tone from a 1010 Hz tone (10 Hz apart), Δf ≤ 10 Hz is needed, which means N ≥ f_s / 10 = 4800 samples at 48 kHz. That is for a rectangular window. A Hann window has a main lobe twice as wide, so plan on about 9600.
 
 ## Spectral Leakage
 
@@ -65,7 +65,7 @@ PSD has units of V²/Hz (or dBV²/Hz) and is independent of FFT length — makin
 
 A single FFT of a noisy signal has high variance — the noise floor fluctuates wildly. Averaging multiple FFTs reduces the variance:
 
-- **Linear averaging:** Average the magnitude (or power) spectra of M consecutive blocks. Noise floor drops by √M (10 log₁₀(M) dB improvement in signal visibility)
+- **Linear averaging:** Average the magnitude (or power) spectra of M consecutive blocks. The average level of the noise floor stays the same, but its scatter falls by √M, so weak signals stand out from a smoother floor. (To lower the floor itself, use a longer FFT, or average the *waveform* in step with a repeating signal)
 - **Exponential averaging:** Weight recent spectra more heavily. Useful for real-time displays that need to track slow changes
 
 ### dBFS Scaling
@@ -98,7 +98,7 @@ The FFT dominates, but other transforms serve specific purposes:
 - **Zero-padding interpolates, it does not resolve** — Padding a 1024-point block to 4096 points makes the spectrum look smoother (4× more bins) but the frequency resolution is still f_s/1024. The additional bins are interpolated, not independent measurements
 - **Magnitude spectra discard phase** — The FFT output is complex (magnitude and phase). Most spectral displays show only magnitude. Phase information is critical for reconstruction, time-delay measurement, and transfer function analysis — don't discard it unnecessarily
 - **The DC and Nyquist bins are special** — Bin 0 (DC) and bin N/2 (Nyquist) are purely real in a DFT of a real signal. They represent zero frequency and the Nyquist frequency respectively. Their amplitude scaling differs from other bins by a factor of 2 in some normalization conventions
-- **FFT of clipped signals shows spurious harmonics** — A clipped sine wave generates odd harmonics that are real distortion, not FFT artifacts. But a sine wave that clips due to quantization (exceeding dBFS) also wraps around, creating even-harmonic artifacts that depend on the clipping mechanism. Know whether the harmonics are from the signal or the measurement
+- **FFT of clipped signals shows spurious harmonics** — A clipped sine wave generates odd harmonics that are real distortion, not FFT artifacts. A sine wave clipped *digitally* (exceeding 0 dBFS) also creates harmonics above f_s/2, which alias to frequencies unrelated to the original. Know whether the harmonics are from the signal or the measurement
 
 ## In Practice
 

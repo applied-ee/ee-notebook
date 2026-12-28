@@ -2,10 +2,10 @@
 title: "Level Shifting & Conditioning"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Level Shifting & Conditioning
@@ -42,7 +42,7 @@ When the signal is larger than the ADC's input range, it must be attenuated. Whe
 
 The ADC input is typically the most vulnerable node in the signal chain. Overvoltage from hot-plugging, ESD, power supply transients, or fault conditions can damage the converter permanently.
 
-**Clamp diodes** — Diodes to V_ref and ground (or to the supply rails) steer overvoltage current away from the ADC input. Most ADC inputs have internal ESD clamp diodes, but they're rated for brief transients, not sustained overvoltage. External Schottky diodes clamp faster and handle more energy. See [Diodes]({{< relref "/docs/fundamentals/semiconductors/diodes" >}}).
+**Clamp diodes** — Diodes to the supply rail and ground steer overvoltage current away from the ADC input. Most ADC inputs have internal ESD clamp diodes, but they're rated for brief transients, not sustained overvoltage. External Schottky diodes clamp faster and handle more energy. Don't clamp to V_ref: most references can't absorb current, so an overvoltage would push the reference up along with every reading. Even a supply rail rises if the clamp current is more than its load uses. See [Diodes]({{< relref "/docs/fundamentals/semiconductors/diodes" >}}).
 
 **Series resistance** — A resistor in series with the ADC input limits current during overvoltage events. The clamp diodes conduct and the resistor drops the excess voltage. Typical values: 100 Ω to 10 kΩ. Too much resistance slows ADC acquisition; too little doesn't protect.
 
@@ -54,7 +54,10 @@ The ADC input is typically the most vulnerable node in the signal chain. Overvol
 
 **Single-supply AC measurement:** Resistive divider (100 kΩ + 100 kΩ from 3.3 V) for bias, AC coupling capacitor from the signal source, series resistor to ADC, clamp diodes. This handles audio signals, AC mains measurement (via a step-down transformer), and general AC sensing.
 
-**High-voltage measurement:** Resistive divider with high-value resistors (e.g., 1 MΩ + 10 kΩ for ~100:1 attenuation), followed by a buffer amplifier. The divider resistors must be rated for the voltage. For mains-connected measurements, isolation (optocoupler or isolated amplifier) is essential for safety.
+**High-voltage measurement:** Resistive divider with high-value resistors (e.g., 1 MΩ + 10 kΩ for ~100:1 attenuation), followed by a buffer amplifier. The divider resistors must be rated for the voltage. Build the top resistor from several in series, so that one failing short doesn't put the full voltage on the input.
+
+> [!WARNING]
+> **A divider does not isolate.** It ties the measuring circuit's ground to the high-voltage source, along with anything connected to it, such as a USB cable and the computer behind it. For mains, use isolation (an isolated amplifier or optocoupler rated for it). The same goes for any other source above about 50 V, such as a battery pack or a tube amplifier supply, if a person can touch the low-voltage side.
 
 **Current sensing:** A shunt resistor converts current to voltage. For low-side sensing (shunt in the ground return), a standard op-amp works. For high-side sensing (shunt in the supply rail), a dedicated current-sense amplifier or instrumentation amplifier handles the common-mode voltage.
 
@@ -67,7 +70,7 @@ The ADC input is typically the most vulnerable node in the signal chain. Overvol
 ## Caveats
 
 - **ADC input impedance is not constant** — SAR ADCs present a switched-capacitor load that varies with sampling phase. The source must be able to charge the sample capacitor fully during the acquisition window. Buffer the signal or use a low source impedance
-- **Bias resistors affect noise** — Higher-value bias resistors generate more thermal noise. A 100 kΩ bias network at room temperature produces ~4 µV/√Hz of noise. For low-noise applications, use lower resistor values and buffer
+- **Bias resistors affect noise** — Higher-value bias resistors generate more thermal noise. A 100 kΩ bias network at room temperature produces up to ~40 nV/√Hz of noise, or about 6 µV over a 20 kHz bandwidth. For low-noise applications, use lower resistor values and buffer
 - **Clamp diode current limits** — Internal ADC clamp diodes typically handle only 1-5 mA. A 10 V overvoltage through a 1 kΩ series resistor drives 10 mA — exceeding the rating. Size the series resistor to limit current within the clamp diode spec
 - **AC coupling creates low-frequency rolloff** — The coupling capacitor and bias resistors form a high-pass filter. For 20 Hz audio with 100 kΩ bias: C ≥ 1/(2π × 20 × 50k) ≈ 160 nF (using parallel R of 50 kΩ). Use the next standard value up
 - **Protection adds parasitic capacitance** — Clamp diodes and TVS devices add capacitance to the ADC input, potentially limiting bandwidth or affecting the anti-alias filter response. Account for this in the filter design

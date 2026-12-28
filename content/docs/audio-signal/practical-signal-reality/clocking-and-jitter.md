@@ -2,10 +2,10 @@
 title: "Clocking & Jitter"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Clocking & Jitter
@@ -48,7 +48,7 @@ Getting a clean clock from the oscillator to the converter is a distribution pro
 
 **Dedicated clock lines** — The clock trace should be short, direct, and away from noisy digital signals. Don't route the converter clock alongside SPI bus lines or PWM outputs.
 
-**Buffer/driver** — If the clock must drive multiple converters, use a dedicated clock buffer (not a logic gate, which adds jitter). Clock distribution ICs (e.g., Si5351, CDCE913) generate multiple synchronized outputs from a single reference.
+**Buffer/driver** — If the clock must drive multiple converters, use a dedicated clock buffer (not a logic gate, which adds jitter). Don't confuse a buffer with a clock *generator* such as the Si5351, which also has many outputs but makes them with internal PLLs. Those add jitter (70 ps typical, peak to peak), so check it against the converter's needs.
 
 **Power supply isolation** — Supply noise on the clock source modulates the edge timing, adding jitter. Use a separate, well-filtered supply for the oscillator and clock distribution circuitry. An LDO dedicated to the clock circuit is common in audio designs.
 
@@ -76,8 +76,8 @@ See [Clocks]({{< relref "/docs/digital/timing-and-synchronization" >}}) in the D
 ## Caveats
 
 - **Jitter specs are measured over a bandwidth — check which one** — Audio jitter matters from 20 Hz to 20 kHz. Wideband jitter (10 Hz to 10 MHz) is a different, usually larger number. A clock with "100 fs" jitter measured over 12 kHz to 20 MHz might have 1 ps jitter in the audio band. Compare like with like
-- **USB audio has inherent jitter challenges** — USB isochronous transfers deliver audio in packets at 1 ms intervals. The host clock and device clock are asynchronous. Adaptive mode (device follows host clock) adds jitter; asynchronous mode (device has its own clock, host adapts) is preferred for quality
-- **Jitter multiplies through PLLs** — If a PLL has a multiplication ratio of N, and its input has jitter Δt, the output jitter is at least Δt (and usually worse due to VCO noise). High-multiplication PLLs need careful design to maintain low output jitter
+- **USB audio has inherent jitter challenges** — USB isochronous transfers deliver audio in packets at 1 ms intervals (125 µs for high-speed USB). The host clock and device clock are asynchronous. Adaptive mode (device follows host clock) adds jitter; asynchronous mode (device has its own clock, host adapts) is preferred for quality
+- **A PLL can add jitter or remove it** — It passes slow input jitter, below its loop bandwidth, and filters out faster jitter, replacing it with the noise of its own VCO. A narrow loop with a quiet VCO cleans up a clock. An ordinary high-multiplication PLL usually makes it worse, because the phase noise it passes grows with the ratio N
 - **Ground and power noise modulate the sampling instant** — Even with a perfect clock oscillator, noise on the ADC's supply or ground shifts the internal comparator thresholds, effectively adding jitter. Converter analog supply filtering is critical
 - **Measuring sub-nanosecond jitter requires specialized equipment** — A standard oscilloscope with 1 GS/s sampling can measure jitter down to about 1 ns. Sub-nanosecond and picosecond jitter requires a dedicated phase noise analyzer or a high-speed oscilloscope with statistics capability. Don't assume the measurement reflects the true clock quality unless the instrument's noise floor has been verified
 

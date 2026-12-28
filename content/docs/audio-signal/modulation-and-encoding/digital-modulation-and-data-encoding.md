@@ -2,10 +2,10 @@
 title: "Digital Modulation & Data Encoding"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Digital Modulation & Data Encoding
@@ -22,7 +22,7 @@ A line code defines how binary data maps to voltage levels or transitions on a p
 
 **Manchester** — Every bit has a transition in the middle of the bit period. 1 = low-to-high transition; 0 = high-to-low (or vice versa by convention). Guaranteed clock recovery because every bit has an edge. The price: double the bandwidth requirement (the symbol rate is 2× the bit rate). Used in Ethernet (10BASE-T) and some sensor interfaces.
 
-**8b/10b** — Maps 8-bit data words to 10-bit symbols chosen to maintain DC balance (roughly equal numbers of 1s and 0s) and provide sufficient transitions for clock recovery. The 25% overhead is the cost. Used in S/PDIF (biphase mark encoding is similar), USB 3.0, SATA, and PCIe (older versions). Special control symbols provide framing.
+**8b/10b** — Maps 8-bit data words to 10-bit symbols chosen to maintain DC balance (roughly equal numbers of 1s and 0s) and provide sufficient transitions for clock recovery. The 25% overhead is the cost. Used in USB 3.0, SATA, and PCIe (older versions). S/PDIF uses biphase mark instead, below. Special control symbols provide framing.
 
 **Biphase Mark / Differential Manchester** — Used in AES/EBU and S/PDIF digital audio. A transition occurs at every bit boundary. A 1 also has a transition in the mid-bit; a 0 does not. Self-clocking with guaranteed transition density.
 
@@ -80,9 +80,9 @@ Digital audio links carry multi-megahertz signals with timing precision requirem
 - **I2S format mismatches produce recognizable artifacts** — Left/right swapped, bit-shifted data (sounds like loud distortion at the correct pitch), or garbled noise all indicate format configuration errors, not hardware failures. Check I2S mode, word length, and alignment first
 - **Clock master confusion** — In I2S systems, exactly one device must be the clock master (generating SCK and WS). If both transmitter and receiver try to generate clocks, the link won't work. If neither generates clocks, there's no data. Always explicitly configure master/slave roles
 - **S/PDIF receiver PLL bandwidth affects jitter** — A wide PLL bandwidth tracks source frequency quickly but passes jitter. A narrow PLL bandwidth rejects jitter but takes longer to lock and may unlock on frequency variations. Audio-grade S/PDIF receivers use carefully tuned PLLs, and some high-end DACs reclock the data entirely
-- **TOSLINK adds jitter** — The optical transmitter and receiver introduce ~2-5 ns of jitter. For 16-bit audio at 44.1 kHz, this is acceptable. For high-resolution playback (24-bit, 96+ kHz), coaxial or I2S connections are preferred
+- **TOSLINK adds jitter** — The optical transmitter and receiver introduce ~2-5 ns of jitter. That is acceptable for 16-bit audio at 44.1 kHz only because the receiver's PLL filters most of it out: on the converter clock itself, 1 ns would limit a 20 kHz tone to 78 dB. For high-resolution playback (24-bit, 96+ kHz), coaxial or I2S connections are preferred
 - **TDM slot alignment is unforgiving** — A one-clock-cycle offset in TDM alignment shifts all channels by one slot. The audio sounds correct on each channel but is assigned to the wrong output. This is a common integration bug with multi-channel codecs
-- **8b/10b and biphase encoding double the bandwidth** — A 192 kHz, 24-bit stereo S/PDIF link requires about 12 MHz of signal bandwidth due to the encoding overhead. The cable, connectors, and optical link must support this
+- **Biphase encoding doubles the bandwidth** — 8b/10b adds only 25%, but a biphase link pays the full price. A 192 kHz, 24-bit stereo S/PDIF link requires about 12 MHz of signal bandwidth due to the encoding overhead. The cable, connectors, and optical link must support this
 
 ## In Practice
 

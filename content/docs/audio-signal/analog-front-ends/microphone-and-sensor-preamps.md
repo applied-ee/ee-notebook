@@ -2,10 +2,10 @@
 title: "Microphone & Sensor Preamps"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Microphone & Sensor Preamps
@@ -16,7 +16,9 @@ The first active stage in a signal chain has an outsized influence on the entire
 
 The Friis formula for cascaded noise figures shows that the first stage's noise figure dominates the system:
 
-NF_total ≈ NF₁ + (NF₂ - 1)/G₁ + (NF₃ - 1)/(G₁ × G₂) + …
+F_total = F₁ + (F₂ - 1)/G₁ + (F₃ - 1)/(G₁ × G₂) + …
+
+Here F is the noise *factor* and G the power gain, both as plain ratios, not dB. (Noise figure is the same thing in dB: NF = 10 × log₁₀(F).)
 
 The key insight: each subsequent stage's noise contribution is divided by the gain that precedes it. If the first stage has 20 dB of gain and a noise figure of 3 dB, the second stage's noise is attenuated by 20 dB when referred back to the input. This is why low-noise design effort concentrates on the preamp.
 
@@ -44,7 +46,7 @@ How the source connects to the preamp determines both signal transfer and noise 
 
 ## Source-Specific Considerations
 
-**Dynamic microphones** — Low impedance (150-600 Ω), low output (~1-5 mV), [balanced]({{< relref "/docs/fundamentals/signaling-models/balanced-vs-unbalanced" >}}). Need 40-60 dB of clean gain. BJT-input preamps often have lower noise at these source impedances. Phantom power (48 V) is not needed and should be blocked.
+**Dynamic microphones** — Low impedance (150-600 Ω), low output (~1-5 mV), [balanced]({{< relref "/docs/fundamentals/signaling-models/balanced-vs-unbalanced" >}}). Need 40-60 dB of clean gain. BJT-input preamps often have lower noise at these source impedances. Phantom power (48 V) is not needed, but a balanced dynamic microphone ignores it, since both signal wires sit at the same voltage. The risk is a miswired or unbalanced cable, which puts the 48 V across the coil.
 
 **Condenser/electret microphones** — Higher output, require bias voltage or phantom power. Electret capsules with built-in JFET buffer present a moderate source impedance. MEMS microphones often have digital (PDM) or analog outputs with built-in amplification.
 
@@ -68,7 +70,7 @@ How the source connects to the preamp determines both signal transfer and noise 
 
 ## In Practice
 
-- A preamp that produces excessive noise with a high-impedance source but not with a low-impedance source suggests input bias current or EMI pickup issues
+- A preamp that produces excessive noise with a high-impedance source but not with a low-impedance source suggests input noise current or EMI pickup issues
 - An instrumentation amplifier that shows poor CMRR in practice may have mismatched gain resistors or layout-induced imbalance
 - A charge amplifier whose sensitivity changes with cable length is operating in voltage mode rather than true charge mode
 - High-frequency rolloff on a piezo or high-impedance source indicates cable capacitance loading the source

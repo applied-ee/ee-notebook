@@ -2,10 +2,10 @@
 title: "Discrete-Time Signals"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Discrete-Time Signals
@@ -56,12 +56,12 @@ When analyzing a finite block of samples, the block is implicitly multiplied by 
 | Hann (Hanning) | Moderate | -31 dB | General-purpose spectral analysis |
 | Hamming | Moderate | -43 dB | Similar to Hann, slightly better sidelobes |
 | Blackman | Wide | -58 dB | When dynamic range matters more than resolution |
-| Flat-top | Widest | -44 dB | Amplitude-accurate measurements (calibration) |
+| Flat-top | Widest | -44 to -93 dB, depending on the version | Amplitude-accurate measurements (calibration) |
 | Kaiser | Adjustable (β) | Adjustable | When the tradeoff needs tuning |
 
 **The tradeoff:** Wider main lobe means worse ability to distinguish nearby frequencies. Lower sidelobes mean less leakage from strong signals into weak-signal bins. There's no window that wins on both — this is another manifestation of the time-frequency uncertainty principle.
 
-**Overlap processing:** To avoid losing information at the tapered block edges, consecutive blocks typically overlap by 50-75%. Each sample appears in multiple blocks, weighted by the window function at its position. The overlap-add or overlap-save method reconstructs a continuous output from overlapping windowed blocks.
+**Overlap processing:** To avoid losing information at the tapered block edges, consecutive blocks typically overlap by 50-75%. Each sample appears in multiple blocks, weighted by the window function at its position. To rebuild a continuous output from windowed blocks, the overlapped windows must add up to a constant (a Hann window at 50% overlap does). FIR filtering by FFT uses overlap-add or overlap-save instead, without a tapered window.
 
 ## Circular vs Linear Convolution
 

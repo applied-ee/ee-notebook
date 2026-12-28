@@ -2,10 +2,10 @@
 title: "Frequency-Domain View"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Frequency-Domain View
@@ -62,7 +62,7 @@ The frequency domain almost always uses logarithmic scales — decibels (dB). Th
 
 - Human perception (hearing, vision) is roughly logarithmic
 - System gains and losses multiply in linear units but add in dB
-- Signal levels span many orders of magnitude — a quiet room to a rock concert is a factor of 1,000,000 in power
+- Signal levels span many orders of magnitude — a quiet room to a rock concert is a factor of 10 million or more in power
 
 Key relationships:
 
