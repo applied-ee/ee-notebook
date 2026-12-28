@@ -2,10 +2,10 @@
 title: "Mechanical Constraints"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Mechanical Constraints
@@ -98,5 +98,5 @@ Even on personal projects with a single designer, sketching the enclosure and bo
 - **3D models catch what 2D drawings miss.** Most EDA tools support 3D component models and board visualization — it's the fastest way to spot height conflicts and connector alignment issues before fabrication
 - **Mounting hardware has its own clearance.** A screw, washer, and nut take up space on both sides of the board; components should not be placed inside the mounting hardware footprint
 - **Tolerance stackups add up fast.** If the board position tolerance is +/-0.5 mm and the connector position tolerance is +/-0.25 mm and the panel cutout tolerance is +/-0.5 mm, the worst-case misalignment is 1.25 mm — design for the worst case
-- **Thermal expansion moves connectors.** A board that's 100 mm long expands about 0.14 mm over a 10C temperature rise (FR4 CTE ~14 ppm/C); for boards in environments with wide temperature swings, this movement can stress edge-mounted connectors
+- **Thermal expansion moves connectors.** A board that's 100 mm long expands about 0.014 mm over a 10C temperature rise and 0.14 mm over 100C (FR4 CTE ~14 ppm/C); for boards in environments with wide temperature swings, this movement can stress edge-mounted connectors
 - **"It fit in the CAD model" doesn't mean it fits in real life.** CAD models don't capture wire bend radii, cable harness stiffness, or the size of human fingers trying to plug in a connector — always prototype the mechanical integration, not just the electronics

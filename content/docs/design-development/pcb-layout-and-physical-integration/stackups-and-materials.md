@@ -2,10 +2,10 @@
 title: "Stackups & Materials"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Stackups & Materials
@@ -44,7 +44,7 @@ The 4-layer stackup is the sweet spot for most designs. The classic arrangement 
 | Inner 2 | Power plane |
 | Bottom | Signal + components |
 
-This provides a continuous ground plane directly below the top signal layer, which means controlled impedance for top-layer traces, good return current paths, and effective decoupling between the ground and power planes. The cost premium over 2-layer boards has dropped significantly — many fabricators charge only 30-50% more for 4 layers — and the improvement in signal integrity and ease of routing is substantial.
+This provides a continuous ground plane directly below the top signal layer, which means controlled impedance for top-layer traces, good return current paths, and low-impedance power distribution. The planes themselves add little decoupling in the usual 1.6 mm stackup: a 1 mm core between them gives only about 25 pF per square inch, so the decoupling capacitors do the work. Plane capacitance starts to matter when the planes are about 0.1 mm apart. The cost premium over 2-layer boards has dropped significantly — many fabricators charge only 30-50% more for 4 layers — and the improvement in signal integrity and ease of routing is substantial.
 
 Variations on the 4-layer stackup include using one inner layer for routing instead of a complete plane, but this sacrifices the ground plane continuity that makes 4-layer boards valuable. If the design needs more routing space than two signal layers provide, it's often better to move to 6 layers than to compromise the ground plane.
 
@@ -85,7 +85,7 @@ Copper weight is specified in ounces per square foot, which translates to thickn
 | 2 oz | 70 um (2.8 mil) | Power traces, high-current paths |
 | 3+ oz | 105+ um | Power electronics, bus bars |
 
-Heavier copper carries more current for a given trace width and spreads heat more effectively, but it limits minimum trace width and spacing (the etching process is less precise with thicker copper). Inner layers often use lighter copper than outer layers because the inner copper is better thermally coupled to the board and doesn't need as much cross-section for equivalent current handling.
+Heavier copper carries more current for a given trace width and spreads heat more effectively, but it limits minimum trace width and spacing (the etching process is less precise with thicker copper). Inner layers often have lighter copper than outer layers because the outer layers gain copper when the vias are plated. Inner traces have no direct contact with air, so don't assume they carry the same current as an outer trace of the same size: check with a calculator that covers inner layers.
 
 ## Working with the Fabricator
 
@@ -110,4 +110,4 @@ The stackup is not just a design document — it's a contract with the PCB fabri
 - **More layers doesn't automatically mean better.** A poorly planned 6-layer board can perform worse than a well-planned 4-layer board; layer count is a tool, not a score
 - **Copper weight affects etching limits.** With 2 oz copper, minimum trace width and spacing are wider than with 1 oz copper — check the fabricator's design rules for the copper weight being specified
 - **Hybrid stackups need careful registration.** Mixing materials (e.g., Rogers + FR4) introduces different thermal expansion coefficients, which can cause registration issues during lamination — discuss with the fabricator before committing to the design
-- **Via aspect ratio limits depth.** A standard drill can't create a via much deeper than about 10:1 aspect ratio (depth to diameter); thick boards with small vias may need laser drilling or back-drilling, which adds cost
+- **Via aspect ratio limits depth.** A standard drill can't create a via much deeper than about 10:1 aspect ratio (depth to diameter); thick boards need larger holes, or blind and buried vias, which add cost. (Laser-drilled microvias are even shallower, about 1:1, and back-drilling solves a different problem: it removes unused via stubs.)

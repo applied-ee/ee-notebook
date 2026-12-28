@@ -2,10 +2,10 @@
 title: "Layout as Part of Design, Not Cleanup"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Layout as Part of Design, Not Cleanup
@@ -17,7 +17,7 @@ Layout is not the last step in a project — it's the step where the design beco
 A schematic tells what connects to what. It doesn't tell:
 
 - **Proximity matters.** A decoupling capacitor placed ten centimeters from its IC on the PCB is not really decoupling anything, regardless of what the schematic implies. The physical distance between the cap and the power pins determines its effectiveness, and the schematic gives no hint of this.
-- **Thermal paths are invisible on schematics.** A voltage regulator next to a temperature-sensitive ADC might work fine on paper, but on the board, radiated heat from the regulator shifts the ADC's readings. The schematic shows no thermal coupling.
+- **Thermal paths are invisible on schematics.** A voltage regulator next to a temperature-sensitive ADC might work fine on paper, but on the board, heat from the regulator, conducted mostly through the copper, shifts the ADC's readings. The schematic shows no thermal coupling.
 - **Return current paths don't appear on schematics.** Every signal has a return current, and that current follows the path of least impedance. If the ground plane is slotted or the return path is forced around an obstacle, signal integrity degrades. Nothing in the schematic reveals this.
 - **Noise coupling depends on geometry.** Two parallel traces running side by side for three centimeters will crosstalk. The schematic shows them as independent nets.
 

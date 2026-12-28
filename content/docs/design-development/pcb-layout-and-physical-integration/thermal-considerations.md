@@ -2,10 +2,10 @@
 title: "Thermal Considerations"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Thermal Considerations
@@ -52,7 +52,7 @@ When estimating thermal performance, the datasheet's thermal resistance values a
 
 When copper alone can't remove enough heat, external heatsinks become necessary.
 
-- **Clip-on heatsinks** for TO-220 and similar packages add significant thermal capacity. A small aluminum heatsink with fins can reduce junction-to-ambient thermal resistance from 50 C/W (package alone) to 10-15 C/W.
+- **Clip-on heatsinks** for TO-220 and similar packages add a lot of cooling. The metal tab is usually connected to one of the pins, so a bare heatsink becomes live at that voltage. Use an insulating pad and bushing when it could touch a chassis, another part, or a hand. A small aluminum heatsink with fins can reduce junction-to-ambient thermal resistance from 50 C/W (package alone) to 10-15 C/W.
 - **Thermal interface materials (TIMs)** fill the air gap between the component and the heatsink. Thermal paste, thermal pads, and phase-change materials each have different thermal conductivity and ease-of-use tradeoffs. Even a thin air gap dramatically increases thermal resistance — TIMs are not optional when using heatsinks.
 - **Board-mounted heatsinks** attach directly to the PCB over a hot component. These require careful mechanical planning: the heatsink must clear other components, and its mounting method (adhesive, clip, or screw-through) must be designed into the board layout.
 
@@ -70,13 +70,13 @@ T_junction = T_ambient + P x (theta_JC + theta_CS + theta_SA)
 
 Where theta_JC is junction-to-case, theta_CS is case-to-sink (the TIM), and theta_SA is sink-to-ambient. This approach allows evaluating the impact of heatsink selection and TIM choice independently.
 
-If the estimated junction temperature exceeds the component's maximum rating with comfortable margin, redesign before building. Options include: better thermal paths (more vias, more copper), a heatsink, a different package (a TO-263 instead of a SOT-223), or a different component entirely (switching regulator instead of linear).
+If the estimated junction temperature isn't below the component's maximum rating with comfortable margin, redesign before building. Options include: better thermal paths (more vias, more copper), a heatsink, a different package (a TO-263 instead of a SOT-223), or a different component entirely (switching regulator instead of linear).
 
 ## Derating
 
 Components have a maximum operating temperature, but their performance degrades before reaching it. Derating is the practice of reducing the allowable stress on a component as temperature increases.
 
-- **Capacitors** lose capacitance at high temperatures (ceramics) or have shortened life (electrolytics — every 10C above rated temperature halves the lifetime).
+- **Capacitors** lose capacitance at high temperatures (ceramics) or have shortened life (electrolytics — life roughly doubles for every 10C below the rated temperature, and running above the rating is not allowed).
 - **Voltage regulators** reduce their maximum output current at elevated ambient temperatures. The datasheet includes a derating curve showing the relationship.
 - **Power semiconductors** have a maximum junction temperature (often 150C or 175C), but the safe operating area shrinks as temperature increases.
 - **Resistors** derate power handling above a certain temperature (typically 70C). A 0.25W resistor at 125C might only handle 0.1W safely.
@@ -105,6 +105,6 @@ When the board heats up, these mismatches create stress in solder joints. Compon
 
 - **Thermal vias under QFN pads are essential, not optional.** A QFN package with no thermal vias under its exposed pad can easily reach junction temperatures 30-50C higher than the same package with proper vias — one of the most commonly missed layout details
 - **Solder wicking through open thermal vias starves the pad.** If thermal vias under a component are not plugged or tented, solder can wick down through the via during reflow, leaving insufficient solder on the thermal pad and a poor thermal connection despite proper via placement
-- **Natural convection is weaker than expected.** In still air, a small PCB can only dissipate about 5-10 mW per square centimeter through natural convection; forced airflow improves this dramatically — even a small fan can halve component temperatures
-- **Hot spots on inner layers are invisible.** A hot component on the surface is easy to feel, but heat building up on an inner copper plane is undetectable without thermal imaging — an IR camera during bring-up is enormously valuable
+- **Natural convection is weaker than expected.** In still air, a small PCB can only dissipate about 1 mW per square centimeter of surface for each degree above ambient — roughly 10 mW/cm^2 at a 10C rise and 40 mW/cm^2 at 40C; forced airflow improves this dramatically — even a small fan can halve component temperatures
+- **Hot spots on inner layers are invisible.** A hot component on the surface is easy to feel, but heat building up on an inner copper trace shows only as a blurred warm patch, even to an IR camera, which sees nothing but the surface — measure the voltage drop along the trace, or use an on-chip temperature sensor, to find out how hot it really is inside
 - **Adjacent component heating is cumulative.** Two 1W components placed 5 mm apart will each run hotter than either would alone, because each one heats the other's local environment — space hot components apart when possible

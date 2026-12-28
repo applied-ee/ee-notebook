@@ -2,10 +2,10 @@
 title: "Design-for-Assembly Awareness"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Design-for-Assembly Awareness
@@ -17,7 +17,7 @@ A design that works perfectly in simulation and looks clean in the layout tool c
 Consistent component orientation seems like a cosmetic concern, but it has real practical value:
 
 - **Align all polarized components the same way.** All diodes with cathode pointing the same direction, all electrolytic capacitors with positive terminal on the same side, all ICs with pin 1 in the same corner. This makes visual inspection dramatically faster — any component that's "facing the wrong way" is immediately suspicious.
-- **Align passive components with the reflow direction.** During reflow soldering, boards travel through the oven in one direction. Passive components oriented parallel to the travel direction experience more even heating on both pads, which reduces tombstoning (one end lifting off the pad during reflow).
+- **Align passive components with the reflow direction.** During reflow soldering, boards travel through the oven in one direction. Passive components oriented perpendicular to the travel direction have both pads enter the hot zone together, which reduces tombstoning (one end lifting off the pad during reflow).
 - **Use consistent silkscreen markings.** Polarity marks, pin 1 indicators, and reference designators should be legible and not obscured by the component body. If the silkscreen is hidden under the component, put it next to the component where it's visible after assembly.
 
 These seem like small things, but on a board with 200 components, consistent orientation is the difference between a 5-minute visual inspection and a 30-minute puzzle.
@@ -51,7 +51,7 @@ Layout practices that reduce tombstoning:
 
 - **Equal pad sizes and thermal relief.** If one pad is connected to a large copper pour and the other isn't, the pour acts as a heat sink that delays solder melting on that pad. Use thermal relief (spoke connections rather than solid connections) on pads connected to planes.
 - **Equal trace widths entering both pads.** Asymmetric trace connections create asymmetric thermal paths.
-- **Orientation relative to reflow direction.** Components oriented so that both pads enter the hot zone simultaneously (perpendicular to travel direction in some ovens) experience more symmetric heating.
+- **Orientation relative to reflow direction.** Components oriented so that both pads enter the hot zone simultaneously (perpendicular to the travel direction) experience more symmetric heating. One study of 0201 parts found 8,600 defects per million this way, against 15,046 for parts placed parallel. Ask the assembler which way the board will travel.
 - **Solder paste volume balance.** The stencil apertures for both pads should deposit the same volume of solder paste. Asymmetric paste causes asymmetric surface tension forces.
 
 Tombstoning is mainly a concern for very small components (0402 and below) and for components with pads that have very different thermal connections. For 0805 and larger parts, it's rarely an issue.
@@ -102,7 +102,7 @@ DFA is one half of the manufacturability equation. The other half — design-for
 
 ## Tips
 
-- Align all polarized components in the same orientation and keep passive components parallel to the reflow travel direction to reduce tombstoning risk
+- Align all polarized components in the same orientation and keep small passive components perpendicular to the reflow travel direction to reduce tombstoning risk
 - Add at least three global fiducials in an asymmetric L-pattern on every board, even for hand-assembled prototypes — it costs nothing and avoids a respin later
 - Use thermal relief (spoke connections) on pads connected to copper pours so both pads of a passive reach reflow temperature simultaneously
 - Design for machine assembly from the start; hand-assembling a machine-optimized layout is straightforward, but the reverse often requires a board respin
