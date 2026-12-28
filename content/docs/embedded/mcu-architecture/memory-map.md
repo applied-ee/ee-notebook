@@ -2,15 +2,15 @@
 title: "Memory Map"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Memory Map
 
-The memory map is the contract between hardware and software. Every address in the microcontroller's address space has a defined meaning: some ranges are flash (where code lives), some are SRAM (where variables live), some are peripheral registers (where writing a value actually toggles a pin or starts a timer). When a hard fault fires, the faulting address reveals whether the access hit an unmapped region, a peripheral with its clock disabled, or the end of the stack.
+The memory map is the contract between hardware and software. Every address in the microcontroller's address space has a defined meaning: some ranges are flash (where code lives), some are SRAM (where variables live), some are peripheral registers (where writing a value actually toggles a pin or starts a timer). When a hard fault fires, the faulting address reveals whether the access hit an unmapped region, a peripheral with its clock disabled (on parts that fault for this), or the end of the stack.
 
 ## The Address Space
 
@@ -77,11 +77,11 @@ The startup code is responsible for copying initialized data from flash to SRAM 
 
 ## Caveats
 
-- **Accessing an unclocked peripheral faults** — On most Cortex-M MCUs, peripheral registers are inaccessible until the peripheral's clock is enabled. Reading an unclocked peripheral returns a bus fault. This is the most common cause of hard faults in new firmware bringup
+- **Accessing an unclocked peripheral fails, loudly or silently** — Peripheral registers are inaccessible until the peripheral's clock is enabled. Some vendors' parts return a bus fault, a very common cause of hard faults in bringup. On STM32, reads return zero and writes are ignored, with no fault at all
 - **Stack overflow corrupts silently** — Without an MPU region guarding the stack boundary, overflow writes into adjacent memory with no exception. The symptom is usually mysterious data corruption or a crash far removed from the actual overflow
 - **Flash wait states must match clock speed** — If the system clock increases but flash wait states remain at the reset default, the CPU reads garbage from flash. Always configure wait states before increasing the clock
 - **Linker script errors are silent until they crash** — If the linker script declares more SRAM than the chip has, the linker happily places data in nonexistent addresses. Everything builds cleanly; the firmware crashes at runtime
 
 ## In Practice
 
-A hard fault on first access to a peripheral register almost always means the peripheral clock has not been enabled — the register address is valid, but the bus returns a fault because the peripheral is powered down. Mysterious data corruption that appears only under load often traces to stack overflow: the stack grows into the heap or `.bss` region, overwriting variables with return addresses and saved registers. When initialized variables contain wrong values at startup, the linker script is the first suspect — either the SRAM region is declared larger than the physical memory, or the startup code is not copying `.data` from flash correctly. In each case, the memory map is the reference that connects the faulting address to the subsystem involved.
+A hard fault on first access to a peripheral register often means the peripheral clock has not been enabled — the register address is valid, but on many parts the bus returns a fault because the peripheral is not clocked. On STM32 the same mistake gives registers that read zero and ignore writes. Mysterious data corruption that appears only under load often traces to stack overflow: the stack grows into the heap or `.bss` region, overwriting variables with return addresses and saved registers. When initialized variables contain wrong values at startup, the linker script is the first suspect — either the SRAM region is declared larger than the physical memory, or the startup code is not copying `.data` from flash correctly. In each case, the memory map is the reference that connects the faulting address to the subsystem involved.
