@@ -2,10 +2,10 @@
 title: "Leakage, Stray Capacitance & Ringing"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Leakage, Stray Capacitance & Ringing
@@ -22,7 +22,7 @@ The coupling coefficient k describes how much flux is shared. k = 1 is perfect c
 
 L_leakage ≈ L_winding × (1 - k)
 
-For a transformer with a 1 mH primary and k = 0.99, the primary leakage inductance is about 10 µH. That sounds small, but at fast switching speeds it's enough to cause serious problems.
+For a transformer with a 1 mH primary and k = 0.99, the primary leakage inductance is about 10 µH. The secondary's own leakage adds to it, so measuring the primary with the secondary shorted gives about 20 µH, and that total is what the switch sees. That sounds small, but at fast switching speeds it's enough to cause serious problems.
 
 ### Why It Matters
 
@@ -102,7 +102,7 @@ These circuits manage the energy in leakage inductance and damp ringing:
 
 ## Caveats
 
-- Leakage inductance is not a fixed number — It varies with frequency (due to skin and proximity effects changing the current distribution), with DC bias (changing the core's permeability), and with assembly variation (winding tension, layer alignment). Datasheet values are typical at a specific test condition
+- Leakage inductance is not a fixed number — It varies with frequency (due to skin and proximity effects changing the current distribution) and with assembly variation (winding tension, layer alignment). Datasheet values are typical at a specific test condition
 - Ringing frequency shifts with load — The parasitic capacitance includes the switch's output capacitance (C_oss), which is voltage-dependent. As operating conditions change, the ringing frequency changes, which can move EMI peaks across test frequencies and create intermittent compliance failures
 - A snubber that "works" may be wasting significant power — RC snubbers burn power proportional to C × V² × f. On a converter switching at 200 kHz with a 100 pF snubber cap and 100 V swing, that's 0.2 W per snubber — potentially a significant fraction of total losses in a low-power converter. Size the snubber for the minimum capacitance that damps the ring adequately
 - Interleaving reduces leakage but increases inter-winding capacitance — There's a direct tradeoff: bringing windings closer together improves magnetic coupling (less leakage) but increases electric field coupling (more capacitance). The design choice depends on whether leakage spikes or common-mode noise is the bigger problem

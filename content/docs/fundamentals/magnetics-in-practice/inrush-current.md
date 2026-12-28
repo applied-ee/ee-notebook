@@ -2,10 +2,10 @@
 title: "Inrush Current & Startup Stress"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Inrush Current & Startup Stress
@@ -19,8 +19,8 @@ Magnetic components can draw enormous currents at the moment power is applied �
 When AC is applied to a transformer, the core flux must start from wherever it was when power was last removed. In the worst case:
 
 1. The core has residual magnetization from the previous power-down (remanence). In silicon steel, remanence can be 60–80% of B_sat
-2. Power is reapplied at a voltage zero-crossing — this means the voltage integral (which determines flux) drives the core through a full half-cycle swing from the residual point
-3. The resulting flux reaches B_remanent + B_normal — potentially 1.6× to 1.8× the normal peak flux
+2. Power is reapplied at a voltage zero-crossing — this means the voltage integral (which determines flux) drives the core through a full half-cycle swing from the residual point. That swing is twice the normal peak, because in steady state it runs from −B_normal to +B_normal
+3. The flux would have to reach B_remanent + 2 × B_normal — up to about 2.6× to 2.8× the normal peak flux
 4. Since this exceeds B_sat, the core saturates
 5. During saturation, the magnetizing inductance drops to near-zero
 6. The primary looks like a short circuit — limited only by winding resistance
@@ -46,7 +46,7 @@ Well-designed converter ICs manage this with internal soft-start. Discrete conve
 
 ### Inductor with DC Bias Applied Suddenly
 
-Any inductor connected to a voltage source through a switch sees V/L as its initial dI/dt. A 10 µH inductor with 12 V applied sees an initial current rise of 1.2 A/µs. If the steady-state current is limited by circuit resistance (say 12 V / 4 Ω = 3 A), the current reaches steady state in a few L/R time constants. But during that ramp, the inductor's peak current may briefly exceed its saturation rating, momentarily collapsing the inductance and causing a further current spike.
+Any inductor connected to a voltage source through a switch sees V/L as its initial dI/dt. A 10 µH inductor with 12 V applied sees an initial current rise of 1.2 A/µs. If the steady-state current is limited by circuit resistance (say 12 V / 4 Ω = 3 A), the current reaches steady state in a few L/R time constants. With only resistance in the circuit, the current never goes past that final value. The trouble comes when the final value is above the saturation rating, or when there is a capacitor on the far side: an LC circuit does overshoot, and the current that charges the capacitor can saturate the inductor on the way.
 
 ## What Inrush Damages
 
@@ -54,7 +54,7 @@ Any inductor connected to a voltage source through a switch sees V/L as its init
 
 Fuses have an I²t rating — the energy they can absorb before opening. If the inrush I²t exceeds the fuse's pre-arcing I²t, the fuse blows. Since inrush current can be 10–20× normal, the I²t during inrush can be 100–400× the steady-state value — but only for a few cycles.
 
-**Slow-blow (time-delay) fuses** are the standard solution. They tolerate brief high-current events while still protecting against sustained overcurrent. Equipment designed for a 2 A steady-state draw might need a 3 A or 5 A slow-blow fuse to survive inrush.
+**Slow-blow (time-delay) fuses** are the standard solution. They tolerate brief high-current events while still protecting against sustained overcurrent. A designer might choose a 3 A slow-blow fuse for a 2 A steady-state draw, provided the wiring and everything downstream are rated for it. When repairing something, that choice has already been made: fit only the type and rating marked on the equipment.
 
 ### Rectifier Diodes
 
@@ -76,7 +76,8 @@ A negative temperature coefficient resistor in series with the primary. At cold 
 
 Limitations:
 - After a brief power interruption, the NTC is still hot and has low resistance — it won't limit inrush on a quick restart. This is the "warm restart" problem
-- The NTC has thermal mass, so it takes seconds to cool down. Rapid power cycling defeats the protection
+- The NTC has thermal mass, so it takes roughly 30 seconds to two minutes to cool down. Rapid power cycling defeats the protection
+- It works by running hot, often well above 100°C, so it needs clearance from other parts and must not be touched
 - In standby-mode equipment (where current is very low), the NTC may cool down even while power is applied, then fail to limit inrush when the load comes on
 
 ### Active Inrush Limiters
@@ -96,7 +97,7 @@ Check that the soft-start time is long enough for the output capacitance. A fast
 
 ### Phase-Controlled Switching
 
-For large transformers (industrial equipment, audio amplifiers with large toroidal transformers), phase-controlled switching applies power at the optimal point in the AC cycle — the voltage peak, where the resulting flux starts at zero and doesn't add to the remanence. This eliminates the worst-case flux doubling scenario.
+For large transformers (industrial equipment, audio amplifiers with large toroidal transformers), phase-controlled switching applies power at the optimal point in the AC cycle — the voltage peak, where the flux swing is the normal one instead of twice that. This eliminates the worst-case flux doubling. Any remanence still offsets the flux, so the best controllers also account for how the transformer was last switched off. Switching at the zero crossing, as many solid-state relays do, is the worst choice for a transformer.
 
 Requires a solid-state switch (TRIAC or back-to-back SCRs) with zero-crossing detection and control logic. Overkill for small equipment, standard practice for large transformers.
 
