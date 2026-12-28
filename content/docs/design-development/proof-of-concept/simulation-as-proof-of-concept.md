@@ -2,10 +2,10 @@
 title: "Simulation as Proof of Concept"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Simulation as Proof of Concept
@@ -89,7 +89,7 @@ A common effective pattern: simulate first to select the topology and estimate c
 
 ## Caveats
 
-- **SPICE convergence failures are not physics failures.** When a simulation fails to converge, it means the numerical solver could not find a solution — not that the circuit cannot work; convergence issues are usually caused by abrupt nonlinearities in the model, so try adjusting simulation options (tighter tolerances, smaller timesteps) or simplifying the circuit
+- **SPICE convergence failures are not physics failures.** When a simulation fails to converge, it means the numerical solver could not find a solution — not that the circuit cannot work; convergence issues are usually caused by abrupt nonlinearities in the model, so try softening the abrupt parts (add small series resistance or shunt capacitance, use realistic rise times), loosening RELTOL slightly, limiting the maximum timestep, or simplifying the circuit
 - **Op-amp models vary wildly in accuracy.** A basic 3-terminal op-amp model captures gain and bandwidth but misses output current limits, slew rate, input offset, and noise — check what the model includes before trusting its predictions for those parameters
 - **Transient initial conditions matter.** A power supply simulation that starts with all voltages at zero may show startup behavior that does not match reality (where voltages ramp at different rates) — set realistic initial conditions or simulate from power-on with realistic ramp rates
 - **Temperature simulation is only as good as the model's temperature coefficients.** Many SPICE models were characterized at 25 degrees C only — when simulating at temperature extremes, verify that the model includes temperature behavior

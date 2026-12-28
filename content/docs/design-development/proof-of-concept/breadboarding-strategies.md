@@ -2,10 +2,10 @@
 title: "Breadboarding Strategies"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Breadboarding Strategies
@@ -52,7 +52,7 @@ Treating the breadboard as a thinking tool rather than a junk drawer produces be
 
 **Wire management.** Keep jumper wires as short as practical. Long wires looping over the board add inductance and act as antennas. Use pre-cut jumper wire kits with lengths matched to the breadboard grid rather than long flying leads. Route signal wires close to the board surface, not arching high above it.
 
-**Grounding.** A single ground bus shared by analog and digital circuits causes problems even on a breadboard. If the circuit has both analog and digital sections, give each its own ground bus and connect them at a single point near the power supply. This mirrors good PCB practice and produces cleaner results.
+**Grounding.** A single ground bus shared by analog and digital circuits causes problems even on a breadboard. If the circuit has both analog and digital sections, give each its own ground bus and connect them at a single point near the power supply. This keeps digital return current out of the thin strips that carry the analog ground. It is a workaround for having no ground plane, not a model for the PCB, where one solid plane with separated sections is usually better.
 
 **Layout on the breadboard.** Place components in signal-flow order — input on the left, output on the right (or any consistent convention). Group related components together. This makes the circuit readable and debuggable. A breadboard circuit that looks like a rat's nest is as hard to debug as spaghetti code.
 
@@ -84,6 +84,10 @@ A successful breadboard POC answers a question, but the breadboard itself is not
 
 ## Caveats
 
+> [!WARNING]
+> **Never put mains voltage on a breadboard.** Exposed wire ends, loose contacts, and closely spaced strips make it a shock and fire hazard. Keep breadboards to low voltage, and keep any mains supply in its own insulated enclosure.
+
+- **Contacts are not made for high current** -- the spring contacts are usually good for about 1 A when new and less when worn; motor, heater, and power supply currents overheat them and can melt the plastic, so wire those paths separately
 - **Worn contacts cause intermittent failures** -- if a circuit works sometimes and not others, suspect the breadboard before the circuit; jiggling a wire and having the circuit start working is a breadboard contact problem, not a design problem
 - **Breadboard capacitance affects filter tuning** -- a filter designed for a specific cutoff frequency will have a different cutoff on a breadboard due to parasitic capacitance; filter component values tuned on a breadboard will be wrong on the PCB
 - **IC pin spacing is not always 0.1"** -- most DIP packages fit breadboards perfectly, but some components (certain relays, transformers, non-standard connectors) do not fit the 0.1" grid; check before buying
