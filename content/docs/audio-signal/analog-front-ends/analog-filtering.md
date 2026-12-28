@@ -2,10 +2,10 @@
 title: "Analog Filtering"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Analog Filtering
@@ -38,7 +38,7 @@ A filter's order determines how steeply it attenuates past its cutoff frequency:
 | 3rd | -60 dB/decade | Active stage + RC |
 | 4th | -80 dB/decade | 2 cascaded 2nd-order stages |
 
-To achieve 80 dB of attenuation one octave above cutoff, a 13th-order filter at -20 dB/decade per order would be required — impractical. Real anti-alias filters are typically 2nd to 4th order, and the transition band between passband and stopband is managed by choosing the sampling rate appropriately.
+To achieve 80 dB of attenuation one octave above cutoff, a 14th-order filter at -20 dB/decade per order would be required — impractical. Real anti-alias filters are typically 2nd to 4th order, and the transition band between passband and stopband is managed by choosing the sampling rate appropriately.
 
 **Filter types** trade off passband flatness, transition steepness, and phase behavior:
 
@@ -64,7 +64,7 @@ Instead of building a steep analog anti-alias filter, sample at a much higher ra
 - **Sample at N× the required Nyquist rate** — This moves the aliasing boundary further from the signal band, relaxing the analog filter requirements
 - **Digitally filter and decimate** — A digital low-pass filter provides the steep cutoff, then the sample rate is reduced (decimated) to the required rate
 
-At 4× oversampling, the analog filter only needs to provide adequate rejection at 4× the signal bandwidth instead of at 1×. At 64× or 128× oversampling (common in delta-sigma ADCs), a simple first-order RC filter is often sufficient.
+At 4× oversampling, the analog filter only needs to provide adequate rejection from 7× the signal bandwidth upward, instead of from just above 1×. (The first frequencies that fold back onto the signal are at the sample rate minus the signal bandwidth.) At 64× or 128× oversampling (common in delta-sigma ADCs), a simple first-order RC filter is often sufficient.
 
 **Tradeoff:** Oversampling requires a faster ADC, more digital processing, and more power. But it dramatically simplifies the analog filter and improves overall system performance by pushing the transition band far from the signal.
 
@@ -76,7 +76,7 @@ At 4× oversampling, the analog filter only needs to provide adequate rejection 
 
 ## Caveats
 
-- **Component tolerances shift the cutoff** — A filter designed for 20 kHz cutoff with 5% resistors and 10% capacitors might actually cut off anywhere from 16 kHz to 25 kHz. Use 1% components for precision filter work
+- **Component tolerances shift the cutoff** — A filter designed for 20 kHz cutoff with 5% resistors and 10% capacitors might actually cut off anywhere from 17 kHz to 23 kHz. Use 1% components for precision filter work
 - **Op-amp bandwidth limits filter performance** — The op-amp's open-loop gain must be much higher than the filter's Q at the cutoff frequency. A Sallen-Key filter with Q = 5 using an op-amp with only 20 dB of open-loop gain at cutoff will not behave as designed
 - **Aliased noise can look like signal** — If broadband noise extends above Nyquist, it aliases back into the signal band and raises the noise floor. The anti-alias filter must attenuate noise, not just the desired signal's harmonics
 - **Group delay causes waveform distortion** — Steep filters (Chebyshev, elliptic) have non-constant group delay near cutoff, which distorts transients. For analyzing pulse shapes or timing, Bessel filters preserve waveform fidelity
