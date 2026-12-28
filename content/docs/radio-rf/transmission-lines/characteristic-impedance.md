@@ -2,10 +2,10 @@
 title: "Characteristic Impedance"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Characteristic Impedance
@@ -30,7 +30,7 @@ The standard impedance values in use today are historical compromises:
 
 **75 ohm** — The minimum-loss impedance for common coax dielectrics (polyethylene). Used for cable TV, video distribution, and broadcast infrastructure where power levels are moderate but cable runs are long and loss must be minimized. The voltage-to-current ratio is higher, meaning lower current for a given power — which reduces resistive loss.
 
-**100 ohm (differential)** — Common for differential digital signaling (USB, Ethernet, HDMI, PCIe). A 100 ohm differential pair is typically two 50 ohm single-ended traces. The differential impedance is approximately twice the single-ended impedance (exactly 2x for loosely-coupled pairs, somewhat less for tightly-coupled pairs).
+**100 ohm (differential)** — Common for differential digital signaling (Ethernet, HDMI, LVDS). USB uses 90 ohm, and PCIe 85 or 100 ohm depending on the generation. A 100 ohm differential pair is typically two 50 ohm single-ended traces. The differential impedance is approximately twice the single-ended impedance (exactly 2x for loosely-coupled pairs, somewhat less for tightly-coupled pairs).
 
 There is nothing magical about these values. A 37 ohm or 93 ohm transmission line works perfectly well, as long as everything in the system is matched. The standards exist because agreement is needed between equipment manufacturers, cable suppliers, and connector designers. Once an ecosystem is built around 50 ohm, everything connects to everything else without reflections.
 
@@ -46,9 +46,9 @@ Z0 approximately = (120 pi / sqrt(epsilon_eff)) x (1 / (w/h + 1.393 + 0.667 x ln
 For FR4 (epsilon_r approximately 4.4):
 | Trace width | Dielectric thickness | Approximate Z0 |
 |------------|---------------------|-----------------|
-| 0.3 mm (12 mil) | 0.2 mm (8 mil) | 50 ohm |
-| 0.15 mm (6 mil) | 0.2 mm (8 mil) | 75 ohm |
-| 0.45 mm (18 mil) | 0.2 mm (8 mil) | 37 ohm |
+| 0.38 mm (15 mil) | 0.2 mm (8 mil) | 50 ohm |
+| 0.15 mm (6 mil) | 0.2 mm (8 mil) | 81 ohm |
+| 0.45 mm (18 mil) | 0.2 mm (8 mil) | 45 ohm |
 
 These values are approximate — exact Z0 depends on copper weight, solder mask, and etch tolerances. PCB fabricators provide impedance calculators and impedance-controlled processes that guarantee Z0 within ±10% (standard) or ±5% (tighter tolerance).
 
@@ -70,7 +70,7 @@ Real cables have loss (conductor resistance, dielectric loss), which is modeled 
 
 ## Common Misunderstandings
 
-**"Z0 is the DC resistance of the cable."** No. A 50-foot length of RG-58 has a DC resistance of about 1.5 ohm (center conductor) plus 0.5 ohm (shield). Its characteristic impedance is 50 ohm. These are completely different quantities. DC resistance causes loss; characteristic impedance determines how waves propagate.
+**"Z0 is the DC resistance of the cable."** No. A 50-foot length of RG-58 has a DC resistance of about 0.5 ohm (center conductor) plus 0.2 ohm (shield). Its characteristic impedance is 50 ohm. These are completely different quantities. DC resistance causes loss; characteristic impedance determines how waves propagate.
 
 **"A longer cable has a different Z0."** No. Z0 is an intrinsic property of the cable's cross-section geometry and dielectric material. A 1-meter and 100-meter piece of the same cable have identical Z0. Length affects loss and delay, not characteristic impedance.
 
@@ -101,9 +101,9 @@ In practice, nothing is perfectly matched. A connector might be 49.5 ohm instead
 ## Caveats
 
 - **Solder mask changes microstrip impedance** — Solder mask adds a thin dielectric layer on top of the trace, increasing the effective dielectric constant and lowering Z0 by a few ohms; impedance-controlled PCB processes account for this, but when hand-calculating, the bare-copper formula will overestimate Z0
-- **Differential impedance is not simply twice single-ended** — For tightly-coupled differential pairs, the coupling between traces reduces the differential impedance below 2 x Z0_single; a pair of 55 ohm single-ended traces might have a 100 ohm differential impedance only if they are loosely coupled, and tight coupling might give 90 ohm differential
-- **Etch tolerance affects Z0 more than expected** — A 0.3 mm trace (target 50 ohm) that etches to 0.27 mm (10% narrower) might measure 55 ohm; at RF, that 5 ohm difference produces measurable reflections
-- **Connector choice must match the system impedance** — Mixing 50 ohm and 75 ohm connectors and cables creates a 6 dB return loss mismatch at every interface; BNC connectors come in both 50 and 75 ohm versions that are physically compatible but electrically mismatched
+- **Differential impedance is not simply twice single-ended** — For tightly-coupled differential pairs, the coupling between traces reduces the differential impedance below 2 x Z0_single; a pair of 55 ohm single-ended traces has close to 110 ohm differential impedance if they are far apart, and moving them closer brings it down to 100 ohm or less
+- **Etch tolerance affects Z0 more than expected** — A 0.38 mm trace (target 50 ohm) that etches to 0.34 mm (10% narrower) might measure 53-54 ohm; at RF, that difference produces measurable reflections
+- **Connector choice must match the system impedance** — Mixing 50 ohm and 75 ohm connectors and cables creates a 14 dB return loss mismatch at every interface; BNC connectors come in both 50 and 75 ohm versions that are physically compatible but electrically mismatched
 - **Via transitions disrupt Z0** — A via through a PCB is not a transmission line with controlled Z0; it is a short, uncontrolled-impedance structure (typically 25-40 ohm for a standard via in FR4), and at frequencies where the via is electrically significant, this discontinuity causes reflections
 
 ## In Practice

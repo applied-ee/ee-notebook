@@ -2,10 +2,10 @@
 title: "Cables as Components"
 weight: 70
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Cables as Components
@@ -24,14 +24,16 @@ The total loss increases with frequency — roughly proportional to the square r
 
 | Cable type | Loss at 100 MHz | Loss at 1 GHz | Loss at 5 GHz |
 |-----------|----------------|---------------|---------------|
-| RG-174 (50 ohm, thin) | 9.8 dB/100m | 33 dB/100m | 80 dB/100m |
-| RG-58 (50 ohm, standard) | 5.3 dB/100m | 18 dB/100m | 44 dB/100m |
-| RG-213 (50 ohm, thick) | 2.8 dB/100m | 9.4 dB/100m | 22 dB/100m |
-| LMR-400 (50 ohm, low-loss) | 1.5 dB/100m | 5.1 dB/100m | 11.8 dB/100m |
-| RG-59 (75 ohm) | 3.6 dB/100m | 12 dB/100m | 28 dB/100m |
-| RG-6 (75 ohm, quad-shield) | 2.0 dB/100m | 6.6 dB/100m | 16 dB/100m |
+| RG-174 (50 ohm, thin) | 28 dB/100m | 105 dB/100m | 260 dB/100m |
+| RG-58 (50 ohm, standard) | 14 dB/100m | 56 dB/100m | 140 dB/100m |
+| RG-213 (50 ohm, thick) | 6.5 dB/100m | 26 dB/100m | 65 dB/100m |
+| LMR-400 (50 ohm, low-loss) | 4.1 dB/100m | 13.5 dB/100m | 33 dB/100m |
+| RG-59 (75 ohm) | 11 dB/100m | 38 dB/100m | 90 dB/100m |
+| RG-6 (75 ohm, quad-shield) | 7 dB/100m | 21 dB/100m | 50 dB/100m |
 
-Practical consequence: a 10-meter run of RG-58 at 2.4 GHz (WiFi) loses about 6 dB — three-quarters of the signal power is dissipated as heat in the cable. Using LMR-400 for the same run drops the loss to about 1.7 dB, preserving 68% of the power. Cable selection is not an afterthought at RF — it is a link budget decision.
+These are approximate. Cables sold under the same RG number differ by 25% or more, so use the datasheet of the actual cable. US datasheets often quote dB per 100 feet; multiply by 3.3 for dB per 100 m.
+
+Practical consequence: a 10-meter run of RG-58 at 2.4 GHz (WiFi) loses about 10 dB — 90% of the signal power is dissipated as heat in the cable. Using LMR-400 for the same run drops the loss to about 2.2 dB, preserving 60% of the power. Cable selection is not an afterthought at RF — it is a link budget decision.
 
 ## Velocity Factor
 
@@ -81,7 +83,7 @@ Special cases:
 - **Half wavelength (theta = 180 degrees):** Z_in = Z_L. The impedance repeats. The line is electrically transparent (but still has loss).
 - **Any other length:** Z_in is a complex value that rotates around the Smith chart as frequency changes.
 
-This transformation effect means the impedance measured at the end of a cable depends on the cable's electrical length — which changes with frequency. A load that is perfectly 50 ohm at DC might appear as 40 + j15 ohm at the end of a cable at a particular frequency. This is not an error; it is physics.
+This transformation effect means the impedance measured at the end of a cable depends on the cable's electrical length — which changes with frequency. A load that measures 50 ohm at DC but is a few ohms off at RF, or that sits on a cable with a different Z0, might appear as 40 + j15 ohm at the end of the cable at a particular frequency. (A true 50 ohm load on a 50 ohm cable looks like 50 ohm at any length.) This is not an error; it is physics.
 
 **Practical implication:** Never assume that the impedance measured through a cable is the same as the impedance of the load. Either calibrate the measurement to the load plane (de-embed the cable) or measure the load directly at the connector.
 
@@ -91,7 +93,7 @@ Cable loss is frequency-dependent, which means a cable acts as a low-pass filter
 
 This filtering effect is sometimes useful (it can reduce EMI by attenuating harmonics) and sometimes harmful (it degrades signal integrity for wideband signals). In precision pulse measurements, cable-induced filtering must be accounted for — the pulse observed at the far end of a cable is not identical to the pulse at the near end.
 
-At extreme lengths or frequencies, the cable becomes essentially opaque. A 100-meter run of RG-58 at 5 GHz has 44 dB of loss — the signal is attenuated by a factor of 25,000. At that point, the cable is not a signal path; it is a termination (it absorbs all the energy before it reaches the far end).
+At extreme lengths or frequencies, the cable becomes essentially opaque. A 100-meter run of RG-58 at 5 GHz has about 140 dB of loss — nothing measurable is left. At that point, the cable is not a signal path; it is a termination (it absorbs all the energy before it reaches the far end).
 
 ## Connectors
 
@@ -102,7 +104,7 @@ Connectors are part of the cable and part of the transmission line. A poor conne
 | BNC | 50 ohm (or 75 ohm) | DC - 4 GHz (usable to 4 GHz, specified to 2 GHz) | Lab, test equipment, video |
 | SMA | 50 ohm | DC - 18 GHz (26.5 GHz for precision) | RF, microwave, PCB launches |
 | N-type | 50 ohm (or 75 ohm) | DC - 11 GHz (18 GHz for precision) | Higher power, antenna systems |
-| F-type | 75 ohm | DC - 1 GHz | Cable TV, satellite |
+| F-type | 75 ohm | DC - 2 GHz or more | Cable TV, satellite |
 | UHF/PL-259 | Uncontrolled (nominally 50 ohm) | DC - 300 MHz | Amateur radio, CB (avoid above VHF) |
 | 3.5 mm | 50 ohm | DC - 34 GHz | Precision measurement, VNA calibration |
 | 2.92 mm (K) | 50 ohm | DC - 40 GHz | Millimeter wave, precision |
@@ -132,14 +134,14 @@ RF cables are more fragile than they appear:
 
 - **Cable loss is a one-way number, but reflections travel both ways** — If a cable has 3 dB loss and the load reflects all the power, the reflected signal sees another 3 dB of loss on the return trip; the return loss measured at the source includes 6 dB of cable attenuation on top of the load's actual return loss, making bad loads look acceptable through lossy cables
 - **Velocity factor varies slightly between cable batches** — Two RG-58 cables from different manufacturers may have velocity factors of 0.65 and 0.67; for phase-matched assemblies, measuring the actual velocity factor of the specific cable stock in use is essential
-- **BNC and SMA connectors exist in both 50 and 75 ohm versions** — They are physically compatible but electrically mismatched; mixing them produces a 6 dB return loss at every interface, and hand-feel is not a reliable way to distinguish them
+- **BNC and SMA connectors exist in both 50 and 75 ohm versions** — They are physically compatible but electrically mismatched; mixing them produces a 14 dB return loss at every interface, and hand-feel is not a reliable way to distinguish them
 - **UHF/PL-259 connectors are not RF connectors** — Despite the name "UHF," PL-259 connectors have no controlled impedance and are essentially useless above 150-300 MHz; they persist in amateur radio by tradition, not merit
 - **Cable assemblies degrade over time** — Connector wear, moisture ingress, UV damage to the jacket, and repeated flexing all increase loss and impedance irregularities
-- **Do not coil excess cable at RF** — A coil of cable acts as an inductor at lower frequencies and a common-mode choke; if there is excess cable length, route it in a non-inductive pattern (figure-8) or cut it to length, since excess cable also adds unnecessary loss
+- **Excess coax costs loss, and coiling it is not neutral** — A coil of coax does nothing to the signal inside, but it is an inductor for current on the outside of the shield, a common-mode choke. That is sometimes wanted (at an antenna feedpoint) and sometimes not. Cut excess cable to length where possible, and keep any coil above the minimum bend radius
 
 ## In Practice
 
 - Measuring S21 insertion loss on a cable at the operating frequency — and comparing it against the datasheet specification — immediately reveals whether the cable is degraded or whether a different cable type is needed for the link budget
 - A TDR sweep along a cable that shows a localized impedance bump at a connector or bend point pinpoints physical damage that would be invisible to a simple continuity check
 - Comparing the phase of S21 on two supposedly identical cable assemblies and seeing a difference indicates velocity-factor variation between the cables — critical for phased-array feeds and matched-length interconnects
-- Observing that return loss measured at the source improves after shortening the cable (removing loss) while the load stays the same confirms that cable attenuation was masking a load mismatch
+- Observing that return loss measured at the source gets worse after shortening the cable (removing loss) while the load stays the same confirms that cable attenuation was masking a load mismatch

@@ -2,10 +2,10 @@
 title: "Termination Strategies"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Termination Strategies
@@ -24,7 +24,7 @@ The goal of every termination strategy is to present an impedance equal to Z0 at
 
 The most straightforward approach: place a resistor equal to Z0 from the signal line to ground (or the return conductor) at the far end of the line. The incident wave sees the resistor as its load, the impedance matches Z0, and the wave is absorbed.
 
-**How it works:** The resistor is placed at the receiver end of the line. The incident wave travels down the line and is fully absorbed by the resistor. The signal at the receiver is the full incident voltage (divided across the source impedance and the line, which together form a 2:1 voltage divider for a matched source).
+**How it works:** The resistor is placed at the receiver end of the line. The incident wave travels down the line and is fully absorbed by the resistor. The signal at the receiver is the full incident voltage (the source impedance and the line form a voltage divider, 2:1 when the source is matched to the line).
 
 **Advantages:**
 - Simple and effective
@@ -49,9 +49,9 @@ Place a resistor at the source end of the line, in series with the driver output
 - Only one resistor per line
 
 **Disadvantages:**
-- The waveform at the load is a two-step staircase: half voltage when the incident wave arrives, full voltage when the reflection from the source returns. This is fine for point-to-point connections where only the far end receives the signal, but problematic for tapped buses
+- The waveform at the source end is a two-step staircase: half voltage when the wave is launched, full voltage when the reflection from the far end returns. The far end sees a single full step. This is fine for point-to-point connections where only the far end receives the signal, but problematic for tapped buses
 - Any receiver tapped along the middle of the line sees an ugly stepped waveform
-- The settling time equals one round-trip delay
+- The source end takes one round-trip delay to settle
 
 **When to use:** Point-to-point digital signals (clock lines, data between two ICs), where low power consumption matters and only the far-end receiver reads the signal.
 
@@ -72,7 +72,7 @@ A capacitor in series with the termination resistor. The RC combination provides
 
 **Disadvantages:**
 - The capacitor must be large enough to maintain termination at the lowest signal frequency (including the fundamental of a digital clock)
-- At low frequencies or during long idle periods, the capacitor charges up and the termination becomes ineffective until the next signal edge discharges it
+- Between edges the capacitor charges and current stops, which is where the power saving comes from. The next edge is still terminated, as long as the RC time constant is much longer than the round-trip delay. If it is too short, the termination gives up while reflections are still travelling
 - Additional component (capacitor) adds parasitic inductance and takes board space
 
 **When to use:** Digital buses where power savings over parallel termination are needed, AC-coupled signals, and situations where the signal has frequent transitions (clocks, data with guaranteed transition density).
@@ -122,7 +122,7 @@ Leaving a transmission line unterminated is the most common signal integrity mis
 
 **In digital systems:** A fast-edge signal on an unterminated line reflects from the open end (Gamma = +1), doubling the voltage at the receiver. The reflected wave then travels back to the source, where it may re-reflect if the source is not matched. The result is ringing — the signal oscillates above and below the intended levels. The ringing frequency is set by the line round-trip time (typically hundreds of MHz for PCB traces), and can cause double-clocking, setup/hold violations, and increased EMI radiation.
 
-**In RF systems:** Standing waves develop on the line, with voltage maxima up to twice the source voltage and current maxima up to twice the source current. Power delivery to the load is reduced. At high power, standing wave maxima can exceed the voltage or current ratings of cables and connectors. Transmitter protection circuits may fold back power or shut down.
+**In RF systems:** Standing waves develop on the line, with voltage maxima up to twice the incident wave voltage and current maxima up to twice the incident wave current. Power delivery to the load is reduced. At high power, standing wave maxima can exceed the voltage or current ratings of cables and connectors. Transmitter protection circuits may fold back power or shut down.
 
 **In both cases:** EMI increases because the standing waves on the line create localized high-current or high-voltage points that radiate more efficiently than a properly terminated line. Unterminated lines are often the root cause of unexpected EMC failures.
 
@@ -139,11 +139,11 @@ Leaving a transmission line unterminated is the most common signal integrity mis
 - **Termination resistor tolerance matters at RF** — A 5% tolerance on a 50 ohm resistor gives 47.5-52.5 ohm, which is acceptable, but a 10% tolerance gives 45-55 ohm and at 55 ohm, Gamma = 0.048 (return loss = 26 dB); use 1% resistors for RF terminations
 - **Parasitic inductance in termination resistors degrades performance** — A through-hole resistor with 5 mm leads is ineffective as an RF termination above 100 MHz; use 0402 or 0201 chip resistors placed close to the load with short, direct ground connections
 - **The return path must not be neglected** — A termination resistor to "ground" must have a low-impedance path to the actual ground plane; a via directly under the resistor pad is ideal, and a long trace to a distant ground point adds inductance that defeats the termination
-- **Differential termination needs a resistor between the pair, not just to ground** — A 100 ohm differential pair is terminated with a 100 ohm resistor between the two lines, not with two 50 ohm resistors to ground (which would be common-mode termination only)
+- **Differential termination needs a resistor between the pair, not just to ground** — A 100 ohm differential pair is terminated with a 100 ohm resistor between the two lines, which leaves the common mode unterminated; two 50 ohm resistors to ground terminate both the differential and the common mode, but draw DC current and shift the bias of many drivers
 
 ## In Practice
 
-- On an oscilloscope, the characteristic two-step staircase waveform at the far end of a series-terminated line is visible — the signal steps to half amplitude on the incident wave and settles to full amplitude after one round-trip delay
+- On an oscilloscope, the characteristic two-step staircase waveform at the source end of a series-terminated line is visible — the signal steps to half amplitude at launch and settles to full amplitude after one round-trip delay, while the far end shows one clean full step
 - Ringing that persists on a multi-drop bus with series termination (and disappears when switching to parallel termination) confirms that mid-line receivers are seeing the reflected intermediate state
 - Touching an oscilloscope probe to the ground side of a termination resistor and seeing a voltage spike indicates the ground return path has excessive inductance
 - Swapping a 5% termination resistor for a 1% part and observing improved return loss on a VNA confirms that resistor tolerance was limiting the match quality

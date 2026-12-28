@@ -2,10 +2,10 @@
 title: "Coax, Twisted Pair, Microstrip & Stripline"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Coax, Twisted Pair, Microstrip & Stripline
@@ -22,18 +22,18 @@ The geometry gives coax several key properties:
 
 **Well-defined Z0.** The impedance is set by the ratio of the outer conductor diameter to the center conductor diameter and the dielectric constant. Because these dimensions are controlled during manufacturing, Z0 is consistent and predictable.
 
-**Frequency range.** Coax supports a TEM (Transverse Electromagnetic) mode from DC up to a cutoff frequency where higher-order modes begin to propagate. For RG-58 (50 ohm, polyethylene), this cutoff is around 11 GHz. Smaller coax (like semi-rigid 0.085" SMA cable) works to 18 GHz or higher.
+**Frequency range.** Coax supports a TEM (Transverse Electromagnetic) mode from DC up to a cutoff frequency where higher-order modes begin to propagate. For RG-58 (50 ohm, polyethylene), this cutoff is around 33 GHz, though loss and connectors make it impractical above a few GHz. Smaller coax (like semi-rigid 0.085" SMA cable) works to 18 GHz or higher.
 
 Common coax types:
 
 | Cable | Z0 | Velocity factor | Loss at 100 MHz | Loss at 1 GHz | Typical use |
 |-------|-----|----------------|-----------------|---------------|-------------|
-| RG-58 | 50 ohm | 0.66 | 5.3 dB/100m | 18 dB/100m | General lab, short runs |
-| RG-59 | 75 ohm | 0.66 | 3.6 dB/100m | 12 dB/100m | Video, CCTV |
-| RG-174 | 50 ohm | 0.66 | 9.8 dB/100m | 33 dB/100m | Thin, flexible, short runs |
-| RG-213 | 50 ohm | 0.66 | 2.8 dB/100m | 9.4 dB/100m | Higher power, longer runs |
-| LMR-400 | 50 ohm | 0.85 | 1.5 dB/100m | 5.1 dB/100m | Low-loss feedline, antennas |
-| Semi-rigid 0.141" | 50 ohm | 0.70 | 4.0 dB/100m | 13 dB/100m | Lab, fixed installations to 18 GHz |
+| RG-58 | 50 ohm | 0.66 | 14 dB/100m | 56 dB/100m | General lab, short runs |
+| RG-59 | 75 ohm | 0.66 | 11 dB/100m | 38 dB/100m | Video, CCTV |
+| RG-174 | 50 ohm | 0.66 | 28 dB/100m | 105 dB/100m | Thin, flexible, short runs |
+| RG-213 | 50 ohm | 0.66 | 6.5 dB/100m | 26 dB/100m | Higher power, longer runs |
+| LMR-400 | 50 ohm | 0.85 | 4.1 dB/100m | 13.5 dB/100m | Low-loss feedline, antennas |
+| Semi-rigid 0.141" | 50 ohm | 0.70 | 12 dB/100m | 39 dB/100m | Lab, fixed installations to 18 GHz |
 
 **When to choose coax:** Bench connections between instruments, antenna feedlines, any situation requiring shielding, interconnects longer than a few centimeters at RF.
 
@@ -53,7 +53,7 @@ A twisted pair is two insulated conductors wound around each other with a contro
 
 Microstrip is the most common transmission line structure on PCBs. A signal trace runs on the outer layer of the board, with a ground plane on the layer beneath it. The electric field spans the gap between the trace and ground plane, passing partly through the PCB dielectric (below) and partly through air (above).
 
-**Impedance control.** Z0 depends on trace width (w), dielectric height to ground plane (h), dielectric constant (epsilon_r), and trace thickness (t). For FR4 (epsilon_r approximately 4.4), a 50 ohm microstrip on an 8-mil (0.2 mm) dielectric requires a trace width of roughly 12 mil (0.3 mm). PCB fabricators control impedance by adjusting trace width during etching.
+**Impedance control.** Z0 depends on trace width (w), dielectric height to ground plane (h), dielectric constant (epsilon_r), and trace thickness (t). For FR4 (epsilon_r approximately 4.4), a 50 ohm microstrip on an 8-mil (0.2 mm) dielectric requires a trace width of roughly 15 mil (0.38 mm). PCB fabricators control impedance by adjusting trace width during etching.
 
 **Effective dielectric constant.** Because the fields are partly in the substrate and partly in air, the effective dielectric constant is between 1 and epsilon_r. For FR4 microstrip, epsilon_eff is typically around 3.0-3.5, giving a propagation velocity of about 55-58% of the speed of light.
 
