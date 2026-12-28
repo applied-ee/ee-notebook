@@ -4,7 +4,7 @@ weight: 50
 review:
   status: in-progress
   method: [source-checked, calculated]
-  notes: "Model-led first pass. Safety page: still needs approval by a working engineer. Open: wrist straps near high voltage."
+  notes: "Model-led first pass. Safety page: still needs approval by a working engineer. Wrist strap limit added from the ESD Association."
   date: "2026-12-28"
 ---
 
@@ -81,6 +81,7 @@ CMOS ICs contain parasitic thyristor structures (PNPN paths between VDD and VSS)
 ## Caveats
 
 - Anti-static bags are not insulating pouches — use them as work surfaces only with the board sitting *on top* of the bag's conductive exterior, not inside
+- **Never wear a wrist strap around exposed circuits of 250V or more** — the 1 MΩ resistor in the cord is typically rated for 250V, and the strap ties the wearer to ground, which makes a shock worse
 - Wrist straps fail silently — the coiled cord breaks internally, snaps corrode, banana plugs oxidize; test regularly with a wrist strap checker
 - "Never had an ESD problem" usually means undiagnosed ESD problems — latent damage is the default outcome, not immediate death
 - On-chip ESD protection is designed for handling unpowered parts, not for a running system — ESD into a powered board can also upset it or trigger latch-up, so connectors need their own protection
