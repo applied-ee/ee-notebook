@@ -482,10 +482,10 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 **Bus contention** — A fault condition where two or more drivers simultaneously assert conflicting levels on a shared bus, causing excess current and indeterminate logic levels.
 
 <a id="bus-off"></a>
-**Bus-off** — CAN error state where accumulated errors exceed 255, completely disconnecting the node from the bus.
+**Bus-off** — CAN error state where the transmit error count exceeds 255, completely disconnecting the node from the bus.
 
 <a id="busfault"></a>
-**BusFault** — Cortex-M exception on failed bus transactions: unclocked peripherals, unmapped memory, or invalid DMA addresses.
+**BusFault** — Cortex-M exception on failed bus transactions: unmapped memory and, on some parts, unclocked peripherals.
 
 <a id="butterworth-filter"></a>
 **Butterworth filter** — Analog filter with maximally flat passband response; the default choice when predictable amplitude behavior is desired.
@@ -720,7 +720,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 **Contactor** — Heavy-duty relay rated for switching high-power loads such as motors and heaters, with arc suppression contacts.
 
 <a id="context-switching"></a>
-**Context switching** — Saving one task's CPU registers and stack pointer and loading another task's context. Essential for RTOS multitasking; costs 2–10 microseconds on Cortex-M.
+**Context switching** — Saving one task's CPU registers and stack pointer and loading another task's context. Essential for RTOS multitasking; costs about 100 cycles for the switch itself on Cortex-M, and a few microseconds from event to running task.
 
 <a id="controlled-impedance"></a>
 **Controlled impedance** — PCB traces designed with specific width and spacing relative to the ground plane to achieve a target characteristic impedance. See [Layout & Parasitics]({{< relref "/docs/analog/noise-stability-reality/layout-and-parasitics" >}}).
@@ -3133,7 +3133,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 **Switch node** — The highest-noise node in a switching regulator, at the junction of the switch and inductor. See [Switching Regulators]({{< relref "/docs/analog/power-and-regulation/switching-regulators" >}}).
 
 <a id="swo-trace"></a>
-**SWO** — Serial Wire Output — optional third SWD wire carrying trace output from ITM and ETM.
+**SWO** — Serial Wire Output — optional third SWD wire carrying trace output from the ITM and DWT.
 
 <a id="synchronous-counter"></a>
 **Synchronous counter** — A counter where all flip-flops are clocked simultaneously by the same clock edge.

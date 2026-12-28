@@ -84,7 +84,7 @@ A voltage divider driving a capacitive load (like an ADC input or a cable) forms
 - Time constant: τ = Z_out × C_load
 - Bandwidth: f_3dB = 1 / (2π × Z_out × C_load)
 
-A 10 kΩ divider driving a 100 pF load (typical ADC input) has a time constant of 1 µs and a bandwidth of about 160 kHz. For slowly-changing signals, this is fine. For fast signals, a lower impedance divider or a buffer is needed.
+A 10 kΩ divider driving a 100 pF load (about a meter of coaxial cable; a microcontroller's ADC input is only 4-15 pF) has a time constant of 1 µs and a bandwidth of about 160 kHz. For slowly-changing signals, this is fine. For fast signals, a lower impedance divider or a buffer is needed.
 
 ## Reactive Voltage Dividers
 
