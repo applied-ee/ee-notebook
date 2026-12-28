@@ -14,7 +14,7 @@ Every component on a bill of materials costs money — not just the part cost, b
 
 ## The First Pass: Remove Unnecessary Components
 
-The most effective cost reduction is subtraction. Every component that isn't on the board costs nothing to procure, place, inspect, and repair. The question for each component is: what happens if I remove it?
+The most effective cost reduction is subtraction. Every component that isn't on the board costs nothing to procure, place, inspect, and repair. The question for each component is: what happens without it?
 
 Components that frequently survive the first scrutiny:
 

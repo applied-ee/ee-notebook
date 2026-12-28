@@ -35,7 +35,7 @@ Assumptions break for a few fundamental reasons:
 
 ## Identifying Broken Assumptions
 
-The retrospective exercise is simple: for each problem encountered during the project, ask "what did I believe was true at the start that turned out to be false?" Then go further: what would I have done differently if I'd known the truth from the beginning?
+The retrospective exercise is simple: for each problem encountered during the project, ask "what did I believe was true at the start that turned out to be false?" Then go further: what would have been done differently if the truth had been known from the beginning?
 
 This second question is critical because it separates the assumption from the consequence. The broken assumption is the diagnosis. The alternative approach is the prescription.
 
