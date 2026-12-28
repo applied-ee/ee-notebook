@@ -2,10 +2,10 @@
 title: "Signal Injector"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 A signal injector is a simple handheld tool that generates an audio-frequency signal (typically a square wave rich in harmonics) for tracing signal paths through amplifiers, receivers, and audio equipment. You inject the signal at various points in the circuit and listen for it at the output—when the signal disappears or becomes distorted, you've found the faulty stage.
@@ -46,7 +46,7 @@ The classic signal injector uses one or two transistors and a handful of passive
 - NPN transistor (2N3904 or similar)
 - Small audio transformer (1K:8Ω or similar ratio)
 - 47kΩ resistor
-- 0.01µF capacitor (probe coupling)
+- 0.01µF capacitor (probe coupling), rated above the highest voltage in the equipment under test
 - 9V battery and holder
 - Momentary pushbutton (optional—controls when oscillation runs)
 - Probe tip (needle or alligator clip)
@@ -68,7 +68,7 @@ A 555 timer or CMOS oscillator (CD4093, 74HC14) can also work. These are easier 
 - 100kΩ resistor (or pot for frequency adjustment)
 - 10nF timing capacitor
 - 0.1µF bypass capacitor
-- 0.01µF output coupling capacitor
+- 0.01µF output coupling capacitor, rated as above
 - 9V battery
 
 This produces a clean square wave at an adjustable frequency. The output has enough drive for most testing purposes.
@@ -76,6 +76,11 @@ This produces a clean square wave at an adjustable frequency. The output has eno
 ## Using the Signal Injector
 
 ### Basic Procedure
+
+> [!WARNING]
+> **The chassis may be live.** Some older radios and amplifiers have no mains transformer, and their chassis connects straight to one side of the mains. Clipping a ground lead to it puts mains on the injector and the hand holding it. Measure the chassis to earth with a meter before connecting. If it is live, or the set has no transformer, power it through an [isolation transformer]({{< relref "isolation-transformer" >}}).
+>
+> **The probe capacitor is the only barrier against high voltage.** Rate it above the highest voltage in the equipment (630V is a common choice for tube gear), and add a 10 kΩ or larger resistor in series.
 
 1. **Connect the ground lead** to a suitable ground point on the DUT (chassis, circuit ground, ground trace)
 2. **Power on the DUT** and set it to produce output (volume up, input selected)
@@ -134,7 +139,7 @@ This works because you're not looking for proper reception—you're just looking
 
 - **Avoid injecting into power supply rails** — DC there; no signal path
 - **Watch for high voltages** — tube equipment has lethal plate voltages; inject at low-voltage points or use proper isolation
-- **Don't short bias points** — the coupling capacitor should block DC, but verify it's working (test the capacitor occasionally)
+- **Don't short bias points** — the coupling capacitor should block DC, but verify it's working (test the capacitor occasionally, at its working voltage)
 - **Start with lower-level points** — don't inject high-level signals into sensitive inputs like phono preamps
 
 ## In Practice

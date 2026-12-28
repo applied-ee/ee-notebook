@@ -2,13 +2,13 @@
 title: "Loopback Plugs"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
-A loopback plug connects a device's output back to its input, allowing you to test the interface without external equipment. If you send data out and receive it back correctly, you've verified that the transmitter, receiver, and their supporting circuitry all work. If you don't, you've isolated the problem to the local device rather than the cable, remote endpoint, or protocol stack.
+A loopback plug connects a device's output back to its input, allowing you to test the interface without external equipment. If you send data out and receive it back correctly, you've verified that the transmitter and receiver both run and agree with each other. If you don't, you've isolated the problem to the local device rather than the cable, remote endpoint, or protocol stack.
 
 Loopback plugs are essential for answering the question: "Is it my device or the thing I'm connecting to?"
 
@@ -21,7 +21,7 @@ Most communication interfaces are bidirectional—they have separate transmit an
 - Protocol negotiation (in most cases)
 - Any intermediate equipment (hubs, switches, adapters)
 
-This reduces a complex system to just the local transmitter and receiver. If loopback works, your hardware is functional. If it fails, the problem is local.
+This reduces a complex system to just the local transmitter and receiver. If it fails, the problem is local. If it works, the local transmitter and receiver both run, but some local faults still pass, because both directions share them: a wrong baud rate, TX and RX swapped at the connector, or levels too weak to drive a long cable.
 
 ## Common Loopback Plugs
 
@@ -92,8 +92,10 @@ For basic "does the port work?" testing, plugging in a known-good device (keyboa
 
 For line-level audio interfaces:
 
-- **Stereo (TRS):** Connect tip (left) and ring (right) to sleeve (ground) through resistors, or loop tip to ring to test stereo channel routing
-- **Balanced (TRS):** Connect tip (hot) to ring (cold), leave sleeve grounded
+- **Stereo (TRS):** Run a cable from the output jack to the input jack: tip to tip (left), ring to ring (right), sleeve to sleeve (ground)
+- **Balanced (TRS):** The same, with tip as hot and ring as cold
+
+Don't join tip to ring on one plug. That shorts the left output to the right, or the two halves of a balanced output to each other. Turn down direct monitoring as well, or the loop can feed back.
 
 Audio loopback is commonly used with software that generates a test tone on the output and measures it on the input—useful for testing sound cards, audio interfaces, and mixer channels.
 
@@ -135,7 +137,7 @@ Most loopback plugs are easy to build:
 1. Jumper TX to RX on the header
 2. Send a known byte sequence from your firmware
 3. Check that the receive interrupt fires and the same bytes come back
-4. This validates the UART peripheral, baud rate generator, and GPIO pin configuration
+4. This validates the UART peripheral, interrupts, and GPIO pin configuration. It doesn't check the baud rate: transmit and receive share one clock, so a wrong rate still passes. Measure a bit's width with a scope or logic analyzer for that
 
 ### Automated Testing
 

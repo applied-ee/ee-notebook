@@ -2,10 +2,10 @@
 title: "Decade Resistance Box"
 weight: 70
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 A decade resistance box provides selectable precision resistance using rotary switches. Each switch controls one decade (1Ω, 10Ω, 100Ω, etc.), and the total resistance is the sum of all switch positions. Need 4,730Ω? Set the thousands dial to 4, hundreds to 7, tens to 3, and units to 0. The ability to dial in any resistance value instantly makes decade boxes invaluable for substitution testing, circuit simulation, and calibration.
@@ -90,13 +90,17 @@ When you don't know what resistance the circuit needs:
 
 This is useful for bias adjustments, feedback networks, and setting quiescent currents.
 
+**Add a fixed resistor in series** when a low value could do harm. Turning the dials can pass through 0Ω, or briefly go open between positions, and either can destroy a biased output stage. Where an open circuit is the dangerous case, change values with the power off. Most boxes are also for low voltage only: their terminals and clip leads are exposed.
+
 ### Sensor Simulation
 
-Resistive sensors (thermistors, RTDs, photoresistors, strain gauges) produce resistance proportional to their measured quantity. A decade box can simulate any sensor reading:
+Resistive sensors (thermistors, RTDs, photoresistors, strain gauges) produce resistance proportional to their measured quantity. A decade box can simulate many sensor readings:
 
 - Set the box to the resistance corresponding to a known temperature (for RTD testing)
 - Step through values to verify alarm thresholds
 - Simulate out-of-range conditions to test error handling
+
+**Limits:** A PT100 changes by about 0.39Ω per °C, so 0.1Ω per switch across four switches shifts the reading by about 1°C. Measure the box's actual resistance at the terminals instead of trusting the dials. Strain gauges change too little for this: a 0.1Ω step on a 350Ω gauge is a jump of about 140 microstrain. Use a bridge simulator or a large resistor in parallel with the gauge.
 
 **Reference tables:** Keep lookup tables for common sensors (PT100 RTD values, thermistor curves) to translate between physical quantity and resistance.
 
@@ -142,6 +146,6 @@ A DIY box is fine for general-purpose substitution but won't match the accuracy 
 
 - A decade resistance box eliminates the "resistor scavenger hunt"—no more digging through drawers for a 3.3k resistor when you can just dial it in
 - Substitution testing is often faster than removing and measuring suspect components, especially in dense PCBs
-- When a pot is suspected of being dirty or open, substitute a decade box and rotate through values to simulate pot rotation
+- When a pot is suspected of being dirty or open, substitute a decade box and step through values to simulate pot rotation, with a series resistor so it never reaches 0Ω
 - Keep the decade box near your bench with short test leads attached—the faster you can connect it, the more you'll use it
 - Label which decades are which if the box has small markings; misreading 1kΩ as 100Ω wastes time

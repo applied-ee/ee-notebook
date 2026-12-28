@@ -2,10 +2,10 @@
 title: "Adjustable Load Bank"
 weight: 100
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 An adjustable load bank provides a controllable load for testing power supplies, batteries, chargers, and other power sources. Instead of guessing whether a supply can deliver its rated current, you connect a load bank, dial up the current, and measure what actually happens: voltage sag, ripple under load, thermal behavior, and protection circuit response.
@@ -92,6 +92,8 @@ A power MOSFET or transistor controlled by an op-amp feedback loop creates a sim
 
 The op-amp drives the gate to maintain constant current through the sense resistor. Simple and effective for moderate power levels.
 
+**Choose the MOSFET by its safe operating area, not its wattage.** Ordinary switching MOSFETs like those above can form hot spots in this linear mode and fail well inside their power rating. Look for a DC curve in the datasheet's safe operating area graph, stay far below it, and share the power between several devices with a sense resistor each. A failed MOSFET usually shorts, so put a fuse in series with the source.
+
 ## Sizing a Load Bank
 
 Consider the power sources you need to test:
@@ -123,6 +125,9 @@ Consider the power sources you need to test:
 7. **Test beyond rated load** — verify overcurrent protection activates
 
 ### Battery Capacity Test
+
+> [!WARNING]
+> **Fuse the battery at its terminal, and use a load that cuts off by itself.** A failed load can short the battery, and an over-discharged lithium cell can catch fire when it is next charged. Check polarity before connecting, set the low-voltage cutoff first, work on a non-flammable surface, and don't leave the test unattended. A simple home-made load has none of these protections.
 
 1. **Fully charge the battery**
 2. **Connect electronic load in constant-current mode**
@@ -184,7 +189,7 @@ Load banks convert electrical energy to heat. Managing this heat is critical:
 - 8Ω at 50W: Draws 1.5A at 12V (18W dissipation)
 - 12Ω at 50W: Draws 1A at 12V (12W dissipation)
 
-Switch combinations in parallel give you 0.5A, 1A, 1.5A, 2.5A, 3A, 4A, 4.5A, and 5.5A steps (with some non-linearity due to parallel resistance).
+Switch combinations in parallel give you 1A, 1.5A, 2.5A, 3A, 4A, 4.5A, and 5.5A steps. At a fixed voltage the currents simply add.
 
 ## Commercial Options
 
@@ -209,7 +214,7 @@ Switch combinations in parallel give you 0.5A, 1A, 1.5A, 2.5A, 3A, 4A, 4.5A, and
 
 **Minimum operating voltage:** Many electronic loads need a minimum voltage to operate (often 2–3V). Testing very low voltage sources may not work.
 
-**Dynamic response:** Resistor-based loads can't do fast transients. Electronic loads vary in their transient capability.
+**Dynamic response:** Electronic loads vary in their transient capability, and their control loop and leads limit how fast they step. A resistor switched by a MOSFET close to the supply gives some of the fastest steps available. Switching by hand is no use for this, because the contacts bounce.
 
 ## In Practice
 

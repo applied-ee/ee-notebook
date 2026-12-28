@@ -2,10 +2,10 @@
 title: "Signal Tracer"
 weight: 90
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 A signal tracer is a high-gain audio amplifier with a probe, used to listen to signals at various points in a circuit. Touch the probe to a stage in an amplifier or receiver, and you hear whatever signal is present—amplified through the tracer's speaker. By moving from stage to stage, you follow the signal until it disappears or becomes distorted, pinpointing the faulty section.
@@ -37,11 +37,16 @@ Many signal tracers also include:
 - **Headphone jack:** For quieter listening or when the environment is noisy
 - **Visual indicator:** LED or meter that responds to signal presence
 
-The gain is high enough to hear microvolt-level signals from early preamp stages and sensitive enough to detect signal flow through RF circuits.
+The gain is high enough to hear millivolt-level signals from early preamp stages. A tracer built for it, with an extra preamp stage, can go lower.
 
 ## Using a Signal Tracer
 
 ### Basic Tracing Procedure
+
+> [!WARNING]
+> **The chassis may be live.** Some older radios and amplifiers have no mains transformer, and their chassis connects straight to one side of the mains. Clipping a ground lead to it puts mains on the tracer and whoever is holding it. Measure the chassis to earth with a meter before connecting. If it is live, or the set has no transformer, power it through an [isolation transformer]({{< relref "isolation-transformer" >}}).
+>
+> **The probe capacitor is the only barrier against high voltage.** Rate it above the highest voltage in the equipment (630V is a common choice for tube gear), and add a 100 kΩ resistor in series. Use a speaker, not headphones, on anything with high voltage.
 
 1. **Connect the ground clip** to circuit ground
 2. **Turn on the DUT** and provide an input signal (music, test tone, broadcast station)
@@ -61,6 +66,8 @@ For radio receivers, use the RF/demodulator probe:
 3. **Move to the IF stages** — the RF probe demodulates the signal
 4. **Move to the mixer output** — still IF frequency
 5. **Move to the RF amplifier** — front-end signal
+
+Expect to lose the signal toward the antenna. The diode needs tens of millivolts or more to conduct, and signals at the antenna and RF amplifier are usually far weaker. Silence there doesn't prove a fault; inject a stronger signal instead.
 
 The RF probe's diode detects (demodulates) the amplitude-modulated signal, converting it to audio that the tracer can amplify.
 
@@ -87,7 +94,7 @@ The fault is where the noise first appears as you trace from input to output.
 
 | Tool | What It Does | Direction of Trace |
 |------|--------------|-------------------|
-| Signal Tracer | Listens at each stage | Input → Output (forward) |
+| Signal Tracer | Listens at each stage | Either way: input → output, or back from the output as in the procedure above |
 | Signal Injector | Injects signal at each stage | Output → Input (backward) |
 
 **Tracer approach:** Start at the input, follow the signal toward the output until it stops.
@@ -105,7 +112,7 @@ A signal tracer is straightforward to build:
 **Parts:**
 - 2× NPN transistors (2N3904 or similar)
 - Small speaker (8Ω, 0.5W) or headphone jack
-- Coupling capacitors (0.1µF input, 10µF interstage)
+- Coupling capacitors (0.1µF input, rated above the highest voltage in the equipment under test; 10µF interstage)
 - Bias resistors (100kΩ, 10kΩ, 1kΩ typical values)
 - Volume pot (10kΩ–100kΩ audio taper)
 - 9V battery
@@ -119,21 +126,21 @@ Using an LM386 or similar audio amplifier IC simplifies construction:
 
 **Parts:**
 - LM386 audio amplifier IC
-- Input coupling capacitor (0.1µF–1µF)
+- Input coupling capacitor (0.1µF), rated above the highest voltage in the equipment under test
 - Output coupling capacitor (220µF)
 - Gain-setting components (per LM386 datasheet)
 - 8Ω speaker
 - 9V battery
 - Probe and ground lead
 
-The LM386 provides 20–200× gain (26–46dB) depending on configuration, enough for most signal tracing. It directly drives a small speaker.
+The LM386 provides 20–200× gain (26–46dB) depending on configuration, enough for most signal tracing. At the full 200×, 1mV in gives about 5mW in the speaker, so millivolt signals are clearly audible and microvolt ones need another stage in front. It directly drives a small speaker.
 
 ### RF Probe
 
 For RF tracing, add a demodulator probe:
 
 **Parts:**
-- Germanium diode (1N34A) or Schottky diode (1N5817)
+- Germanium diode (1N34A) or small-signal Schottky diode (such as the BAT85 or 1N5711). A power Schottky like the 1N5817 has too much capacitance, on the order of 100pF, and loads the circuit
 - 0.001µF bypass capacitor
 - 10kΩ–100kΩ load resistor
 - Small coupling capacitor to main tracer input
@@ -168,6 +175,6 @@ Modern options are less common—the oscilloscope has replaced the signal tracer
 ## In Practice
 
 - A signal tracer answers "is there signal here?" in one second—faster than setting up a scope for a simple presence check
-- For vintage radio repair, the tracer is indispensable—you can trace a signal from antenna to speaker and find exactly where it stops
+- For vintage radio repair, the tracer is indispensable—you can trace a signal from the IF stages to the speaker and find exactly where it stops
 - When chasing hum or noise, the tracer's audio output gives you immediate feedback as you probe ground connections, filter caps, and shielding
 - Keep the tracer next to your signal injector—they work together as a diagnostic pair
