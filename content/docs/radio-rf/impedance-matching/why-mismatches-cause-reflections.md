@@ -2,10 +2,10 @@
 title: "Why Mismatches Cause Reflections"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Why Mismatches Cause Reflections
@@ -60,7 +60,7 @@ A VSWR of 1:1 means no standing waves (perfect match). A VSWR of infinity means 
 | 2.0:1 | 9.5 | 11.1% | 88.9% |
 | 3.0:1 | 6.0 | 25.0% | 75.0% |
 | 5.0:1 | 3.5 | 44.4% | 55.6% |
-| 10:1 | 1.7 | 67.4% | 32.6% |
+| 10:1 | 1.7 | 66.9% | 33.1% |
 
 Return loss is related by: RL (dB) = -20 * log10(|gamma|). Higher return loss means a better match (less power reflected).
 
@@ -98,7 +98,7 @@ Mismatch loss — the power that fails to reach the load due to reflection — i
 - **VSWR is measured on the line, not at a point** — VSWR describes the standing wave pattern along the entire line. An SWR meter at the transmitter sees the mismatch transformed by the cable length and loss, which can be different from the mismatch at the antenna
 - **Short transient signals don't "see" mismatches the same way** — A single pulse shorter than the round-trip time experiences the mismatch as a delayed echo, not as a standing wave. Standing waves are a steady-state phenomenon
 - **A perfect match at one frequency may be terrible at another** — If the load impedance varies with frequency (as most antennas do), the match quality varies too. Always check VSWR across the intended operating bandwidth, not just at center frequency
-- **Return loss and insertion loss are different things** — Return loss measures reflected power. Insertion loss measures power not delivered to the load (including both reflection and dissipation). A lossy matched cable has low return loss but high insertion loss
+- **Return loss and insertion loss are different things** — Return loss measures reflected power. Insertion loss measures power not delivered to the load (including both reflection and dissipation). A lossy matched cable has high (good) return loss and also high (bad) insertion loss
 
 ## In Practice
 

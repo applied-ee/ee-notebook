@@ -2,10 +2,10 @@
 title: "Simple Matching Networks"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Simple Matching Networks
@@ -46,16 +46,16 @@ Both configurations give a perfect match at 144 MHz, but they differ in DC block
 
 The pi-network uses three components: two shunt elements and one series element, forming a shape like the Greek letter pi. It can be thought of as two L-networks back-to-back, which gives it an extra degree of freedom: the Q (bandwidth) can be chosen independently of the impedance transformation ratio.
 
-This is significant because the L-network's Q is fixed once the impedances are chosen. A pi-network allows designing for a specific Q — higher Q for narrower bandwidth and more selectivity, lower Q for broader bandwidth.
+This is significant because the L-network's Q is fixed once the impedances are chosen. A pi-network allows designing for a specific Q — higher Q for narrower bandwidth and more selectivity. It can't go below the Q of the L-network for the same two impedances, so a pi can only narrow the bandwidth. Widening it takes more sections.
 
 Pi-networks are common in vacuum tube transmitter output stages (the classic "pi-tank"), where they simultaneously match the high plate impedance to a 50-ohm load and filter out harmonics. Component values tend to be practical at HF frequencies — inductors in the microhenry range and capacitors in the tens to hundreds of picofarads.
 
 **Pi-network design approach:**
 
 1. Choose a loaded Q (typically 5-15 for transmitter output)
-2. Calculate intermediate impedance: R_virtual = R_low * (Q^2 + 1) — but this virtual resistance must be less than R_high
+2. Calculate intermediate impedance: R_virtual = R_high / (Q^2 + 1), where Q is that of the high-resistance side. This virtual resistance must be less than both R_low and R_high
 3. Design two L-sections transforming from each side to the virtual resistance
-4. Combine the two shunt elements at the junction (they add in parallel)
+4. Combine the two series elements that meet in the middle into one (their reactances add)
 
 ## The T-Network
 
@@ -83,17 +83,17 @@ Real inductors and capacitors aren't ideal. Every real component has parasitic e
 
 **Capacitor self-resonance.** Every capacitor has parasitic inductance from its leads and plates. Above the self-resonant frequency (SRF), a capacitor acts as an inductor. A typical leaded ceramic capacitor might have an SRF of 100-500 MHz. A 0402 chip capacitor might be usable to several GHz. Always check that the capacitor is operating well below its SRF.
 
-**Standard values.** A 9.6 pF capacitor isn't available off the shelf. The nearest standard E24 values are 8.2 pF and 10 pF. Either will shift the match slightly off the design frequency. In practice, a fixed capacitor close to the calculated value plus a small trimmer for fine adjustment is a common approach.
+**Standard values.** A 9.6 pF capacitor isn't available off the shelf. The nearest standard E24 values are 9.1 pF and 10 pF. Either will shift the match slightly off the design frequency. In practice, a fixed capacitor close to the calculated value plus a small trimmer for fine adjustment is a common approach.
 
 **Component values at common frequencies:**
 
 | Match (50 to X ohms) | Frequency | L_series | C_shunt | Notes |
 |---|---|---|---|---|
-| 50 to 75 | 145 MHz | 54.8 nH | 14.7 pF | Coax mismatch |
+| 50 to 75 | 145 MHz | 38.8 nH | 10.3 pF | Coax mismatch |
 | 50 to 200 | 145 MHz | 95.7 nH | 9.6 pF | Typical antenna mismatch |
 | 50 to 200 | 435 MHz | 31.9 nH | 3.2 pF | UHF band, smaller values |
 | 50 to 200 | 2.4 GHz | 5.7 nH | 0.58 pF | Sub-pF capacitors needed |
-| 50 to 300 | 7 MHz | 567 nH | 79.7 pF | HF band, larger values |
+| 50 to 300 | 7 MHz | 2.54 uH | 169 pF | HF band, larger values |
 
 The trend is clear: higher frequencies require smaller component values, which eventually become impractical for lumped components. Above a few GHz, matching is typically done with transmission line stubs or distributed elements rather than discrete L's and C's.
 
@@ -114,10 +114,10 @@ For complex impedances (with a reactive component), the first step is to absorb 
 
 ## Caveats
 
-- **An L-network's Q is fixed** — The bandwidth cannot be independently set. If the impedance ratio requires Q = 5, that's what the result is. If different bandwidth is needed, use a pi or T
-- **Two L-network solutions always exist** — For any impedance pair, the series element can go on either side. One gives low-pass behavior, the other high-pass. Choose based on whether harmonic suppression (low-pass) or DC blocking (capacitor in series) is more important
+- **An L-network's Q is fixed** — The bandwidth cannot be independently set. If the impedance ratio requires Q = 5, that's what the result is. For a narrower bandwidth, use a pi or T. For a wider one, use more sections
+- **Two L-network solutions always exist** — For two resistances, the shunt element always goes across the higher one, and the series element faces the lower one. The two solutions swap the parts: series L with shunt C gives low-pass behavior, series C with shunt L high-pass. Choose based on whether harmonic suppression (low-pass) or DC blocking (capacitor in series) is more important
 - **Component parasitics dominate at UHF and above** — A 5 nH inductor might just be a short trace on a PCB. A 0.5 pF capacitor might be smaller than the pad capacitance. Matching at microwave frequencies is a different game from HF matching
-- **Insertion loss comes from component Q, not network Q** — A high-Q matching network with low-Q components is lossy. A low-Q matching network with high-Q components is efficient. The network Q sets bandwidth; the component Q sets loss
+- **Insertion loss depends on both Qs** — The fraction of power lost is roughly the network Q divided by the component Q. A high-Q matching network with low-Q components is lossy. A low-Q matching network with high-Q components is efficient
 - **Verification with a VNA is essential** — Calculated values get close, but parasitic capacitance from the PCB layout, lead inductance, and coupling between components shift the actual match. Always measure and tweak on the bench
 - **Temperature changes component values** — Inductors with ferrite cores can drift significantly with temperature. NPO/C0G capacitors are stable; X7R and Y5V are not. Use stable dielectrics in matching networks
 

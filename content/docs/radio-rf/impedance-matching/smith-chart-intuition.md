@@ -2,10 +2,10 @@
 title: "Smith Chart Intuition"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Smith Chart Intuition
@@ -80,9 +80,11 @@ Option 1 (shunt-C then series-L):
 - Add shunt C to move along constant-G = 0.25 circle to the point where it intersects the r = 1 circle (on the impedance chart)
 - Switch back to impedance and add series L to move along r = 1 to the center
 
-Option 2 (series-C then shunt-L):
-- Add series C to move along constant-R = 4 circle downward to intersect the g = 1 circle (on the admittance chart)
-- Switch to admittance and add shunt L to reach the center
+Option 2 (shunt-L then series-C):
+- Switch to admittance and add shunt L to move along the constant-G = 0.25 circle the other way, to the upper point where it crosses the r = 1 circle
+- Switch back to impedance and add series C to move down along r = 1 to the center
+
+Starting with a series part does not work here: the r = 4 circle never touches the g = 1 circle. The shunt part goes on the high-resistance side.
 
 The Smith chart makes these paths visible graphically. It's much faster than algebraic calculation once the chart is familiar, and it gives immediate visual feedback about whether a design is feasible.
 
@@ -95,8 +97,8 @@ A well-matched antenna at its design frequency should pass through or near the c
 - A small, tight loop near center: good broadband match
 - A large arc swinging far from center: narrowband match, significant mismatch off-frequency
 - Trace passing through the real axis: resonance (zero reactance) at that frequency
-- Trace on the inductive (top) side: antenna is electrically short
-- Trace on the capacitive (bottom) side: antenna is electrically long
+- Trace on the inductive (top) side: antenna is electrically long
+- Trace on the capacitive (bottom) side: antenna is electrically short
 
 ## Why It's Still Useful
 
