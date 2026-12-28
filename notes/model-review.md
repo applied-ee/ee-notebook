@@ -280,6 +280,22 @@ Run on 2026-12-28. The one page checked in the pilot is not repeated. 48 of the 
 
 Run on 2026-12-28. 21 of the 23 pages had at least one finding.
 
+### Architecture & Abstraction
+
+| Subsection | Pages checked | Unsafe | Wrong | Misleading | Imprecise | Per page |
+|---------|---------------|--------|-------|------------|-----------|----------|
+| Abstraction Layers | 5 | 0 | 0 | 1 | 1 | 0.4 |
+| Composition Patterns | 5 | 0 | 1 | 2 | 0 | 0.6 |
+| Abstraction Leakage & Failure Propagation | 5 | 0 | 4 | 1 | 1 | 1.2 |
+| Device-Level Thinking | 5 | 1 | 3 | 5 | 1 | 2.0 |
+| System-Level Thinking | 5 | 1 | 3 | 3 | 2 | 1.8 |
+| Practical Mental Models | 5 | 0 | 1 | 4 | 2 | 1.4 |
+| Integrated Circuits as Layer-Spanning Artifacts | 5 | 0 | 2 | 2 | 0 | 0.8 |
+| Section index | 1 | 0 | 0 | 0 | 0 | 0.0 |
+| **Total** | **36** | **2** | **14** | **18** | **7** | **1.1** |
+
+Run on 2026-12-28. 21 of the 36 pages had at least one finding.
+
 ### Before and After
 
 Every change, old text and new, with the reason and a box to tick:
@@ -1286,6 +1302,52 @@ The order table asks for the 2 appendix files with Fundamentals. That session mi
 | 2026-12-28 | *Signal Tracing* | Half-split finds the fault in log2(N) steps | Only for one fault in a straight chain. Inside a feedback loop every stage looks wrong | Reasoning | Misleading | Fixed |
 | 2026-12-28 | *Thermal & Intermittent Faults* | Freeze spray on a powered board | Some freeze sprays are highly flammable, and all can cause frostbite | [Wikipedia, Freeze spray](https://en.wikipedia.org/wiki/Freeze_spray) | Unsafe | Fixed |
 | 2026-12-28 | *Thermal & Intermittent Faults* | Flex the board by hand while it is powered | Needs an insulated tool, and hands off any board with mains or high voltage | Reasoning | Unsafe | Fixed |
+
+### Architecture & Abstraction Findings
+
+| Date | Page | Claim | What is wrong | Evidence | Severity | Status |
+|------|------|-------|---------------|----------|----------|--------|
+| 2026-12-28 | *Primitives, Blocks, Subsystems, Devices, Systems* | Supply sequencing on a multi-rail board given as a system-level question | A single board is a device by the definition on this page, and *Sequencing, Bring-Up, and Reset Domains* treats sequencing as device-level | Reasoning | Imprecise | Logged |
+| 2026-12-28 | *Why Abstractions Exist (and When They Break)* | Abstractions break gradually, not all at once | Many break abruptly: thermal shutdown, undervoltage lockout, latch-up, or a missed timing edge | Reasoning | Misleading | Logged |
+| 2026-12-28 | *From Subsystem to Device* | Split planes listed as a normal ground strategy | For most mixed-signal boards one solid plane is better | Matches *Grounding Strategy in Schematics* and *Partitioning* | Misleading | Logged |
+| 2026-12-28 | *Interfaces Between Layers* | A clock arrives before the data it accompanies | The other way round: data must be stable before the clock edge that captures it | Reasoning; matches setup time on the same page | Wrong | Logged |
+| 2026-12-28 | *Interfaces Between Layers* | Reflections occur when driver output and receiver input impedances do not match the line | Matching at one end is enough. Most receivers are high impedance on purpose | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Downward Failure Propagation* | Over-clocking a peripheral can cause latch-up | Over-clocking causes errors and heat. Latch-up needs a voltage beyond the rails, or injected current | [Wikipedia, Latch-up](https://en.wikipedia.org/wiki/Latch-up) | Wrong | Logged |
+| 2026-12-28 | *Downward Failure Propagation* | After a brief power cut, parasitic thyristors re-trigger more easily | They keep no state once the supply is really off. The risks are a supply that never fell far enough to release the latch, and hidden damage from the overcurrent | [Wikipedia, Latch-up](https://en.wikipedia.org/wiki/Latch-up); reasoning | Wrong | Logged |
+| 2026-12-28 | *How Internal Behavior Leaks Out of ICs* | At low frequency the supply impedance is set by capacitor ESR and plane resistance | The regulator control loop sets it. Capacitors take over above the loop bandwidth | Reasoning | Imprecise | Logged |
+| 2026-12-28 | *Misdiagnosis from Reasoning at the Wrong Layer* | More capacitance always reduces noise somewhat | It can add an anti-resonance or make a regulator unstable, which is the point of the example that opens this page | Reasoning | Wrong | Logged |
+| 2026-12-28 | *Upward Failure Propagation* | A drifted reference is compensated by the regulator loop | The loop makes the output follow the reference, so the error passes straight through. It corrects errors in the pass element, not in the reference or the feedback divider | Calculated | Wrong | Logged |
+| 2026-12-28 | *Upward Failure Propagation* | 2% resistor drift becomes 0.5% error, attenuated by loop gain | True only for a part inside the forward path. In the feedback divider, 2% can give up to 2% at the output | Calculated | Misleading | Logged |
+| 2026-12-28 | *Cross-Subsystem Interactions* | Crystal oscillators drift 1–10 ppm/°C | At that rate, 85 °C gives 85–850 ppm. Common crystals stay within tens of ppm over their whole range, and the curve is not linear | Calculated; [Wikipedia, Crystal oscillator](https://en.wikipedia.org/wiki/Crystal_oscillator) | Wrong | Logged |
+| 2026-12-28 | *Cross-Subsystem Interactions* | Separate ground regions with a single-point connection minimize ground coupling | Contradicts the caveat on the same page. A solid plane with separated placement is the better default | Matches *Grounding Strategy in Schematics* | Misleading | Logged |
+| 2026-12-28 | *Cross-Subsystem Interactions* | With local decoupling the shared rail carries only DC | Local capacitors supply only the fast part. Slower load steps still come down the shared rail | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Sequencing, Bring-Up, and Reset Domains* | A floating output can make a downstream device operate erratically | If it drives a motor, heater, or relay, this can start it at power-up. The page gives no remedy: a pull resistor that holds the safe state | Reasoning | Unsafe | Logged |
+| 2026-12-28 | *Sequencing, Bring-Up, and Reset Domains* | Rails must come up core first, then I/O | It depends on the part. Some need the opposite order and many accept any. The datasheet decides | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Sequencing, Bring-Up, and Reset Domains* | Bring the analog supply up before the digital one | Can break a rating. The STM32F103 allows at most 300 mV between VDD and VDDA, during power-up too | [ST DS5319, STM32F103](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf) | Misleading | Logged |
+| 2026-12-28 | *Sequencing, Bring-Up, and Reset Domains* | Handle an unexpected early interrupt by ignoring it | An interrupt whose source is not cleared fires again at once and locks up the processor. Clear it or mask it | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Sequencing, Bring-Up, and Reset Domains* | A reset does not clear charge trapped in ESD protection structures | ESD structures do not store state like that. What a reset cannot clear is latch-up | [Wikipedia, Latch-up](https://en.wikipedia.org/wiki/Latch-up) | Wrong | Logged |
+| 2026-12-28 | *"Works Alone" vs "Works Integrated"* | A lab supply has near-zero impedance over a wide frequency range and does not droop | Its leads alone, at about 1 µH, are 0.6 Ω at 100 kHz and 6 Ω at 1 MHz. A regulator on the board with local capacitors is usually better at high frequency. The bench advantage is the lack of other loads | Calculated | Wrong | Logged |
+| 2026-12-28 | *"Works Alone" vs "Works Integrated"* | Cable impedance changes with frequency and termination | The impedance seen *at the input* does. The characteristic impedance is nearly constant | Reasoning | Imprecise | Logged |
+| 2026-12-28 | *Environmental and Human Inputs* | Load dump happens when a large inductive load is disconnected | It is the battery being disconnected while the alternator charges it. The surge can reach about 120 V | [Wikipedia, Load dump](https://en.wikipedia.org/wiki/Load_dump); matches *Automotive Power Domain* | Wrong | Logged |
+| 2026-12-28 | *Environmental and Human Inputs* | "Dielectric absorption" used for moisture in the board material | That term means a capacitor recovering charge after discharge. The effect described is moisture absorption | Matches the glossary | Imprecise | Logged |
+| 2026-12-28 | *Environmental and Human Inputs* | Conformal coating reduces cooling and may cause overheating | A thin coating hardly matters. Potting and sealed enclosures are what change the cooling | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Observability Limits at System Scale* | Connecting an instrument creates a ground loop that corrupts the measurement | It can also cause a short or a shock: an earthed scope clip on a mains-referenced or floating point carries fault current. Opening a mains-powered enclosure needs its own precautions | Settled on *Isolation Transformer* | Unsafe | Logged |
+| 2026-12-28 | *Observability Limits at System Scale* | Clamp a current probe on the main power cable | Around the whole cable it reads zero, because the two currents cancel. It must go around one conductor | [Wikipedia, Current clamp](https://en.wikipedia.org/wiki/Current_clamp) | Misleading | Logged |
+| 2026-12-28 | *Systems as Coordination Problems* | A 5 V CMOS input threshold of 2.5 V may be close to or above the 3.3 V output level | 2.5 V is below 3.3 V. The problem is the guaranteed input-high level, about 3.5 V | Calculated; matches *Logic Families* | Wrong | Logged |
+| 2026-12-28 | *Systems as Coordination Problems* | An intermittent failure usually has a timing race at its root | Just as often a cracked joint, a connector, or temperature, as *Healthy vs Broken at Each Layer* says | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Why Bench-Stable Designs Fail in Systems* | A lab supply has milliohm impedance across a wide frequency range, and the system path makes it 10 to 100 times worse | Only inside its loop bandwidth. The leads dominate above that, and local capacitors on a board usually do better | Calculated | Wrong | Logged |
+| 2026-12-28 | *Why Bench-Stable Designs Fail in Systems* | CMOS delay increases about 0.3% per °C, so margins shrink when hot | True of older logic. In low-voltage modern processes delay can grow when *cold*, and hold time is at risk when parts are fast. Test both ends | Reasoning | Imprecise | Logged |
+| 2026-12-28 | *Energy, Information, Time, and Control* | Intermittent failures that depend on conditions are almost always timing-related | Cracked joints, connectors, leakage, and thermal faults are just as common | Matches *Healthy vs Broken at Each Layer* | Misleading | Logged |
+| 2026-12-28 | *Energy, Information, Time, and Control* | A sensor converts physical energy into electrical energy | Only some do, such as thermocouples and photodiodes. Thermistors and strain gauges change a resistance and need power | Reasoning | Imprecise | Logged |
+| 2026-12-28 | *Healthy vs Broken at Each Layer* | Oscillation needs loop gain above one and 180° of phase shift | 180° *on top of* the inversion of negative feedback: 360° in total | Matches the glossary | Imprecise | Logged |
+| 2026-12-28 | *Designing for Debuggability* | Separate analog and digital ground regions joined at one point | Splitting the plane to make it measurable often causes the noise. Put ground test points on a solid plane instead | Matches *Grounding Strategy in Schematics* | Misleading | Logged |
+| 2026-12-28 | *Designing for Debuggability* | Zero-ohm resistors and solder jumpers disconnect a circuit without soldering | Both need a soldering iron. What they avoid is cutting traces | Reasoning | Wrong | Logged |
+| 2026-12-28 | *Designing for Debuggability* | Test points on the bottom side are functionally useless | Production test fixtures normally probe the bottom. It depends on who needs them | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Designing for Debuggability* | Inner-layer signals can only be probed destructively | A through via brings them to the surface, unless it is covered with solder mask. Blind and buried vias are the real problem | Reasoning | Misleading | Logged |
+| 2026-12-28 | *What Can and Can't Be Treated as a Black Box* | An op-amp works as specified while its common-mode input is within the supply rails | Many need headroom. The TL072 input must stay at least 1.5 V above the negative rail | [TI TL072 datasheet](https://www.ti.com/lit/ds/symlink/tl072.pdf) | Wrong | Logged |
+| 2026-12-28 | *What Can and Can't Be Treated as a Black Box* | Operating at absolute maximum guarantees no permanent damage | Long exposure at the limit can still harm reliability, and most datasheets say so | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Collapsed Subsystems* | The whole specification of a fixed LDO is determined by the silicon | Its stability depends on the output capacitor, as the next page explains | Matches *Why External Components Still Matter* | Misleading | Logged |
+| 2026-12-28 | *ICs Are Not an Abstraction Level* | A single MOSFET in SOT-23 is an IC in the manufacturing sense | It is a discrete semiconductor. An IC has several interconnected elements on the die | Reasoning | Wrong | Logged |
 
 ### Outside the Pilot Pages
 
