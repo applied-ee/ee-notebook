@@ -122,7 +122,7 @@ Building this flowgraph teaches signal processing concepts hands-on: sample rate
 
 After the basic FM receiver, progressively more complex flowgraphs teach AM demodulation, SSB reception, digital signal decoding, and signal recording/playback.
 
-## SDR Limitations Discovered Through Experiments
+## SDR Limitations to Expect
 
 Working with an SDR quickly reveals its limitations — and understanding those limitations is itself educational:
 

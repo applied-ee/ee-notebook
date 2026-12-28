@@ -57,7 +57,7 @@ The only reliable way to understand enclosure effects is to measure. The procedu
 2. **Place the circuit in the enclosure and remeasure**: Use the same test cables and calibration. Note every parameter that changed.
 3. **Modify and iterate**: Adjust antenna dimensions, add absorber, move components, modify the enclosure until the in-enclosure performance meets requirements.
 
-Typical before/after measurements for a 915 MHz antenna in an ABS enclosure:
+An invented example for a 915 MHz antenna in an ABS enclosure, to show the pattern to look for. These are not measurements:
 
 | Parameter | Open Bench | In ABS Enclosure (2 mm gap) | After Antenna Re-tuning |
 |---|---|---|---|
@@ -66,7 +66,7 @@ Typical before/after measurements for a 915 MHz antenna in an ABS enclosure:
 | VSWR | 1.17:1 | 2.3:1 | 1.29:1 |
 | Bandwidth (2:1 VSWR) | 45 MHz | 30 MHz | 38 MHz |
 
-The enclosure shifted the resonant frequency by 37 MHz — a 4% shift. After re-tuning (shortening the antenna element to compensate), the performance was nearly recovered, though the bandwidth was slightly reduced.
+In this example the enclosure shifts the resonant frequency by 37 MHz — a 4% shift. After re-tuning (shortening the antenna element to compensate), the performance nearly recovers, though the bandwidth is slightly reduced.
 
 ## Enclosure Resonance: When the Box Fights Back
 
@@ -112,7 +112,7 @@ Without feedthrough filtering, a shielded enclosure is like a room with a locked
 
 ## Practical Enclosure Design Advice
 
-Based on accumulated experience with enclosures at RF:
+Rules of thumb for enclosures at RF:
 
 - **Always test in the final enclosure**: This cannot be overstated. Bench measurements are a starting point, not the final answer.
 - **Design antenna compensation from the start**: If the antenna will be inside a plastic enclosure, simulate with the dielectric present. Or better, prototype with the enclosure material in place and tune empirically.

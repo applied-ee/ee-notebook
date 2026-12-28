@@ -95,7 +95,7 @@ These can overlap — a grounded metal chassis can serve as all three — but th
 
 Because the ground plane carries RF current, its geometry affects the antenna just as much as the radiating element. Moving a ground wire changes the current distribution, which changes the radiation pattern and impedance.
 
-A concrete example: many handheld devices use the coaxial cable shield as part of the antenna ground plane. If the cable is rerouted (say, during debugging), the antenna's impedance and pattern change. I've seen cases where moving a USB cable 2 cm shifted a 2.4 GHz antenna's resonance by 50 MHz and degraded the match from VSWR 1.3:1 to 3:1.
+A concrete example: many handheld devices use the coaxial cable shield as part of the antenna ground plane. If the cable is rerouted (say, during debugging), the antenna's impedance and pattern change. Moving a USB cable by a couple of centimeters can shift the resonance of a 2.4 GHz antenna by tens of MHz and noticeably degrade the match.
 
 Similarly, adding or removing screws from a metal enclosure near the antenna changes the effective ground plane and can shift performance. This is why antenna measurements should always be done in the final mechanical configuration.
 
