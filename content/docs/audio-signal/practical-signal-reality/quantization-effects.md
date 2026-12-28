@@ -2,10 +2,10 @@
 title: "Quantization Effects"
 weight: 10
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Quantization Effects
@@ -95,5 +95,5 @@ Each doubling of the sample rate improves SNR by 3 dB (= ½ bit). Getting one ex
 
 - Audio that sounds harsh or metallic at low levels but clean at high levels indicates quantization distortion — add dither or use more bits
 - A spectrum showing harmonics of a low-level sine wave that disappear when dither is added confirms quantization distortion
-- Noise floor that appears lower than the theoretical limit for the bit depth suggests the measurement isn't capturing the full noise (check bandwidth)
+- A noise floor on an FFT that sits far below the theoretical limit for the bit depth is normal: each bin holds only a small share of the noise. Add up all the bins to compare with the formula
 - A delta-sigma converter that shows excessive noise likely has inadequate decimation filtering, allowing shaped noise to alias back in

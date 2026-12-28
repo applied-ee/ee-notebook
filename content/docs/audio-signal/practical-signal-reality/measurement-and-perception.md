@@ -2,10 +2,10 @@
 title: "Measurement & Perception"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Measurement & Perception
@@ -94,7 +94,7 @@ A-weighting is a frequency-weighting curve that approximates the ear's sensitivi
 - 4 kHz: +1 dB
 - 10 kHz: -2.5 dB
 
-A-weighted measurements always give better (lower noise, better SNR) numbers than unweighted measurements because they de-emphasize frequency regions where noise typically concentrates (low frequencies from 1/f noise, high frequencies from thermal noise). Some datasheets only report A-weighted specs — always check.
+A-weighted measurements nearly always give better (lower noise, better SNR) numbers than unweighted measurements because they de-emphasize low frequencies, where hum and 1/f noise concentrate, and the top of the band. White noise reads about 2 dB lower. (Noise concentrated between 2 and 5 kHz reads about 1 dB *higher*.) Some datasheets only report A-weighted specs — always check.
 
 ### Masking
 
@@ -108,8 +108,8 @@ Masking is why lossy audio compression (MP3, AAC) works — it removes signal co
 ### Distortion Character
 
 Not all distortion sounds equally bad:
-- **Even harmonics (2nd, 4th)** — Often described as "warm" or "pleasant." Musical relationship to the fundamental (octaves). Tube amplifiers produce primarily even harmonics
-- **Odd harmonics (3rd, 5th, 7th)** — Sound harsher. Musically dissonant. Semiconductor clipping produces primarily odd harmonics. Digital clipping produces strong odd harmonics
+- **Even harmonics (2nd, 4th)** — Often described as "warm" or "pleasant." Musical relationship to the fundamental (octaves). Single-ended tube amplifiers produce mostly 2nd harmonic. Push-pull ones cancel much of it, leaving odd harmonics
+- **Odd harmonics (3rd, 5th, 7th)** — Often described as harsher, but the order matters more than odd or even. The 3rd is an octave plus a fifth and the 5th is close to a major third, both consonant. Dissonance starts around the 7th. Semiconductor clipping produces primarily odd harmonics. Digital clipping produces strong odd harmonics
 - **High-order harmonics** — Sound increasingly harsh and metallic. Crossover distortion (Class-B, Class-D dead time) produces high-order harmonics that are disproportionately audible
 
 **0.1% THD from even harmonics is far less objectionable than 0.1% THD from odd or high-order harmonics.** THD alone doesn't capture this — the spectrum of the distortion matters as much as its level.
