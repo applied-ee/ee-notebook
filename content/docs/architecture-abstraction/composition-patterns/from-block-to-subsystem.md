@@ -2,10 +2,10 @@
 title: "From Block to Subsystem"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # From Block to Subsystem

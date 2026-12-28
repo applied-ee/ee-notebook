@@ -2,10 +2,10 @@
 title: "How Internal Behavior Leaks Out of ICs"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # How Internal Behavior Leaks Out of ICs
@@ -20,7 +20,7 @@ Every IC draws current from its supply pins, and that current is never constant.
 
 This varying current flows through the impedance of the supply network — trace resistance, via inductance, plane impedance, connector resistance — and creates voltage variations on the supply rail. The voltage variation is visible to every other IC on the same rail. The internal behavior of one IC has leaked through the power supply into every other IC that shares it.
 
-The leakage is frequency-dependent. At low frequencies, the supply network's impedance is low (dominated by capacitor ESR and plane resistance), and the voltage variation is small. At higher frequencies — tens to hundreds of megahertz, where digital switching and resonances dominate — the supply impedance can be much higher, and the resulting voltage noise is correspondingly larger. The worst leakage often occurs at frequencies where the supply network has impedance peaks due to anti-resonances between decoupling capacitors.
+The leakage is frequency-dependent. At low frequencies, the supply network's impedance is low (held down by the regulator's control loop, then by the bulk capacitors above the loop's bandwidth), and the voltage variation is small. At higher frequencies — tens to hundreds of megahertz, where digital switching and resonances dominate — the supply impedance can be much higher, and the resulting voltage noise is correspondingly larger. The worst leakage often occurs at frequencies where the supply network has impedance peaks due to anti-resonances between decoupling capacitors.
 
 ## Thermal Leakage
 

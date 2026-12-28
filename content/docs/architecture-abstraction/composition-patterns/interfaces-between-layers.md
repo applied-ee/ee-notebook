@@ -2,10 +2,10 @@
 title: "Interfaces Between Layers"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Interfaces Between Layers
@@ -41,7 +41,7 @@ Signals flow in the direction the design intends — input to output, sensor to 
 
 **How it fails:**
 
-- *Impedance mismatch.* The driver's output impedance and the receiver's input impedance don't match the interconnect's characteristic impedance, causing reflections that distort the signal. At low frequencies this is invisible; at high frequencies or fast edge rates it dominates.
+- *Impedance mismatch.* Neither end of the interconnect is matched to its characteristic impedance, so reflections bounce back and forth and distort the signal. Matching one end, at the source or at the receiver, is usually enough. At low frequencies this is invisible; at high frequencies or fast edge rates it dominates.
 - *Loading.* The receiver draws more current than the driver can supply, or presents more capacitance than the driver can charge within the required timing. The signal's shape degrades — slower edges, reduced swing, or ringing.
 - *Level incompatibility.* A 3.3 V output driving a 5 V-threshold input, or an analog signal exceeding the input range of the receiving block. The signal is present but doesn't meet the receiver's requirements.
 - *Bandwidth mismatch.* The receiving block's bandwidth is lower than the signal's content requires, filtering out information. Or the interconnect's bandwidth is limited, rounding edges and reducing timing margins.
@@ -53,7 +53,7 @@ Signals flow in the direction the design intends — input to output, sensor to 
 
 Timing relationships cross layer boundaries in both directions, and are often the most fragile interfaces in a design.
 
-**What the interface promises:** Events happen in a defined order, with defined spacing, within defined windows. A clock arrives before the data it accompanies. A reset is released only after all supplies are stable. An enable signal is asserted only after the preceding subsystem has completed its initialization. These temporal contracts are what make sequential and coordinated behavior possible.
+**What the interface promises:** Events happen in a defined order, with defined spacing, within defined windows. Data is stable before the clock edge that captures it. A reset is released only after all supplies are stable. An enable signal is asserted only after the preceding subsystem has completed its initialization. These temporal contracts are what make sequential and coordinated behavior possible.
 
 **What crosses the boundary:** Clock signals, reset signals, enable signals, interrupt requests, synchronization handshakes, and — implicitly — the assumption that certain events are independent in time. The timing interface also carries uncertainty: every real timing relationship has jitter, skew, and variation across temperature and voltage.
 
