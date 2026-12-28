@@ -180,6 +180,7 @@ Every change, old text and new, with the reason and a box to tick:
 - [Measurement & Test](changes/2026-12-28-measurement.md)
 - [Debugging, Failure & Repair](changes/2026-12-28-debugging.md)
 - [Fundamentals](changes/2026-12-28-fundamentals.md)
+- [Analog Electronics and Appendix](changes/2026-12-28-analog.md)
 
 ## Findings
 
@@ -558,47 +559,47 @@ Every change, old text and new, with the reason and a box to tick:
 
 | Date | Page | Claim | What is wrong | Evidence | Severity | Status |
 |------|------|-------|---------------|----------|----------|--------|
-| 2026-12-28 | *Multistage Amplifiers* | Loading is "why impedance matching between stages matters" | The aim is the opposite: low output into high input impedance, as the fixes listed next say | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Op-Amps* | Most op-amps are not stable with capacitive loads | Most tolerate some, often about 100 pF at unity gain. The limit is in the datasheet | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Op-Amps* | Lists the comparator among linear functions, and an op-amp as a poor comparator | A comparator is not linear. Also missing: many op-amps have clamp diodes between the inputs, which conduct when used that way | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Single-Transistor Amplifiers* | Distortion only at low signal levels means bias near cutoff | A single stage near cutoff gets worse as the signal grows. Distortion that is worst at low level is crossover distortion | Reasoning | Wrong | Logged |
-| 2026-12-28 | *Single-Transistor Amplifiers* | A coupling cutoff 10× below the signal avoids tilt | It keeps phase shift to 6°, but a square wave still droops 27%. For under about 3%, 100× | Calculated | Misleading | Logged |
-| 2026-12-28 | *DC Biasing* | Overdrive from 0.5 to 1.5 V is a 3:1 variation in I_D | Saturation current goes with the square of overdrive: 9:1 | Calculated | Wrong | Logged |
-| 2026-12-28 | *DC Biasing* | BJT noise is lowest from hundreds of µA to a few mA | It depends on source resistance. The best current is about 370 µA for 1 kΩ, 37 µA for 10 kΩ, 4 µA for 100 kΩ (β = 200) | Calculated | Misleading | Logged |
-| 2026-12-28 | *Operating Regions* | Saturation gives a flat top, cutoff a flat bottom. Said four times | Reversed for the common-emitter stage described: saturation pulls the collector low, cutoff leaves it at VCC. The page itself says so under *Cutoff* | Reasoning | Wrong | Logged |
-| 2026-12-28 | *Operating Regions* | A heavier load can push a transistor into saturation | As a switch, it pulls the transistor **out** of saturation, and it overheats | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Operating Regions* | Gain is highest mid-swing and lower near both extremes | In a BJT stage without degeneration, gain rises with collector current, so it is lowest near cutoff and rises until saturation begins | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Temperature & Drift* | R_DS(on) tempco makes paralleled MOSFETs share current | Only when fully on. In linear use the falling threshold makes the hottest one take more | Reasoning; see *MOSFETs* | Misleading | Logged |
-| 2026-12-28 | *Active Filters* | Op-amp offset is naturally blocked in high-pass and band-pass filters | They block DC from the stage before. The op-amp adds its own offset at the output | Reasoning | Wrong | Logged |
-| 2026-12-28 | *Active Filters* | GBW of 10× cutoff, "more for high-Q" | Fine for Butterworth (cutoff 2% off). At Q = 5 it moves the peak and leaves the gain at cutoff 14 dB low; 100× leaves it 1 dB low | Calculated | Imprecise | Logged |
-| 2026-12-28 | *Active Filters* | Above its bandwidth, a filter "deviates" | A Sallen-Key low-pass stops attenuating and lets high frequencies through, because op-amp output impedance rises. A final RC fixes it | [TI SLOA049D](https://www.ti.com/lit/an/sloa049d/sloa049d.pdf), section 11.1 | Misleading | Logged |
-| 2026-12-28 | *RC & RL Filters* | 1 µF is the standard choice for 20 Hz into 10 kΩ | That puts 20 Hz itself 2.1 dB down. 4.7 µF gives 0.1 dB | Calculated | Misleading | Logged |
-| 2026-12-28 | *RC & RL Filters* | A cutoff one decade below the signal minimizes tilt | Same as on *Single-Transistor Amplifiers*: 27% droop on a square wave | Calculated | Misleading | Logged |
-| 2026-12-28 | *RC & RL Filters* | For precision, switch to active filters | Their cutoff is set by the same resistors and capacitors. Tolerance is no better | Reasoning | Wrong | Logged |
-| 2026-12-28 | *RC & RL Filters* | Two RC stages put the −3 dB point at 0.64 × f_c | Only with a buffer between. Two equal stages connected directly give 0.37 | Calculated | Imprecise | Logged |
-| 2026-12-28 | *RC & RL Filters* | A high-pass is used for tilt correction | A high-pass is what causes tilt | Reasoning | Wrong | Logged |
-| 2026-12-28 | *Feedback & Loop Intuition* | Feedback lowers output impedance | Only when it senses voltage. Sensing current raises it, as in a current source | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Feedback & Loop Intuition* | The ringing frequency shows "where phase margin is worst". Also on *Stability & Oscillation*, twice | Phase margin is defined at one frequency, the crossover. Ringing happens near it | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Layout & Parasitics* | A 10 mil trace in 1 oz copper is about 1 Ω per inch | About 50 mΩ per inch, 20 times less. *Thermal Considerations* already has it right | Calculated | Wrong | Logged |
-| 2026-12-28 | *Layout & Parasitics* | Use a solid, unbroken ground plane | The exception is missing: no copper may cross a mains isolation barrier | Same as *Go & Return Paths* | Unsafe | Logged |
-| 2026-12-28 | *Noise Sources* | Use low-value resistors at high-impedance nodes | Right for resistors in series with the signal. A bias or photodiode feedback resistor should be **large**: its noise current falls as it grows | Reasoning | Wrong | Logged |
-| 2026-12-28 | *Noise Sources* | Noise measurement needs averaging | Averaging scope traces removes the noise being measured. RMS over many samples, or averaged spectra, is what is meant | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Noise Sources* | Lists resistors among active devices, all with 1/f noise | Resistors are passive, and only show it with DC across them | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Stability & Oscillation* | Squeeze the feedback resistor between two fingers | No voltage limit given. In an offline supply or a tube amplifier that is a shock | Reasoning | Unsafe | Logged |
-| 2026-12-28 | *Stability & Oscillation* | Unity gain has the **highest** noise gain | The lowest, 1. That gives the most loop gain and bandwidth, which is why it is the worst case | [TI SBOA081](https://www.ti.com/lit/an/sboa081/sboa081.pdf) | Wrong | Logged |
-| 2026-12-28 | *Stability & Oscillation* | At the same gain, non-inverting has higher noise gain than inverting | Lower: G against G + 1. That is why it is the less stable of the two | Calculated | Wrong | Logged |
-| 2026-12-28 | *Stability & Oscillation* | Try 10–100 pF across the feedback resistor | Makes a current-feedback amplifier oscillate. "Stable at unity, stable everywhere" also needs a resistive feedback network | [TI SLVA051](https://www.ti.com/lit/an/slva051/slva051.pdf) | Misleading | Logged |
-| 2026-12-28 | *Decoupling & Bypassing* | Anti-resonance is rare in practice | It is common with low-ESR ceramics of mixed values. Other pages in the notebook say so | Reasoning; *Decoupling at RF* | Misleading | Logged |
-| 2026-12-28 | *Decoupling & Bypassing* | A ferrite bead and capacitor make a low-pass filter | Undamped, they can resonate and amplify noise, and the bead loses impedance under DC current | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Reference Voltages* | A buffer eliminates load regulation error | It adds its own offset and drift, which can exceed the error removed | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Switching Regulators* | The loop to keep tight runs through the inductor. Said twice | The critical loop is input capacitor, switch, diode, and back. The inductor is not in it. In a boost it is switch, diode, output capacitor | [Rohm, converter PCB layout](https://fscdn.rohm.com/en/products/databook/applinote/ic/power/switching_regulator/converter_pcb_layout_appli-e.pdf) | Wrong | Logged |
-| 2026-12-28 | *Switching Regulators* | Boost section has no mention of short circuits | Most have a direct path from input to output through the inductor and diode: turning the converter off does not turn the output off, and it cannot stop a short | [TI TPS61023](https://www.ti.com/lit/ds/symlink/tps61023.pdf) lists true disconnection as a special feature; Reasoning | Unsafe | Logged |
-| 2026-12-28 | *Switching Regulators* | 12 V to 3.3 V at 1 A: 0.5–1.5 W lost at 85–95%, 6–17× less heat | 0.17–0.58 W at those efficiencies, 15–50× less | Calculated | Wrong | Logged |
-| 2026-12-28 | *Switching Regulators* | A boost converter cannot regulate at light load | Many skip pulses and can. Later the page says "some" | [TI TPS61023](https://www.ti.com/lit/ds/symlink/tps61023.pdf) | Misleading | Logged |
-| 2026-12-28 | *Switching Regulators* | An LDO with a few hundred mV of headroom cleans up switching noise | Rejection falls near dropout and is weak at switching frequencies. *Linear Regulators* says so | [TI TLV700](https://www.ti.com/lit/ds/symlink/tlv700.pdf) | Misleading | Logged |
-| 2026-12-28 | *Switching Regulators* | Audible whine is inductor magnetostriction | Ceramic capacitors are as common a cause | *Audible Noise* | Misleading | Logged |
-| 2026-12-28 | *Integrated Analog Devices* | A current mirror depends on equal beta | It depends on matched V_BE and on beta being high. At β = 50 the simple mirror is 4% off even with a perfect match | Calculated | Wrong | Logged |
-| 2026-12-28 | *Integrated Analog Devices* | An IC hot at light load is damaged or counterfeit | Oscillation, latch-up, a reversed supply, and a shorted output come first | Reasoning | Misleading | Logged |
+| 2026-12-28 | *Multistage Amplifiers* | Loading is "why impedance matching between stages matters" | The aim is the opposite: low output into high input impedance, as the fixes listed next say | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Op-Amps* | Most op-amps are not stable with capacitive loads | Most tolerate some, often about 100 pF at unity gain. The limit is in the datasheet | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Op-Amps* | Lists the comparator among linear functions, and an op-amp as a poor comparator | A comparator is not linear. Also missing: many op-amps have clamp diodes between the inputs, which conduct when used that way | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Single-Transistor Amplifiers* | Distortion only at low signal levels means bias near cutoff | A single stage near cutoff gets worse as the signal grows. Distortion that is worst at low level is crossover distortion | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Single-Transistor Amplifiers* | A coupling cutoff 10× below the signal avoids tilt | It keeps phase shift to 6°, but a square wave still droops 27%. For under about 3%, 100× | Calculated | Misleading | Fixed |
+| 2026-12-28 | *DC Biasing* | Overdrive from 0.5 to 1.5 V is a 3:1 variation in I_D | Saturation current goes with the square of overdrive: 9:1 | Calculated | Wrong | Fixed |
+| 2026-12-28 | *DC Biasing* | BJT noise is lowest from hundreds of µA to a few mA | It depends on source resistance. The best current is about 370 µA for 1 kΩ, 37 µA for 10 kΩ, 4 µA for 100 kΩ (β = 200) | Calculated | Misleading | Fixed |
+| 2026-12-28 | *Operating Regions* | Saturation gives a flat top, cutoff a flat bottom. Said four times | Reversed for the common-emitter stage described: saturation pulls the collector low, cutoff leaves it at VCC. The page itself says so under *Cutoff* | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Operating Regions* | A heavier load can push a transistor into saturation | As a switch, it pulls the transistor **out** of saturation, and it overheats | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Operating Regions* | Gain is highest mid-swing and lower near both extremes | In a BJT stage without degeneration, gain rises with collector current, so it is lowest near cutoff and rises until saturation begins | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Temperature & Drift* | R_DS(on) tempco makes paralleled MOSFETs share current | Only when fully on. In linear use the falling threshold makes the hottest one take more | Reasoning; see *MOSFETs* | Misleading | Fixed |
+| 2026-12-28 | *Active Filters* | Op-amp offset is naturally blocked in high-pass and band-pass filters | They block DC from the stage before. The op-amp adds its own offset at the output | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Active Filters* | GBW of 10× cutoff, "more for high-Q" | Fine for Butterworth (cutoff 2% off). At Q = 5 it moves the peak and leaves the gain at cutoff 14 dB low; 100× leaves it 1 dB low | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Active Filters* | Above its bandwidth, a filter "deviates" | A Sallen-Key low-pass stops attenuating and lets high frequencies through, because op-amp output impedance rises. A final RC fixes it | [TI SLOA049D](https://www.ti.com/lit/an/sloa049d/sloa049d.pdf), section 11.1 | Misleading | Fixed |
+| 2026-12-28 | *RC & RL Filters* | 1 µF is the standard choice for 20 Hz into 10 kΩ | That puts 20 Hz itself 2.1 dB down. 4.7 µF gives 0.1 dB | Calculated | Misleading | Fixed |
+| 2026-12-28 | *RC & RL Filters* | A cutoff one decade below the signal minimizes tilt | Same as on *Single-Transistor Amplifiers*: 27% droop on a square wave | Calculated | Misleading | Fixed |
+| 2026-12-28 | *RC & RL Filters* | For precision, switch to active filters | Their cutoff is set by the same resistors and capacitors. Tolerance is no better | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *RC & RL Filters* | Two RC stages put the −3 dB point at 0.64 × f_c | Only with a buffer between. Two equal stages connected directly give 0.37 | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *RC & RL Filters* | A high-pass is used for tilt correction | A high-pass is what causes tilt | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Feedback & Loop Intuition* | Feedback lowers output impedance | Only when it senses voltage. Sensing current raises it, as in a current source | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Feedback & Loop Intuition* | The ringing frequency shows "where phase margin is worst". Also on *Stability & Oscillation*, twice | Phase margin is defined at one frequency, the crossover. Ringing happens near it | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Layout & Parasitics* | A 10 mil trace in 1 oz copper is about 1 Ω per inch | About 50 mΩ per inch, 20 times less. *Thermal Considerations* already has it right | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Layout & Parasitics* | Use a solid, unbroken ground plane | The exception is missing: no copper may cross a mains isolation barrier | Same as *Go & Return Paths* | Unsafe | Fixed |
+| 2026-12-28 | *Noise Sources* | Use low-value resistors at high-impedance nodes | Right for resistors in series with the signal. A bias or photodiode feedback resistor should be **large**: its noise current falls as it grows | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Noise Sources* | Noise measurement needs averaging | Averaging scope traces removes the noise being measured. RMS over many samples, or averaged spectra, is what is meant | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Noise Sources* | Lists resistors among active devices, all with 1/f noise | Resistors are passive, and only show it with DC across them | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Stability & Oscillation* | Squeeze the feedback resistor between two fingers | No voltage limit given. In an offline supply or a tube amplifier that is a shock | Reasoning | Unsafe | Fixed |
+| 2026-12-28 | *Stability & Oscillation* | Unity gain has the **highest** noise gain | The lowest, 1. That gives the most loop gain and bandwidth, which is why it is the worst case | [TI SBOA081](https://www.ti.com/lit/an/sboa081/sboa081.pdf) | Wrong | Fixed |
+| 2026-12-28 | *Stability & Oscillation* | At the same gain, non-inverting has higher noise gain than inverting | Lower: G against G + 1. That is why it is the less stable of the two | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Stability & Oscillation* | Try 10–100 pF across the feedback resistor | Makes a current-feedback amplifier oscillate. "Stable at unity, stable everywhere" also needs a resistive feedback network | [TI SLVA051](https://www.ti.com/lit/an/slva051/slva051.pdf) | Misleading | Fixed |
+| 2026-12-28 | *Decoupling & Bypassing* | Anti-resonance is rare in practice | It is common with low-ESR ceramics of mixed values. Other pages in the notebook say so | Reasoning; *Decoupling at RF* | Misleading | Fixed |
+| 2026-12-28 | *Decoupling & Bypassing* | A ferrite bead and capacitor make a low-pass filter | Undamped, they can resonate and amplify noise, and the bead loses impedance under DC current | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Reference Voltages* | A buffer eliminates load regulation error | It adds its own offset and drift, which can exceed the error removed | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Switching Regulators* | The loop to keep tight runs through the inductor. Said twice | The critical loop is input capacitor, switch, diode, and back. The inductor is not in it. In a boost it is switch, diode, output capacitor | [Rohm, converter PCB layout](https://fscdn.rohm.com/en/products/databook/applinote/ic/power/switching_regulator/converter_pcb_layout_appli-e.pdf) | Wrong | Fixed |
+| 2026-12-28 | *Switching Regulators* | Boost section has no mention of short circuits | Most have a direct path from input to output through the inductor and diode: turning the converter off does not turn the output off, and it cannot stop a short | [TI TPS61023](https://www.ti.com/lit/ds/symlink/tps61023.pdf) lists true disconnection as a special feature; Reasoning | Unsafe | Fixed |
+| 2026-12-28 | *Switching Regulators* | 12 V to 3.3 V at 1 A: 0.5–1.5 W lost at 85–95%, 6–17× less heat | 0.17–0.58 W at those efficiencies, 15–50× less | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Switching Regulators* | A boost converter cannot regulate at light load | Many skip pulses and can. Later the page says "some" | [TI TPS61023](https://www.ti.com/lit/ds/symlink/tps61023.pdf) | Misleading | Fixed |
+| 2026-12-28 | *Switching Regulators* | An LDO with a few hundred mV of headroom cleans up switching noise | Rejection falls near dropout and is weak at switching frequencies. *Linear Regulators* says so | [TI TLV700](https://www.ti.com/lit/ds/symlink/tlv700.pdf) | Misleading | Fixed |
+| 2026-12-28 | *Switching Regulators* | Audible whine is inductor magnetostriction | Ceramic capacitors are as common a cause | *Audible Noise* | Misleading | Fixed |
+| 2026-12-28 | *Integrated Analog Devices* | A current mirror depends on equal beta | It depends on matched V_BE and on beta being high. At β = 50 the simple mirror is 4% off even with a perfect match | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Integrated Analog Devices* | An IC hot at light load is damaged or counterfeit | Oscillation, latch-up, a reversed supply, and a shorted output come first | Reasoning | Misleading | Fixed |
 
 ### Appendix Findings
 
@@ -606,10 +607,10 @@ The order table asks for the 2 appendix files with Fundamentals. That session mi
 
 | Date | Page | Claim | What is wrong | Evidence | Severity | Status |
 |------|------|-------|---------------|----------|----------|--------|
-| 2026-12-28 | *Formula Reference* | 20 kHz audio at 16-bit quality needs under 1 ns of jitter | 1 ns gives 78 dB. For 96 dB it takes about 130 ps | Calculated | Wrong | Logged |
-| 2026-12-28 | *Formula Reference* | Dipole length 142.5/f is "for each arm" | That is the whole antenna. Each arm is half, 71.25/f. An antenna cut this way resonates at half the frequency | Calculated | Wrong | Logged |
-| 2026-12-28 | *Formula Reference* | Matching for maximum power is important in audio | Same as on *Thévenin & Norton* | *Thévenin & Norton* | Misleading | Logged |
-| 2026-12-28 | *Formula Reference* | Effective aperture is "larger than physical size at low frequencies, which is why" dishes must be larger | The two halves do not follow. For a fixed gain, aperture grows with wavelength squared, so the dish must | Reasoning | Imprecise | Logged |
+| 2026-12-28 | *Formula Reference* | 20 kHz audio at 16-bit quality needs under 1 ns of jitter | 1 ns gives 78 dB. For 96 dB it takes about 130 ps | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Formula Reference* | Dipole length 142.5/f is "for each arm" | That is the whole antenna. Each arm is half, 71.25/f. An antenna cut this way resonates at half the frequency | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Formula Reference* | Matching for maximum power is important in audio | Same as on *Thévenin & Norton* | *Thévenin & Norton* | Misleading | Fixed |
+| 2026-12-28 | *Formula Reference* | Effective aperture is "larger than physical size at low frequencies, which is why" dishes must be larger | The two halves do not follow. For a fixed gain, aperture grows with wavelength squared, so the dish must | Reasoning | Imprecise | Fixed |
 
 ### Outside the Pilot Pages
 
@@ -627,6 +628,9 @@ Found while searching for repeats or settling a lead. Not counted in the pilot r
 | *Cables as Components*, *Coax, Twisted Pair, Microstrip, Stripline* | Coax loss tables: RG-174 at 1 GHz is 33 dB per 100 m, but the datasheet gives 32 dB per 100 **feet**. The other rows look mislabeled the same way, about 3.3 times too low | Wrong | Open: check every row in the Radio & RF session |
 | *Watchdogs & Recovery* (Embedded) | "A crashed MCU cannot leave the heater on." The pin can freeze high, an SSR usually fails shorted, and contacts weld. A heater needs its own thermal cutout | Unsafe | Fixed |
 | Glossary, *Impedance matching* | Called critical in audio. Same point as on *Thévenin & Norton* | Misleading | Fixed |
+| *Antenna Tuning & Trimming* (Radio & RF) | Dipole length 142.5/f given as "each arm"; it is the whole antenna. Same as on *Formula Reference* | Wrong | Fixed |
+| *Clocking & Jitter* (Audio) | Every figure in the jitter table is about 8 dB too low, and the clock limits are 8 times too loose: 130 ps for 96 dB and 0.5 ps for 144 dB, not 1 ns and 4 ps | Wrong | Fixed |
+| *Partitioning* (Design) | The switching loop to keep small is said to include the inductor. Same as on *Switching Regulators* | Wrong | Fixed |
 | *Grounding and Shielding* (Retro) | Says to connect audio shields at the source end only. AES48 bonds both ends to the chassis; see *Balanced vs Unbalanced* | Misleading | Open: settle in the Retro & Legacy session |
 
 ### Open
@@ -660,6 +664,12 @@ Added by the Fundamentals session:
 - **Relay contact minimum load on other types** (*Relays*) — the figure comes from one relay's datasheet.
 - **ADC input of 100 pF** (*Voltage Dividers & Loading*) — looks high for a microcontroller, and the real load is a switched capacitor, not a steady one. No datasheet opened.
 - **No snubber needed for resistive loads** (*Thyristors*) — wiring inductance may still need one.
+
+Added by the Analog session:
+
+- **2–5 ns of TOSLINK jitter is "acceptable" for 16-bit audio** (*Digital Modulation & Data Encoding*) — by formula, 1 ns on the sampling clock already limits 20 kHz to 78 dB, but the receiver's PLL filters it first. Settle in the Audio session.
+- **Op-amp capacitive load limit of about 100 pF** (*Op-Amps*) — a common figure; no datasheet opened.
+- **"Finger test" below 50 V** (*Power-First Validation*) — does not mention burns or mains-referenced parts. Settle in the Design session.
 
 ## Starting a Session
 
