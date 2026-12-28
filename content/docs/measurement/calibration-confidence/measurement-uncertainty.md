@@ -2,10 +2,10 @@
 title: "What's the Actual Uncertainty?"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # What's the Actual Uncertainty?
@@ -20,7 +20,7 @@ Understanding measurement uncertainty beyond just "accuracy." Every reading has 
 | Accuracy | How close the reading is to true value | Whether the ruler's markings are correct |
 | Precision (repeatability) | How much reading varies when measuring same thing repeatedly | Whether the ruler gives same reading each time |
 
-**Example:** A 3½-digit DMM on the 4V range:
+**Example:** A 3¾-digit, 6000-count DMM on the 6V range:
 - Resolution: 1 mV (the last digit)
 - Accuracy: ±(0.5% + 3 counts) = ±23 mV on a 4V reading
 - Precision: Might repeat within ±2 mV
@@ -58,7 +58,7 @@ Only report digits within instrument uncertainty. If reading is 3.456V and uncer
 | Oscilloscope cursor reading | 2–3 digits |
 | Scope auto-measurement | 2–3 digits |
 
-Digital displays create false precision. A DMM showing "3.3021V" on a 3½-digit meter doesn't mean voltage is known to 0.1 mV.
+Digital displays create false precision. A 50,000-count meter showing "3.3021V" with a 0.05% spec knows the voltage only to about ±2 mV, not to 0.1 mV.
 
 ## Repeatability and Environmental Effects
 
@@ -79,9 +79,9 @@ For bench work, formal uncertainty analysis is usually overkill:
 1. **DMM DC voltage:** Trust to ±1% on name-brand meter
 2. **DMM resistance:** Trust to ±1% above 10 Ohm; below 10 Ohm lead resistance matters
 3. **Scope amplitude:** Trust to ±5%; use scope for shape, DMM for voltage
-4. **Scope timing:** Trust to ±0.01% (50 ppm timebase)
+4. **Scope timing:** Trust long intervals to about ±0.01% (50 ppm timebase). On short intervals the sample spacing dominates: at 1 GS/s, 10 ns is only good to about 1 ns, or 10%
 5. **Component values:** A 5% resistor measuring 4.8% off is within spec
-6. **Frequency:** Scope and counter agreeing within 0.1% probably agree — difference is timebase accuracy
+6. **Frequency:** Scope and counter should agree within their two timebase specs, typically under 0.01%. A 0.1% gap is 1000 ppm, too much for a timebase. It usually comes from the scope's coarse measurement: zoom out to cover more cycles
 
 ## Tips
 

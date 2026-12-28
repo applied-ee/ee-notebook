@@ -2,10 +2,10 @@
 title: "What's the Actual Value?"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # What's the Actual Value?
@@ -45,7 +45,7 @@ Remove the component from circuit, set LCR meter to inductance mode at appropria
 | Component | Recommended test frequency | Why |
 |-----------|--------------------------|-----|
 | Power inductors (1–100 µH) | 1 kHz – 100 kHz | Avoid self-resonance (typically > 1 MHz) |
-| Small RF inductors (1–100 nH) | 1 MHz+ | Need enough frequency for measurable impedance |
+| Small RF inductors (1–100 nH) | 25 MHz or more, as the datasheet states | At 1 MHz, 10 nH is only 63 mΩ, which most LCR meters can't resolve |
 | Common-mode chokes | 10 kHz – 100 kHz | Near intended use frequency |
 | Audio transformers | 1 kHz | Standard audio test frequency |
 
@@ -71,7 +71,7 @@ Remove the component from circuit, set LCR meter to inductance mode at appropria
 - In-circuit resistance measurements are almost always wrong due to parallel paths
 - DMM capacitance mode measures at low voltage and low frequency — MLCC ceramics (X5R, X7R, Y5V) lose capacitance with applied DC voltage, so the DMM reading doesn't reflect in-circuit performance
 - Temperature affects Class II ceramics significantly — Y5V caps can lose 50%+ at temperature extremes
-- Electrolytic capacitors have -20/+80% tolerance — a 100 µF measuring 85 µF is within spec
+- Aluminum electrolytics are typically ±20% — a 100 µF measuring 85 µF is within spec, 75 µF is not. The wide -20/+80% range belongs to Y5V ceramics
 - Inductance is frequency-dependent — value at 1 kHz vs 1 MHz can differ significantly for ferrite-core inductors
 - LCR meter test signal is small (milliamps) and doesn't show saturation effects — an inductor may measure 47 µH at zero bias but only 20 µH at rated current
 - Zero-ohm resistors (jumpers) look identical to inductors under the DMM — check inductance

@@ -2,10 +2,10 @@
 title: "What's the ESR / Leakage / Gain?"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # What's the ESR / Leakage / Gain?
@@ -27,10 +27,10 @@ ESR (Equivalent Series Resistance) is the real (resistive) part of a capacitor's
 | 10 µF | 25V | 1–5 Ω | > 10 Ω |
 | 100 µF | 25V | 0.1–0.5 Ω | > 2 Ω |
 | 1000 µF | 16V | 0.02–0.1 Ω | > 0.5 Ω |
-| 1000 µF | 50V | 0.05–0.2 Ω | > 1 Ω |
+| 1000 µF | 50V | 0.015–0.08 Ω | > 0.4 Ω |
 | 4700 µF | 25V | 0.01–0.05 Ω | > 0.3 Ω |
 
-ESR generally decreases with higher capacitance and lower voltage rating. Measure at 100 kHz for meaningful comparison to datasheet specs.
+These are rough figures; low-impedance series can be several times lower. ESR generally decreases with higher capacitance and with a higher voltage rating, because the case is larger. In one low-impedance series (Panasonic FR), 1000 µF is about 28–30 mΩ at 16V and 16 mΩ at 50V. Measure at 100 kHz for meaningful comparison to datasheet specs.
 
 In-circuit ESR testing is possible with a dedicated ESR meter — the low test voltage (~0.1–0.3V peak) doesn't forward-bias semiconductor junctions, so parallel components usually don't affect the reading.
 
@@ -47,7 +47,10 @@ Leakage is DC current through what should be an insulator.
 | < 1 MΩ | High leakage — suspect for film or ceramic |
 | < 10 kΩ | Very leaky — capacitor is degraded |
 
-**Quantitative check:** Apply rated voltage through a series DMM in µA/mA range. After several minutes (5× RC time constant), current settles to DC leakage current.
+**Quantitative check:** Apply the rated voltage from a current-limited supply through a series resistor (1 kΩ is common), with the DMM reading current. Start on the mA range: without the resistor, the charging surge can blow the meter's fuse. Wait several minutes for the current to settle. That time comes from the dielectric absorbing charge and the oxide re-forming, not from the RC time constant.
+
+> [!WARNING]
+> **The capacitor is charged to full voltage when this test ends.** Above about 50V that is a shock hazard, and a large high-voltage capacitor can kill. Discharge it through a power resistor and measure it before touching anything. Bring old electrolytics up slowly, and wear eye protection: a failing one can vent.
 
 ## Transistor hFE (Current Gain)
 
@@ -57,8 +60,8 @@ Many DMMs have a transistor socket for measuring hFE directly. Insert the transi
 
 | Transistor type | Typical hFE range |
 |----------------|-------------------|
-| Small-signal NPN (2N3904, BC547) | 100–300 |
-| Small-signal PNP (2N3906, BC557) | 100–300 |
+| Small-signal NPN/PNP (2N3904, 2N3906) | 100–300 |
+| BC547/BC557 family, by suffix | A: 110–220, B: 200–450, C: 420–800 |
 | Power transistor (TIP31, 2N3055) | 20–70 |
 | Darlington (TIP120) | 1000+ |
 

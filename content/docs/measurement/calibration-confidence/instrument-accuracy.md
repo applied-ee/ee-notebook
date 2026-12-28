@@ -2,10 +2,10 @@
 title: "Is My Instrument Accurate Enough for This?"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is My Instrument Accurate Enough for This?
@@ -16,7 +16,7 @@ Matching instrument specs to measurement needs. A 3½-digit DMM is perfect for c
 
 Resolution is the smallest increment the display can show. Accuracy is how close the reading is to the true value. They're different things.
 
-| DMM type | Display counts | Resolution (on 4V range) |
+| DMM type | Display counts | Resolution (on 2V range) |
 |----------|---------------|-------------------------|
 | 3½-digit | 2000 | 1 mV |
 | 4½-digit | 20,000 | 0.1 mV |
@@ -25,9 +25,9 @@ Resolution is the smallest increment the display can show. Accuracy is how close
 
 **Accuracy specification:** Typically stated as ±(% of reading + counts)
 
-Example: ±(0.5% + 3 counts) measuring 5.000V = ±(0.025V + 0.003V) = ±0.028V
+Example: ±(0.5% + 3 counts) measuring 5.000V on a 6000-count meter (1 mV per count) = ±(0.025V + 0.003V) = ±0.028V
 
-So the true voltage is somewhere between 4.972V and 5.028V.
+So the true voltage is somewhere between 4.972V and 5.028V. A 2000-count meter has to use its 20V range for this, where a count is 10 mV, and the same spec gives ±0.055V.
 
 | Measurement | Required accuracy | 3½-digit DMM sufficient? |
 |------------|-------------------|-------------------------|

@@ -2,10 +2,10 @@
 title: "Is It Within Tolerance?"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is It Within Tolerance?
@@ -32,7 +32,7 @@ Most modern resistors are ±1% or ±5%. If a ±1% resistor measures outside ±5%
 | C0G/NP0 ceramic | ±5% or better | Negligible — extremely stable |
 | X7R ceramic | ±10% | Slight, but voltage and temperature derating are bigger issues |
 | Y5V ceramic | -20/+80% | Large — changes significantly with temp and voltage |
-| Aluminum electrolytic | -20/+80% | Dries out over time — ESR rises, capacitance drops |
+| Aluminum electrolytic | ±20% | Dries out over time — ESR rises, capacitance drops |
 | Film (polyester, polypropylene) | ±5–10% | Very stable over life |
 | Tantalum | ±10–20% | Generally stable, but can fail short |
 
@@ -64,7 +64,7 @@ Some circuits depend on precise values or matched ratios.
 
 **Voltage dividers and reference circuits:** If both resistors are ±5% but one drifted high and the other low, the ratio error can be up to 10%. For ADC reference dividers, regulator feedback networks, and amplifier bias networks, the actual ratio matters more than individual values.
 
-**Filter circuits:** RC and LC corner frequencies depend on component values. A ±20% capacitor shifts the corner frequency by ±20%. Calculate actual corner frequency: **f = 1 / (2π × R × C)**
+**Filter circuits:** RC and LC corner frequencies depend on component values. For RC, a capacitor 20% low raises the corner by 25%, and one 20% high lowers it by 17%: **f = 1 / (2π × R × C)**. For LC the frequency goes as the square root, so the same capacitor moves it by only about +12% or -9%: **f = 1 / (2π × √(L × C))**
 
 **Oscillator circuits:** RC oscillators depend on component values. ±10% drift in R or C shifts frequency by up to ±10%.
 
@@ -93,7 +93,7 @@ When the datasheet isn't available or the marking isn't trusted, compare against
 ## In Practice
 
 - Resistor measuring outside its tolerance band indicates drift from aging, thermal stress, or physical damage
-- Capacitor measuring low but within its wide tolerance (-20/+80%) may still be failing — ESR is often a better indicator than capacitance
+- Capacitor measuring low but within its tolerance (±20% for electrolytics) may still be failing — ESR is often a better indicator than capacitance
 - Filter cutting off at wrong frequency suggests R or C has drifted — measure components and calculate actual corner
 - Amplifier gain that's off by a few percent suggests feedback resistor drift — measure the ratio, not just individual values
 - Regulator output voltage that's off suggests feedback divider ratio has shifted — both resistors may have drifted in opposite directions

@@ -2,10 +2,10 @@
 title: "Is This Part Dead or Alive?"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is This Part Dead or Alive?
@@ -53,7 +53,7 @@ A BJT has two diode junctions; a MOSFET has a body diode and an insulated gate.
 |----------|---------|
 | Starts low, climbs to OL | Normal — capacitor is charging |
 | Stays at 0 Ω | Shorted — capacitor is dead |
-| Immediately OL, no movement | Open — capacitor is dead (or very small, < 1 nF) |
+| Immediately OL, no movement | Open — capacitor is dead (or too small to see, below about 100 nF) |
 | Settles at mid-range (kΩ to MΩ) | Leaky — high DC leakage current |
 
 **Capacitance mode:** Discharge the capacitor, read the value directly, compare to marking.
@@ -70,7 +70,7 @@ Set DMM to continuity or low-ohm mode. A good inductor reads very low resistance
 
 ## Tips
 
-- Discharge capacitors before testing — residual charge can damage meters or give false readings
+- Discharge capacitors before testing — residual charge can damage meters or give false readings, and a high-voltage capacitor can kill. For the method, see [Can I Probe This Safely?]({{< relref "/docs/measurement/safety-high-energy/can-i-probe-safely" >}})
 - For in-circuit testing, lift one leg of the component for definitive results — parallel paths mask true readings
 - Touch Gate and Source together to discharge a MOSFET before testing — residual gate charge can turn on the channel
 - Check both directions for diodes and transistor junctions — asymmetry is the key indicator of a healthy semiconductor
@@ -83,7 +83,7 @@ Set DMM to continuity or low-ohm mode. A good inductor reads very low resistance
 - MOSFET gates can hold charge from previous measurements or static — discharge before testing
 - Enhancement-mode MOSFETs may partially turn on from DMM test voltage on gate
 - Darlington transistors show ~1.2–1.4V B-E drop (two junctions in series) — this is normal
-- Small capacitors (< 1 nF) charge too fast for the resistance method to show movement
+- Small capacitors (below about 100 nF) charge too fast for the resistance method to show movement — 1 nF into a 10 MΩ range takes about 10 ms, and a DMM updates a few times per second
 - Electrolytic capacitors normally have some leakage — resistance may settle at a few MΩ rather than true OL
 - Resistance alone doesn't reveal if an inductor's core is cracked or saturated
 
@@ -92,8 +92,8 @@ Set DMM to continuity or low-ohm mode. A good inductor reads very low resistance
 - Diode reading 0.000V in both directions indicates shorted junction — part is dead
 - Diode reading OL in both directions could be open (dead) or reversed leads on an LED — check twice
 - MOSFET with any conductivity Gate-to-Source or Gate-to-Drain has damaged gate oxide
-- Capacitor that stays at 0 Ω is shorted — most common failure mode for electrolytics
+- Capacitor that stays at 0 Ω is shorted — dead, but not how electrolytics usually fail. They dry out, so ESR rises first, and this test doesn't show it. See [ESR Meter]({{< relref "/docs/measurement/test-instruments/esr-meter" >}})
 - Capacitor that immediately reads OL with no charging behavior is open (or too small to see)
-- Inductor reading OL has an open winding — most common inductor failure mode
+- Inductor reading OL has an open winding
 - BJT with OL on all junction measurements has open internal bonds
 - BJT with 0V on B-E or B-C has shorted junction

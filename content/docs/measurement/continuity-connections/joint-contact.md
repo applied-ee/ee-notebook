@@ -2,10 +2,10 @@
 title: "Is This Joint Making Contact?"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is This Joint Making Contact?
@@ -43,6 +43,7 @@ Combine magnification with electrical testing for suspect joints:
 ## Tips
 
 - Use continuity mode for fast screening of many joints, then switch to resistance mode for suspect ones
+- Remove power and let capacitors discharge first — continuity and ohms modes drive their own current, so any voltage in the circuit gives false readings and can damage the meter
 - Null DMM lead resistance first (short probes together and note reading) — leads contribute 0.1–0.5 Ω
 - For true milliohm measurements (trace resistance, contact resistance), use 4-wire (Kelvin) measurement
 - Press or wiggle suspect joints while measuring — cracked and cold joints reveal themselves under mechanical stress

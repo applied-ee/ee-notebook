@@ -2,10 +2,10 @@
 title: "When Was This Last Calibrated / Compensated?"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # When Was This Last Calibrated / Compensated?
@@ -34,7 +34,7 @@ Run after significant temperature changes or whenever readings seem off.
 3. Run self-calibration routine (Utility or Calibration menu)
 4. Wait for completion (5–15 minutes)
 
-Self-cal adjusts DC offset, vertical gain accuracy, timebase accuracy, channel-to-channel delay, and ADC linearity. It must be done with inputs disconnected — any signal during self-cal corrupts calibration.
+What self-cal adjusts varies by model, but it is mainly DC offset and gain errors in the vertical signal path caused by temperature and drift. It can't correct the timebase, because the scope has no better clock inside to compare against. It must be done with inputs disconnected — any signal during self-cal corrupts calibration.
 
 Self-cal is not a substitute for traceable calibration. It corrects temperature drift and aging within the scope's self-calibration range.
 

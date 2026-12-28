@@ -2,10 +2,10 @@
 title: "Is This Connection Intermittent?"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is This Connection Intermittent?
@@ -52,7 +52,8 @@ This reveals dropout duration (microseconds vs milliseconds), the nature of the 
 
 ## Tips
 
-- Use min/max recording mode if available — captures brief excursions that are too fast to hear as a beep interruption
+- Use min/max recording mode if available — it logs excursions while no one is watching. It isn't faster than the beeper: on a Fluke 87V, continuity catches opens and shorts down to 1 ms, while normal min/max needs about 100 ms. Below that, use a scope
+- Remove power before using continuity or resistance mode; use the scope method on a live circuit
 - Try different board orientations — some joints work horizontal but fail vertical (gravity pulling on component)
 - Document conditions where the fault appeared (temperature, orientation, time since power-on, vibration) and replicate on the bench
 - Cleaning with IPA can fix faults caused by contamination (flux residue, moisture) without any rework

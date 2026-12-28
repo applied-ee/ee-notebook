@@ -2,10 +2,10 @@
 title: "Is There a Short Between These Nets?"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is There a Short Between These Nets?
@@ -38,7 +38,7 @@ Measure both polarities by swapping leads.
 
 ## Localizing a Short
 
-**Comparative resistance method:** Measure resistance from one shorted net to the fault at various board locations. The reading gets lower closer to the short. On boards with multiple ICs on the same rail, measure VCC-to-GND at each IC's bypass cap — the lowest reading is closest to the short.
+**Comparative resistance method:** Measure resistance from one shorted net to the fault at various board locations. The reading gets lower closer to the short, but only by milliohms: 25 mm of 0.25 mm trace in 1 oz copper is about 50 mΩ, and a power plane is far less. That takes a milliohm meter or 4-wire measurement. On an ordinary DMM with 0.1 Ω resolution, every point reads the same. On boards with multiple ICs on the same rail, measure VCC-to-GND at each IC's bypass cap — the lowest reading is closest to the short.
 
 **Voltage injection method:** Connect a current-limited bench supply (0.5–1V, 100–500 mA) across the shorted nets. Use DMM in millivolt mode to follow the voltage gradient toward zero — the short is where voltage is lowest.
 
@@ -67,4 +67,4 @@ Measure both polarities by swapping leads.
 - Resistance reading that's lowest at one specific IC's bypass cap localizes the short to that IC or nearby
 - Component that gets warm during voltage injection is in the short path — could be the fault or just a victim
 - Resistance that decreases when measuring closer to one board area narrows down the short location
-- Short that remains after removing a suspect component was in that component; short that persists is elsewhere
+- Short that disappears after removing a suspect component was in that component; short that persists is elsewhere

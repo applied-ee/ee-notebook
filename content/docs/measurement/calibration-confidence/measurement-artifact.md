@@ -2,10 +2,10 @@
 title: "Could This Be a Measurement Artifact?"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Could This Be a Measurement Artifact?
@@ -20,7 +20,7 @@ Questioning the reading before trusting it. The most dangerous measurements are 
 
 **Aliasing:** Signal appears at wrong frequency, or repetitive signal has unexpected modulation. Caused by sample rate too low — signals above Nyquist fold back. Test by changing sample rate — if apparent frequency changes with sample rate, it's aliased.
 
-**Ghost voltages (DMM):** DMM reads 30–80V AC on circuit that's off and should be 0V. Caused by capacitive coupling to high-impedance DMM input. Test with LoZ mode — ghost voltages collapse to zero, real voltages remain.
+**Ghost voltages (DMM):** DMM reads 30–80V AC on circuit that's off and should be 0V. Caused by capacitive coupling to high-impedance DMM input. Test with LoZ mode — ghost voltages collapse to near zero, while a real mains voltage remains. Until that test is done, treat the circuit as live. Afterwards still prove it dead before touching it: check the meter on a known live source, test the circuit, then check the meter again.
 
 **Hand capacitance:** Signal changes when hand moves near probe, board, or component. Body acts as antenna and capacitor coupling to high-impedance nodes. Stabilize probe mechanically, step back, and observe.
 
@@ -71,7 +71,7 @@ If the signal stays the same regardless of measurement setup changes, it's real.
 - Ringing that disappears with spring-tip ground was probe artifact, not circuit behavior
 - Oscillation that stops when probe is connected indicates probe capacitance is stabilizing marginal circuit
 - Signal that changes frequency when sample rate changes is aliased — increase sample rate
-- Unexpected AC voltage on "dead" circuit with standard DMM is likely ghost voltage — verify with LoZ
+- **Unexpected AC voltage on a "dead" circuit** — treat it as live. It may be a ghost voltage, but a backfed or wrongly identified circuit looks the same on a high-impedance meter. Check with LoZ and follow [Can I Probe This Safely?]({{< relref "/docs/measurement/safety-high-energy/can-i-probe-safely" >}})
 - Signal that varies when moving hand near circuit indicates high-impedance node picking up coupling
 - **Intermittent faults that appear to move around the circuit when probed from different points** often have a fixed root cause at a different level than where the symptoms appear. The wandering symptoms are the effect of changing the observation point; the root cause doesn't move.
 - **A device whose behavior changes when its enclosure is opened or removed** often indicates that the enclosure is part of the device boundary in a way the design didn't intend — the enclosure provides shielding, thermal management, or a ground reference that affects the device's operation.
