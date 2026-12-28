@@ -2,10 +2,10 @@
 title: "Decoupling & Bypassing"
 weight: 40
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Decoupling & Bypassing
@@ -81,9 +81,9 @@ In practice, the same capacitor does both jobs simultaneously. The distinction m
 
 - **100 nF is a convention, not a rule** — 100 nF (0.1 µF) is the standard bypass cap because it provides reasonable impedance across a useful frequency range in a common package size. High-speed digital may need smaller caps (lower ESL). High-current analog may need larger caps (more energy storage)
 - **Ceramic capacitor DC bias derating** — A "10 µF" X5R cap at its rated voltage might only have 3-5 µF. This means bulk decoupling has less capacitance than expected. Oversize the voltage rating or the capacitance value
-- **Too many capacitors can cause problems** — At certain frequencies, the parallel combination of caps can create anti-resonances (impedance peaks). This is rare in practice with good layout, but it can matter in sensitive designs
+- **Too many capacitors can cause problems** — At certain frequencies, the parallel combination of caps can create anti-resonances (impedance peaks). This is common when low-ESR ceramics of different values are mixed. Several of the same value avoid it, and a part with some ESR, such as an electrolytic, damps it. See [Decoupling at RF]({{< relref "/docs/radio-rf/rf-layout-and-pcb-design/decoupling-at-rf" >}})
 - **Don't forget the input side** — Power supply ICs (especially switching regulators) need input decoupling too. The pulsating input current of a buck converter needs a low-impedance path right at the converter
-- **Ferrite beads** — A ferrite bead in series with the supply trace acts as a frequency-dependent resistor that attenuates high-frequency noise. Combined with a bypass cap on the IC side, it forms a low-pass filter. Useful for isolating noisy digital supplies from sensitive analog supplies
+- **Ferrite beads** — A ferrite bead in series with the supply trace acts as a frequency-dependent resistor that attenuates high-frequency noise. Combined with a bypass cap on the IC side, it forms a low-pass filter. Useful for isolating noisy digital supplies from sensitive analog supplies. Two traps: below its resistive range the bead is an inductor, so with a low-ESR cap it can resonate and *amplify* noise unless damped, and DC current well below its rating can already take away much of its impedance
 
 ## In Practice
 

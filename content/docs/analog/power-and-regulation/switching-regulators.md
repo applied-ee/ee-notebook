@@ -2,10 +2,10 @@
 title: "Switching Regulators"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Switching Regulators
@@ -38,7 +38,10 @@ Converts a lower input voltage to a higher output voltage.
 **Key relationships:**
 - Duty cycle: D = 1 - (V_in / V_out) (ideal)
 - Output voltage is always higher than input voltage
-- Cannot regulate if the load is too light (minimum load requirement)
+- Some designs need a minimum load to stay in regulation. Many modern ones skip pulses instead
+
+> [!WARNING]
+> **A basic boost converter can't turn its output off or stop a short circuit.** Even with the switch off, current flows from input to output through the inductor and diode. The output stays live at just under the input voltage, and a short draws whatever the source can deliver. Fit a fuse, or choose a converter with true load disconnect.
 
 ### Buck-Boost and Inverting Topologies
 
@@ -51,9 +54,9 @@ Converts a lower input voltage to a higher output voltage.
 This is the fundamental tradeoff against linear regulators:
 
 **Efficiency advantage:**
-- A buck converter from 12 V to 3.3 V at 1 A: P_loss ≈ 0.5-1.5 W (85-95% efficient)
+- A buck converter from 12 V to 3.3 V at 1 A: P_loss ≈ 0.2-0.6 W (85-95% efficient)
 - A linear regulator for the same conversion: P_loss = 8.7 W (28% efficient)
-- The switching regulator produces 6-17x less waste heat
+- The switching regulator produces 15-50x less waste heat
 
 **Noise disadvantage:**
 - Switching creates ripple at the switching frequency (typically 100 kHz to several MHz) and harmonics
@@ -61,7 +64,7 @@ This is the fundamental tradeoff against linear regulators:
 - Inductor and transformer magnetics can radiate
 - Output ripple is typically 10-50 mV peak-to-peak (compared to microvolts for a good LDO)
 
-**The common compromise:** Use a switching regulator for bulk conversion, then follow it with an LDO for noise-sensitive circuits. The LDO only drops a few hundred millivolts (high efficiency, low heat), and its PSRR cleans up the switching noise.
+**The common compromise:** Use a switching regulator for bulk conversion, then follow it with an LDO for noise-sensitive circuits. The LDO only drops a few hundred millivolts (high efficiency, low heat), and its PSRR reduces the ripple. PSRR gets worse near dropout and at high frequency, so check the datasheet curve at the switching frequency, and add an LC or ferrite filter for what gets through.
 
 ## Component Selection
 
@@ -97,7 +100,7 @@ Switching regulator layout is critical — far more so than linear regulators. P
 - Oscillation or instability from stray feedback paths
 
 **Key layout rules:**
-- Keep the switching loop (input cap → switch → inductor → output cap → ground → input cap) as small and tight as possible. This is the highest-priority routing constraint
+- Keep the loop that carries the fast-changing current as small and tight as possible. This is the highest-priority routing constraint. In a buck it runs input cap → high-side switch → diode (or low-side switch) → back to the input cap. In a boost it runs switch → diode → output cap → back to the switch. The inductor isn't part of it: its current changes slowly, so it can sit a little further away
 - Place input and output capacitors directly at the converter IC pins
 - Use a solid ground plane under the converter
 - Keep sensitive analog traces away from switching nodes
@@ -105,7 +108,7 @@ Switching regulator layout is critical — far more so than linear regulators. P
 
 ## Tips
 
-- Keep the switching loop (input cap → switch → inductor → output cap → ground) as tight and small as possible
+- Keep the fast-current loop as tight and small as possible: input cap, switch, and diode in a buck; switch, diode, and output cap in a boost
 - Use an LDO post-regulator for noise-sensitive analog circuits fed from a switching supply
 - Select inductors with saturation current rating exceeding peak current (DC + ripple) by at least 20%
 - Place input and output capacitors directly at the converter IC pins, not at the end of traces
@@ -115,7 +118,7 @@ Switching regulator layout is critical — far more so than linear regulators. P
 - **Minimum load** — Some converters (especially boost) require a minimum load to regulate properly. With no load, the output voltage can rise above the target
 - **Light-load efficiency** — Switching losses and quiescent current dominate at light loads. Some converters switch to a low-frequency burst mode (PFM) at light loads to improve efficiency, but this makes the output ripple frequency variable and unpredictable
 - **Loop compensation** — The feedback loop needs to be stable across all operating conditions (input voltage range, load range, temperature). External compensation (R-C networks) must be designed for the specific application. Getting this wrong causes oscillation or slow transient response
-- **Audible noise** — Converters switching in or near the audible range (20 Hz-20 kHz) can produce audible whine from magnetostriction in the inductor. This is common in burst-mode operation at light loads
+- **Audible noise** — Converters switching in or near the audible range (20 Hz-20 kHz) can produce audible whine from the inductor (magnetostriction) or from ceramic capacitors, which flex with the ripple voltage and shake the board. This is common in burst-mode operation at light loads
 - **EMI compliance** — Switching regulators are the #1 source of conducted and radiated EMI on most boards. Meeting EMI standards often requires input filters, shielding, and careful layout — all of which add cost and complexity
 - **Start-up and soft-start** — Inrush current during start-up can trip upstream protection or cause voltage dips. Most modern converters have soft-start features that ramp the output voltage slowly, but the soft-start time and behavior need to be appropriate for the application
 
@@ -124,4 +127,4 @@ Switching regulator layout is critical — far more so than linear regulators. P
 - A converter that oscillates or has ringing on the output has loop stability problems — check compensation component values and verify against the datasheet
 - Output voltage that exceeds the target at light loads indicates minimum load isn't met — add a dummy load resistor
 - Excessive output ripple points to undersized output capacitor, high-ESR capacitor, or DC bias derating reducing effective capacitance
-- Audible whine from the inductor area indicates burst mode operation or subharmonic oscillation — check the light-load operating mode
+- Audible whine from the inductor or the ceramic capacitors indicates burst mode operation or subharmonic oscillation — check the light-load operating mode

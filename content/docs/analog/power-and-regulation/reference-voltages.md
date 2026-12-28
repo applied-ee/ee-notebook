@@ -2,10 +2,10 @@
 title: "Reference Voltages"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Reference Voltages
@@ -97,7 +97,7 @@ For high-resolution ADCs (16+ bits), reference noise and drift become the domina
 
 ## Tips
 
-- Buffer precision references with an op-amp follower to eliminate load regulation errors
+- Buffer precision references with an op-amp follower to remove load regulation errors. The buffer adds its own offset and drift, so choose a low-drift op-amp
 - Allow warm-up time (5-30 minutes depending on precision requirements) before taking measurements
 - Select reference voltage values that simplify ADC scaling (e.g., 4.096 V for 1 mV/LSB at 12 bits)
 - For 16+ bit ADCs, reference noise and drift typically dominate over converter errors — budget accordingly
