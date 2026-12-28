@@ -1191,6 +1191,7 @@ Found while searching for repeats or settling a lead. Not counted in the pilot r
 | *Voltage Dividers & Loading* | Gives 100 pF as a typical ADC input. A microcontroller's is about 4 pF ([STM32F407](https://www.st.com/resource/en/datasheet/stm32f407vg.pdf)) to 15 pF; 100 pF is a cable | Wrong | Fixed |
 | Glossary: *BusFault*, *Bus-off*, *Context switching*, *Cortex-A*, *PREEMPT_RT*, *PRU*, *SWO* | Repeated errors found on the Embedded pages | Wrong | Fixed |
 | *Power Source Selection* | Says USB-C without negotiation gives 5 V only. A USB-C source gives nothing until it sees a 5.1 kΩ resistor on each CC pin, and the CC voltage sets the allowed current ([DigiKey forum](https://forum.digikey.com/t/simple-way-to-use-usb-type-c-to-get-5v-at-up-to-3a-15w/7016)) | Misleading | Fixed |
+| *Bench Tooling* | Toaster oven and hot plate reflow with no precautions, as on *Assembly Options* | Unsafe | Fixed |
 | Glossary: *Acid trap* | Says trapped etchant under-etches the copper. It over-etches, as on *Manufacturability Basics* | Wrong | Fixed |
 
 ### Open
