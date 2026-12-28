@@ -2,10 +2,10 @@
 title: "Domain Identification Checklist"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Domain Identification Checklist
@@ -14,7 +14,7 @@ Before designing any interface circuit, characterize both sides of the connectio
 
 ## Voltage and Current
 
-- [ ] **What is the signal voltage range?** Measure or look up the output levels -- not just the nominal, but the worst case. RS-232 can swing +/-15V. A "24V" industrial output may be 28V with the relay off and 0V with the relay on. A "5V logic" signal from a 1970s system may actually sit at 4.2V due to TTL output characteristics
+- [ ] **What is the signal voltage range?** Measure or look up the output levels -- not just the nominal, but the worst case. RS-232 can swing +/-15V. A "24V" industrial output may be 28V with the relay off and 0V with the relay on. A "5V logic" signal from a 1970s system may actually sit at about 3.4V, or as low as 2.4V, due to TTL output characteristics
 - [ ] **What is the supply voltage range?** Including startup, shutdown, and fault conditions. A "12V" automotive system is [6-80V in practice]({{< relref "/docs/measurement/safety-high-energy/automotive-power-domain" >}})
 - [ ] **What current does the signal source deliver?** A 4-20 mA loop is a current source. An RS-232 driver can source/sink 10-20 mA. A relay contact closure delivers whatever the pull-up circuit provides. The interface must not load the source beyond its capability
 - [ ] **What current does the load expect?** A relay coil draws 50-150 mA. A legacy input may expect milliamps of drive current (TTL inputs sink ~1.6 mA in the low state). A CMOS input draws essentially zero DC current
@@ -28,7 +28,7 @@ Before designing any interface circuit, characterize both sides of the connectio
 
 - [ ] **Is the signal ground-referenced, floating, or differential?** A ground-referenced signal has one terminal at system ground and the signal on the other. A floating signal (like a thermocouple or a current loop) has no inherent ground reference. A differential signal (RS-485, balanced audio) is defined as the voltage between two wires, independent of ground
 - [ ] **Where is ground?** Legacy equipment may reference to chassis (connected to mains earth), to a signal ground bus (which may or may not be connected to earth), or to nothing identifiable (floating). Measure the voltage between the signal ground of the legacy system and the ground of the modern system before connecting them. If there is more than a volt or two, isolation is required
-- [ ] **Is the chassis grounded through the mains plug?** Equipment with a 3-prong plug has its chassis at earth potential. Equipment with a 2-prong plug may float. Battery-powered equipment floats. This determines whether connecting signal grounds creates a ground loop through the mains wiring
+- [ ] **Is the chassis grounded through the mains plug?** Equipment with a 3-prong plug has its chassis at earth potential. Equipment with a 2-prong plug may float, or its chassis may be [connected directly to one side of the mains]({{< relref "/docs/retro-legacy/electrical-assumptions" >}}) and be live. Prove that it isn't before touching it or connecting anything. Battery-powered equipment floats. This determines whether connecting signal grounds creates a ground loop through the mains wiring
 
 ## Isolation Requirements
 
@@ -40,7 +40,7 @@ Before designing any interface circuit, characterize both sides of the connectio
 
 - [ ] **What happens if the cable is connected backwards?** RS-232 TX and RX swapped is annoying but harmless (the drivers can handle it). Power and ground swapped on a sensor cable will destroy the sensor and possibly the MCU
 - [ ] **What happens if the cable is connected while both systems are powered?** Hot-plugging creates transient currents through connector capacitance and can inject spikes through ESD and charge redistribution. If the connector does not have ground-first/signal-last pin sequencing, every hot-plug is an ESD event
-- [ ] **What happens if one system is powered and the other is not?** If the MCU is off and the legacy system drives a signal into an MCU pin, the signal may backfeed through the MCU's ESD clamp diodes into the unpowered VCC rail, potentially powering part of the MCU through an unintended path (parasitic power-up). This causes latch-up and damage
+- [ ] **What happens if one system is powered and the other is not?** If the MCU is off and the legacy system drives a signal into an MCU pin, the signal may backfeed through the MCU's ESD clamp diodes into the unpowered VCC rail, potentially powering part of the MCU through an unintended path (parasitic power-up). The chip may start badly or stay partly powered, and in some cases latch up and be damaged
 - [ ] **What happens during a fault on the legacy side?** A shorted winding in a transformer, a stuck relay, a failed voltage regulator -- these can put unexpected voltages on the interface. The interface circuit must survive the worst-case fault voltage without passing damage through to the MCU
 
 ## Tips

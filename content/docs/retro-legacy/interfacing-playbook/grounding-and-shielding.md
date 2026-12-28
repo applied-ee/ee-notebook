@@ -2,10 +2,10 @@
 title: "Grounding & Shielding Patterns"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Grounding & Shielding Patterns
@@ -24,18 +24,20 @@ Connect the grounds of the legacy and modern systems at exactly one point. All s
 
 Cable shields must be connected to something -- the question is where and how:
 
-- **Audio and low-frequency analog:** Connect the shield at the source end only. This drains static charge and provides electric-field shielding without creating a ground loop through the shield. The receiving end's shield floats (or is connected through a small capacitor to ground for RF shielding without DC ground loop)
-- **RF and high-frequency digital:** Connect the shield at both ends. At high frequency, the shield must be a low-impedance return path for the signal's return current. Connecting at one end only creates an antenna above the shield's quarter-wavelength frequency
-- **Mixed (common in legacy systems):** Connect at the source end for audio, both ends for data. If a cable carries both audio and data signals, the compromise is to bond the shield at both ends and break the ground loop elsewhere (isolation transformer on the audio, differential signaling on the data)
+- **Balanced audio:** Bond the shield to the metal chassis at both ends, right at the connector. This is the AES48 method. Much older equipment ties the shield to signal ground inside instead, and then shield current causes hum. The workaround is to lift the shield at the receiving end, or connect it there through a small capacitor, at the cost of weaker RF protection. See [Balanced vs Unbalanced]({{< relref "/docs/fundamentals/signaling-models/balanced-vs-unbalanced" >}})
+- **Unbalanced audio:** The shield is also the signal return, so it must be connected at both ends. Lifting it breaks the circuit. If it hums, use an audio isolation transformer
+- **RF and high-frequency digital:** Connect the shield at both ends. At high frequency, the shield must be a low-impedance return path for the signal's return current. Connecting at one end only stops working once the cable is longer than about a tenth of a wavelength, and near a quarter wavelength it is an efficient antenna
+- **Mixed (common in legacy systems):** If a cable carries both audio and data signals, bond the shield at both ends and break the ground loop elsewhere (isolation transformer on the audio, differential signaling on the data)
 
 ## Chassis Bonding
 
 When the legacy system uses chassis ground as signal reference (common in industrial equipment, older audio gear, and test instruments):
 
+- First prove that the chassis is safe: check that it has a low-resistance path to the earth pin of its plug, and that it is not live. On [hot-chassis equipment]({{< relref "/docs/retro-legacy/electrical-assumptions" >}}) this bond would put mains voltage on the MCU and any PC attached to it
 - Bond the modern system's ground to the legacy chassis ground at the interface point
 - Keep the bond short and low-impedance (wide braid or strap, not a long wire)
 - Do not create additional ground connections elsewhere -- one point of contact between the two ground systems
-- If the chassis bond creates unacceptable noise, insert isolation at the signal level instead of attempting to lift the ground
+- If the chassis bond creates unacceptable noise, insert isolation at the signal level instead of attempting to lift the ground. Never disconnect a safety earth to cure hum
 
 ## Tips
 
