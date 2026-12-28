@@ -62,7 +62,7 @@ When firmware cannot be trusted, the system must not depend on firmware to be sa
 Examples of safe state design:
 
 - **Motor drives** -- The enable pin for the motor driver is held inactive by a pull-down resistor. Firmware must actively drive it high to enable the motor. If the MCU resets, the pin goes high-impedance, the pull-down pulls it low, and the motor stops
-- **Heater control** -- The relay or SSR controlling a heating element is normally open. A crashed MCU cannot leave the heater on because the relay de-energizes when the drive signal drops
+- **Heater control** -- The relay or SSR controlling a heating element is normally open, so a reset or a power loss turns the heater off. That alone is not enough: a crashed MCU can freeze with the pin still high, an SSR usually fails shorted, and relay contacts can weld. A heater also needs a watchdog that forces the output off and an independent thermal cutout or thermal fuse in series with the element
 - **Watchdog output** -- Some external watchdog ICs have an output pin that directly controls a system enable signal. If the watchdog expires, it disables the output stage independently of the MCU
 
 The key insight is that safe state is a hardware design decision, not a firmware decision. Firmware that tries to "clean up" during a crash is unreliable by definition -- the crash may have corrupted the very code that does the cleanup.

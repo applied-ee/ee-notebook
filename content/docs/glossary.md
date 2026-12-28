@@ -1683,7 +1683,7 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 **Impedance (Z)** — Generalized resistance for AC circuits, including both resistive (real) and reactive (imaginary) components. Measured in ohms. Varies with frequency.
 
 <a id="impedance-matching"></a>
-**Impedance matching** — Selecting load impedance to maximize power transfer from a source. Critical in RF and audio systems. Maximum power transfer occurs when load impedance equals the complex conjugate of the source impedance.
+**Impedance matching** — Selecting load impedance to maximize power transfer from a source. Critical in RF; most modern audio uses a low output impedance into a high input impedance instead. Maximum power transfer occurs when load impedance equals the complex conjugate of the source impedance.
 
 <a id="impedance-test-coupon"></a>
 **Impedance test coupon** — PCB panel feature with traces fabricated alongside the board, measured to verify controlled impedance meets design targets.
