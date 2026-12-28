@@ -2,10 +2,10 @@
 title: "Power-Up & Reset"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Power-Up & Reset
@@ -20,9 +20,9 @@ The power-on reset (POR) circuit is a simple analog comparator inside the MCU. I
 
 The ramp rate matters. Most datasheets specify a minimum VCC rise rate -- often 100 mV/ms or faster. If VCC rises too slowly (a common scenario with large bulk capacitors or soft-start regulators), the POR circuit may not trigger reliably. The MCU can come out of reset with internal state partially initialized, leading to behavior that looks like a firmware bug but is actually a power supply problem.
 
-There is also a POR release delay -- a short hold-off time after VCC crosses the threshold, typically a few microseconds to tens of microseconds. This allows internal voltage regulators and references to stabilize. The datasheet specifies this as t_RST or t_POR. During this time, the CPU is still held in reset even though VCC is stable.
+There is also a POR release delay -- a short hold-off time after VCC crosses the threshold, often in the range of a millisecond (0.5-3 ms on an STM32F4, 1-4.5 ms on an STM32F1). This allows internal voltage regulators and references to stabilize. The datasheet specifies this as t_RST or t_POR. During this time, the CPU is still held in reset even though VCC is stable.
 
-On some parts, the POR threshold has significant hysteresis -- the release voltage is higher than the assertion voltage. This prevents the MCU from cycling in and out of reset if VCC hovers near the threshold. The hysteresis is typically 100-200 mV, but it varies by family.
+On some parts, the POR threshold has significant hysteresis -- the release voltage is higher than the assertion voltage. This prevents the MCU from cycling in and out of reset if VCC hovers near the threshold. On STM32 parts it is typically 40 mV for the power-on reset and 100 mV for the brownout reset, but it varies by family.
 
 ## Brownout Detection
 
@@ -56,7 +56,7 @@ The order in which peripherals are powered also matters. If a sensor is on a swi
 
 ## Multi-Rail Sequencing
 
-Many MCUs have separate power pins for digital core (VDD), I/O (VDDIO), and analog (VDDA). The datasheet typically specifies a required power-up order -- often VDD first, then VDDIO, then VDDA. Violating the sequence can forward-bias internal ESD protection diodes, injecting current into unpowered domains. At best, this causes excessive startup current. At worst, it triggers latch-up: a parasitic thyristor structure turns on and shorts the supply rail, potentially damaging the chip.
+Many MCUs have separate power pins for digital core (VDD), I/O (VDDIO), and analog (VDDA). The datasheet specifies any required power-up order, and it differs between families. The STM32F0, for example, requires VDDA to come up first and never to be lower than VDD. Violating the sequence can forward-bias internal ESD protection diodes, injecting current into unpowered domains. At best, this causes excessive startup current. At worst, it triggers latch-up: a parasitic thyristor structure turns on and shorts the supply rail, potentially damaging the chip.
 
 On boards where all rails come from the same regulator, sequencing is usually automatic (the lowest-voltage rail stabilizes first). On boards with multiple regulators, sequencing must be explicitly designed using enable pins, supervisory ICs, or sequencing controllers. This is a hardware design concern, but firmware engineers need to know about it because the symptoms -- random failures on some boards but not others, chips that draw excessive current -- look like firmware problems.
 

@@ -224,6 +224,23 @@ Run on 2026-12-28. The two pages checked in the pilot are not repeated. 60 of th
 
 Run on 2026-12-28. The two pages checked in the pilot are not repeated. 16 of the 23 pages had at least one finding.
 
+### Embedded Systems
+
+| Subsection | Pages checked | Unsafe | Wrong | Misleading | Imprecise | Per page |
+|---------|---------------|--------|-------|------------|-----------|----------|
+| Communication Interfaces | 9 | 0 | 15 | 6 | 5 | 2.9 |
+| Embedded Reality | 4 | 1 | 4 | 3 | 2 | 2.5 |
+| Firmware Structure | 5 | 0 | 5 | 3 | 3 | 2.2 |
+| MCU Architecture | 4 | 0 | 2 | 2 | 2 | 1.5 |
+| MPU & SBC Architecture | 11 | 0 | 3 | 3 | 3 | 0.8 |
+| Peripherals & I/O | 4 | 1 | 5 | 1 | 2 | 2.2 |
+| Real-Time Concepts | 3 | 0 | 1 | 0 | 2 | 1.0 |
+| Toolchains & Debugging | 4 | 0 | 6 | 4 | 1 | 2.8 |
+| Section index | 1 | 0 | 0 | 0 | 0 | 0.0 |
+| **Total** | **45** | **2** | **41** | **22** | **20** | **1.9** |
+
+Run on 2026-12-28. The two pages checked in the pilot are not repeated. 31 of the 45 pages had at least one finding.
+
 ### Before and After
 
 Every change, old text and new, with the reason and a box to tick:
@@ -236,6 +253,7 @@ Every change, old text and new, with the reason and a box to tick:
 - [Audio & Signal Processing](changes/2026-12-28-audio.md)
 - [Radio & RF](changes/2026-12-28-radio.md)
 - [Digital Electronics](changes/2026-12-28-digital.md)
+- [Embedded Systems](changes/2026-12-28-embedded.md)
 
 ## Findings
 
@@ -930,6 +948,96 @@ The order table asks for the 2 appendix files with Fundamentals. That session mi
 | 2026-12-28 | *Power Integrity* | A long ground lead makes rails look too clean | Usually it adds ringing that is not there | Reasoning | Misleading | Fixed |
 | 2026-12-28 | *Power Integrity* | Closely spaced planes give 50–100 pF per square inch | That is for 10–20 mil spacing. At 4 mil it is about 250 | Calculated | Imprecise | Fixed |
 
+### Embedded Systems Findings
+
+| Date | Page | Claim | What is wrong | Evidence | Severity | Status |
+|------|------|-------|---------------|----------|----------|--------|
+| 2026-12-28 | *CAN & LIN* | LIN at 20 kbps is roughly 1000 times slower than CAN at its maximum | 50 times slower than 1 Mbps, or 400 times slower than an 8 Mbps data phase | Calculated | Wrong | Fixed |
+| 2026-12-28 | *CAN & LIN* | The MCP2003 and MCP2004 contain a voltage regulator and can run from the bus pull-up | They only have a pin that switches an external regulator, and they are supplied from the battery | [MCP2003/4 datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/20002230G.pdf) | Wrong | Fixed |
+| 2026-12-28 | *CAN & LIN* | The MCP2562 is CAN FD capable | It is rated to 1 Mb/s. The FD part is the MCP2562FD | [MCP2561/2](https://ww1.microchip.com/downloads/en/DeviceDoc/20005167C.pdf) and [MCP2561/2FD](https://ww1.microchip.com/downloads/en/DeviceDoc/20005284A.pdf) datasheets | Wrong | Fixed |
+| 2026-12-28 | *CAN & LIN* | The TJA1443 and TJA1463 wake on a specific CAN message | That is partial networking, found in the TJA1145A, TJA1445 and TJA1465. The TJA1443 has an ordinary sleep mode | Search summary only, pages not opened: NXP product pages | Wrong | Fixed |
+| 2026-12-28 | *CAN & LIN* | A dominant state held for a set time is a selective wake-up | Any traffic causes that wake-up, in every node. Selective wake-up needs a transceiver that decodes the message | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *CAN & LIN* | Up to 16 slaves; LIN 2.2A is the current version | 16 nodes in all, so 15 slaves. The standard is now ISO 17987 | MCP2003/4 datasheet; [Wikipedia, LIN](https://en.wikipedia.org/wiki/Local_Interconnect_Network) | Imprecise | Fixed |
+| 2026-12-28 | *CAN & LIN* | Bus-off comes when the error count passes 255; classic nodes that see FD frames head for bus-off | Only the transmit counter causes bus-off. Classic nodes go error-passive, and it is the FD sender whose frames they destroy that heads for bus-off | [Wikipedia, CAN bus](https://en.wikipedia.org/wiki/CAN_bus); Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Bluetooth* | Data Length Extension lets the MTU be negotiated up to 512 bytes | Two different things. It raises the radio packet payload from 27 to 251 bytes. The MTU exchange is separate and older. Both are needed for speed | [Punch Through](https://punchthrough.com/ble-att-mtu-throughput/), [TI BLE guide](https://software-dl.ti.com/lprf/simplelink_cc26x2_latest/docs/ble5stack/ble_user_guide/html/ble-stack-5.x/data-length-extensions.html) | Wrong | Fixed |
+| 2026-12-28 | *Bluetooth* | The supervision timeout must exceed (1 + latency) × interval | Twice that | Search summary only, pages not opened: Bluetooth Core 5.1 quoted on the Linux kernel mailing list | Wrong | Fixed |
+| 2026-12-28 | *WiFi & Networking* | SmartConfig hides the credentials in packet timing | In packet length | [Espressif ESP-TOUCH guide](https://www.espressif.com/sites/default/files/documentation/esp-touch_user_guide_en.pdf) | Wrong | Fixed |
+| 2026-12-28 | *WiFi & Networking* | TCP that times out while UDP works suggests DNS failure | A failed lookup means no connection is tried at all, and UDP by name fails too. The sign is that it works by IP address but not by name | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *WiFi & Networking* | A speed or duplex mismatch causes no communication | A speed mismatch does. A duplex mismatch gives a link that works, slowly and with errors | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *WiFi & Networking* | The ESP32 has dual "Cortex-level" processors and draws 80–200 mA transmitting | They are Xtensa LX6 cores. Transmit is 180–240 mA, and the maker asks for a 500 mA supply | [ESP32 datasheet](https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf) | Imprecise | Fixed |
+| 2026-12-28 | *USB* | The STM32H7 has an integrated high-speed PHY | The STM32H743 needs an external one. The STM32F723 family has it built in | [ST AN4879](https://www.st.com/resource/en/application_note/an4879-introduction-to-usb-hardware-and-pcb-guidelines-using-stm32-mcus-stmicroelectronics.pdf), [STM32H743 datasheet](https://www.st.com/resource/en/datasheet/stm32h743vi.pdf) | Wrong | Fixed |
+| 2026-12-28 | *USB* | USB Audio Class 2 needs a driver on Windows | Windows has shipped one since Windows 10 release 1703 | [Microsoft](https://learn.microsoft.com/windows-hardware/drivers/audio/usb-2-0-audio-drivers) | Wrong | Fixed |
+| 2026-12-28 | *USB* | A composite device with CDC sets the device class to 0x00 | CDC groups two interfaces, so it needs an association descriptor and class 0xEF, 0x02, 0x01, or Windows does not group them | [Microsoft](https://learn.microsoft.com/windows-hardware/drivers/usbcon/usb-interface-association-descriptor) | Wrong | Fixed |
+| 2026-12-28 | *USB* | USB PD goes to 20 V | To 48 V with extended power range, as *Power Source Selection* says | *Power Source Selection* | Imprecise | Fixed |
+| 2026-12-28 | *USB* | Suspend matters because hosts disconnect devices that ignore it | The rule behind it is a current limit of 2.5 mA from VBUS | Search summary only, pages not opened: NXP AN5385, USB suspend current ECN | Imprecise | Fixed |
+| 2026-12-28 | *I2S* | A format mismatch shifts the audio by one sample | By one bit, which changes the level or distorts badly | Reasoning; *Digital Modulation & Data Encoding* has it right | Wrong | Fixed |
+| 2026-12-28 | *I2S* | An inexact bit clock causes clicks and pops, and a scope will show it | A codec following that clock only plays slightly off pitch: 0.1% is under 2 cents. Regular clicks come from two clocks that are not locked together | Calculated | Wrong | Fixed |
+| 2026-12-28 | *1-Wire & SMBus* | PMBus is strict about packet error checking | Devices often treat it as optional. The device datasheet decides | Search summary only, pages not opened: TI TPS65400 and TPS53622 documents | Misleading | Fixed |
+| 2026-12-28 | *UART* | 9600 baud from 72 MHz is the example of an uneven divisor, 115200 from 48 MHz the clean one | 72 MHz ÷ 9600 is exactly 7500. The other gives 416.67, which rounds to an error of 0.08% | Calculated | Wrong | Fixed |
+| 2026-12-28 | *UART* | A 1.5% error might work at 8N1 and fail at 8N2 | A second stop bit adds no sampling error, because the receiver restarts at every start bit. At 1.5% the last sample is only 14% of a bit out | Calculated | Wrong | Fixed |
+| 2026-12-28 | *UART* | Most parts have no error interrupt for overrun | STM32 raises one with the receive interrupt, and data is lost until the flag is cleared | [ST RM0090](https://www.st.com/resource/en/reference_manual/dm00031020.pdf) | Misleading | Fixed |
+| 2026-12-28 | *UART* | Framing errors mean the wrong stop bit count or parity | The usual cause is the wrong baud rate | *Is the Device ACKing / Responding?*; glossary | Misleading | Fixed |
+| 2026-12-28 | *UART* | Nothing about voltage levels | RS-232 levels or a 5 V adapter can destroy a 3.3 V pin | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Watchdogs & Recovery* | Pull resistors and normally-open relays make outputs safe whatever the CPU does | Only while the pin is floating or unpowered. A hung CPU goes on driving the pin. It takes a watchdog and a separate interlock. Stopping a motor is also not always safe, for example with a raised load | Reasoning | Unsafe | Fixed |
+| 2026-12-28 | *Faults & Exceptions* | In lockup the CPU holds the reset line active | It stops executing until a reset, an NMI or a debugger halt. A watchdog also ends it | [Arm Cortex-M4 user guide](https://documentation-service.arm.com/static/5f2ac76d60a93e65927bbdc5) | Wrong | Fixed |
+| 2026-12-28 | *Faults & Exceptions* | A DMA access to a bad address triggers a BusFault | The DMA controller sets its own error flag. The CPU takes no fault. The glossary has it too | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Faults & Exceptions* | Without the MPU configured, MemManage never fires | Running code from an execute-never region fires it, with or without an MPU | [Arm Cortex-M4 user guide](https://documentation-service.arm.com/static/5f2ac76d60a93e65927bbdc5) | Wrong | Fixed |
+| 2026-12-28 | *Faults & Exceptions*, *Memory Map*, *Clocks, Reset & Power Modes* | A peripheral with its clock off gives a bus error on most MCUs | It depends on the vendor. On STM32, reads give zero and writes are ignored, as *Startup & Initialization* says | [ST RM0008](https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf) | Misleading | Fixed |
+| 2026-12-28 | *Faults & Exceptions* | Writes to flash fault | Not everywhere. The STM32F4 sets an error flag in the flash controller | [ST RM0090](https://www.st.com/resource/en/reference_manual/dm00031020.pdf) | Misleading | Fixed |
+| 2026-12-28 | *Faults & Exceptions* | M3 and above allow unaligned access; M7 has 16 MPU regions; DISDEFWRT makes faults precise | LDM, STM, LDRD and STRD always fault. M7 has 8 or 16. The bit is called DISDEFWBUF, and this is the M3 and M4 manual | [Arm Cortex-M4 user guide](https://documentation-service.arm.com/static/5f2ac76d60a93e65927bbdc5); [Wikipedia, ARM Cortex-M](https://en.wikipedia.org/wiki/ARM_Cortex-M) | Imprecise | Fixed |
+| 2026-12-28 | *Power-Up & Reset* | The delay after power-on reset is a few to tens of microseconds | 0.5–3 ms on the STM32F4 and 1–4.5 ms on the F1 | [STM32F407](https://www.st.com/resource/en/datasheet/stm32f407vg.pdf) and [STM32F103](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf) datasheets | Wrong | Fixed |
+| 2026-12-28 | *Power-Up & Reset* | The usual power-up order is VDD, then VDDIO, then VDDA | It varies. The STM32F0 needs VDDA first, and never below VDD | [STM32F051 datasheet](https://www.st.com/resource/en/datasheet/stm32f051c8.pdf) | Misleading | Fixed |
+| 2026-12-28 | *Power-Up & Reset* | Reset threshold hysteresis is 100–200 mV | 40 mV for power-on reset and 100 mV for brownout on STM32 | [STM32F407 datasheet](https://www.st.com/resource/en/datasheet/stm32f407vg.pdf) | Imprecise | Fixed |
+| 2026-12-28 | *Cortex-M Interrupts and the NVIC* | Load-multiple and divide instructions hold up an interrupt | On M3 the processor interrupts or abandons them, to keep latency low | [Arm Cortex-M3 reference manual](https://documentation-service.arm.com/static/5e8e107f88295d1e18d34714) | Wrong | Fixed |
+| 2026-12-28 | *Cortex-M Interrupts and the NVIC* | Priority has 3 or 4 bits, with grouping, and latency is 12 cycles | True for M3 and M4. M0 and M0+ have four levels, no grouping, and take 15–16 cycles | [Arm Cortex-M0+ user guide](https://documentation-service.arm.com/static/5f04abc8dbdee951c1cdc9f7); [Wikipedia, ARM Cortex-M](https://en.wikipedia.org/wiki/ARM_Cortex-M) | Misleading | Fixed |
+| 2026-12-28 | *Interrupts* | The example processes the data and then clears the flag | A byte that arrives in between is lost, the very race that *Concurrency* describes. The buffer index also runs past the end | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Interrupts* | `volatile` prevents compiler reordering. Also on *Concurrency & Shared Resources* | Only among volatile accesses. Ordinary ones, such as filling a buffer, can still move across the flag | [GCC manual, Volatiles](https://gcc.gnu.org/onlinedocs/gcc/Volatiles.html) | Wrong | Fixed |
+| 2026-12-28 | *Interrupts* | Clear the interrupt flag before returning; wrap shared access in disable and enable | Clear it early, because a late write can cause a second entry. A plain enable also turns interrupts on for a caller that had them off | Search summary only, pages not opened: Keil support article 3928; Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Startup & Initialization* | A bad initial stack pointer faults before the reset handler runs, and must point to the top of SRAM | The handler starts, and the first push faults. Any valid aligned address will do. Bit 0 of the reset vector must be 1, which the page leaves out | [Arm Cortex-M4 user guide](https://documentation-service.arm.com/static/5f2ac76d60a93e65927bbdc5); Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Startup & Initialization* | C++ static constructors run in unspecified order | Only between source files. Within one file they run in order | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *State Machines & Event Loops* | The switch example waits for a transmission that nothing starts | It needs the call that the table version has | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *State Machines & Event Loops* | `-Wswitch` warns about unhandled states, and always include a default case | A default case turns that warning off. `-Wswitch-enum` keeps it | [GCC manual, warnings](https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html) | Misleading | Fixed |
+| 2026-12-28 | *State Machines & Event Loops* | An event queue with 32-bit indices needs no locking | Only with a single producer. Two interrupts at different priorities can corrupt it | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *State Machines & Event Loops* | Erasing internal flash takes milliseconds | A 128 KB sector on the STM32F4 takes 1–2 seconds, up to 4 | [STM32F407 datasheet](https://www.st.com/resource/en/datasheet/stm32f407vg.pdf) | Imprecise | Fixed |
+| 2026-12-28 | *Core Architectures* | RISC-V has no proprietary extensions | The standard sets encodings aside for vendor extensions | [RISC-V manual](https://github.com/riscv/riscv-isa-manual/blob/main/src/unpriv/intro.adoc) | Wrong | Fixed |
+| 2026-12-28 | *Core Architectures* | The NVIC is the same on every Cortex-M | M0 and M0+ have four levels and no priority grouping | [Arm Cortex-M0+ user guide](https://documentation-service.arm.com/static/5f04abc8dbdee951c1cdc9f7) | Wrong | Fixed |
+| 2026-12-28 | *Core Architectures* | Forgetting `PROGMEM` gives garbage on AVR | That only wastes RAM, because the data is copied there. Garbage comes from reading PROGMEM data without `pgm_read_*`. Newer AVRs need neither | [AVR-LibC](https://avrdudes.github.io/avr-libc/avr-libc-user-manual/pgmspace.html) | Misleading | Fixed |
+| 2026-12-28 | *Core Architectures* | Cortex-M cores have separate instruction and data buses | Not M0, M0+ and M23 | [Wikipedia, ARM Cortex-M](https://en.wikipedia.org/wiki/ARM_Cortex-M) | Imprecise | Fixed |
+| 2026-12-28 | *Clocks, Reset & Power Modes* | Load capacitors must match the crystal's load capacitance | Each is about twice the load capacitance less stray, because the two are in series | Calculated | Misleading | Fixed |
+| 2026-12-28 | *Clocks, Reset & Power Modes* | USB requires a crystal | Some parts trim their internal oscillator from the USB frames, as *USB* says | *USB* | Imprecise | Fixed |
+| 2026-12-28 | *CPU Cores & SoC Architecture* | Cortex-A cores run out of order and fetch down both sides of a branch | They follow the predicted side only. The A53 and A55 run in order. The glossary has it too | Wikipedia: [A53](https://en.wikipedia.org/wiki/ARM_Cortex-A53), [A55](https://en.wikipedia.org/wiki/ARM_Cortex-A55); Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Device Tree & Hardware Description* | Device tree changes always need a reboot | The Raspberry Pi `dtoverlay` command loads overlays on a live system, where the driver allows it | [Raspberry Pi utils](https://github.com/raspberrypi/utils/tree/master/dtmerge) | Misleading | Fixed |
+| 2026-12-28 | *Device Tree & Hardware Description* | `brcm,bcm2711-uart0` is a real compatible string | The kernel's BCM2711 file uses `arm,pl011`, `arm,primecell` | [Linux bcm2711.dtsi](https://github.com/torvalds/linux/blob/master/arch/arm/boot/dts/broadcom/bcm2711.dtsi) | Imprecise | Fixed |
+| 2026-12-28 | *MCU vs MPU: Architectural Differences* | If it runs mainline Linux it is an MPU, and an STM32H7 cannot | Mainline Linux supports the STM32H743, without an MMU. The MMU is the better test | [Linux STM32H743 overview](https://docs.kernel.org/arch/arm/stm32/stm32h743-overview.html) | Wrong | Fixed |
+| 2026-12-28 | *MMU, Virtual Memory & Address Spaces* | `vm.overcommit_memory=2` makes allocation fail when memory runs out | Without swap the default limit is 50% of RAM, so it fails far too early unless the ratio is raised | [Linux documentation](https://docs.kernel.org/mm/overcommit-accounting.html) | Misleading | Fixed |
+| 2026-12-28 | *Single-Board Computers as Systems* | The PRU runs every instruction in one cycle, guaranteed | Reads take longer, and reads from outside the PRU subsystem vary with system load. Also on *Timing, Latency & Determinism* | [TI SPRACE8](https://www.ti.com/lit/an/sprace8a/sprace8a.pdf) | Wrong | Fixed |
+| 2026-12-28 | *Single-Board Computers as Systems* | The Pi 5 comes with 4–8 GB, and no Pi offers deterministic I/O | 1–16 GB. The Pi 5 has PIO state machines in its I/O chip | [Wikipedia, Raspberry Pi](https://en.wikipedia.org/wiki/Raspberry_Pi); [piolib](https://github.com/raspberrypi/utils/tree/master/piolib) | Imprecise | Fixed |
+| 2026-12-28 | *Timing, Latency & Determinism* | PREEMPT_RT is a patch set, mostly merged | It can be switched on in mainline from Linux 6.12, on arm64 among others | [Linux 6.12 arm64 Kconfig](https://github.com/torvalds/linux/blob/v6.12/arch/arm64/Kconfig), compared with 6.11 | Imprecise | Fixed |
+| 2026-12-28 | *Timing, Latency & Determinism* | Raspberry Pi 4 latency figures are given as measurements | Nobody measured them for this notebook, and they have no source | Confirmed by the owner | Misleading | Fixed |
+| 2026-12-28 | *Analog Peripherals* | Zero-crossing detection of AC for TRIAC timing, with no warning | Mains must never reach a comparator pin. It takes an isolated detector. A bare divider makes the whole board live | Reasoning | Unsafe | Fixed |
+| 2026-12-28 | *Analog Peripherals* | A buffered DAC output drives a few milliamps into capacitive loads | The STM32F4 needs at least 5 kΩ and at most 50 pF, well under 1 mA | [STM32F407 datasheet](https://www.st.com/resource/en/datasheet/stm32f407vg.pdf) | Wrong | Fixed |
+| 2026-12-28 | *Analog Peripherals* | The capacitor reaches 86% in one time constant | 63% in one. The example is two time constants long, and 12 bits needs about nine | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Analog Peripherals* | Too little sample time always reads low | It reads towards the previous channel's voltage, high or low, as the page itself explains | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Analog Peripherals* | Declare DMA buffers `volatile` or invalidate the cache | `volatile` does nothing about the data cache | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Analog Peripherals* | The LM4040 offers 5–50 ppm/°C | 100 ppm/°C maximum in the better grades, 150 in the D grade | [LM4040 datasheet](https://www.ti.com/lit/ds/symlink/lm4040.pdf) | Imprecise | Fixed |
+| 2026-12-28 | *GPIO* | An open-drain pin lets a 3.3 V MCU drive a 5 V bus | Only if the pin is 5 V tolerant. That limit follows the supply: VDD + 4 V on the STM32F4, so it is reduced with the power off | [STM32F407 datasheet](https://www.st.com/resource/en/datasheet/stm32f407vg.pdf) | Misleading | Fixed |
+| 2026-12-28 | *GPIO* | A 2 kV human-body discharge is a few amps for a few nanoseconds | 1.3 A, falling with a time constant of 150 ns | Calculated; *ESD & Transient Protection* | Wrong | Fixed |
+| 2026-12-28 | *Timers & Counters* | 72 MHz gives 1 kHz PWM with 16 bits; every Cortex-M has a SysTick | The lowest without a prescaler is 1.1 kHz. SysTick is optional on M0 and M0+ | Calculated; [Arm Cortex-M0+ user guide](https://documentation-service.arm.com/static/5f04abc8dbdee951c1cdc9f7) | Imprecise | Fixed |
+| 2026-12-28 | *RTOS Fundamentals* | Software timer callbacks can use blocking calls | They must never block, because all timers share one task | [FreeRTOS kernel book](https://github.com/FreeRTOS/FreeRTOS-Kernel-Book/blob/main/ch06.md) | Wrong | Fixed |
+| 2026-12-28 | *RTOS Fundamentals* | A context switch takes 2–10 µs on an M4; ThreadX is now Azure RTOS | FreeRTOS measured 84 cycles on an M3, which is under 1 µs at 100 MHz. ThreadX is now Eclipse ThreadX. The glossary repeats the time | [FreeRTOS FAQ, archived copy](https://web.archive.org/web/2020/https://www.freertos.org/FAQMem.html); [Eclipse ThreadX](https://github.com/eclipse-threadx/threadx) | Imprecise | Fixed |
+| 2026-12-28 | *Concurrency & Shared Resources* | STREX fails if an interrupt touched the same variable | It fails after any interrupt, whatever that touched | [Arm Cortex-M4 user guide](https://documentation-service.arm.com/static/5f2ac76d60a93e65927bbdc5) | Imprecise | Fixed |
+| 2026-12-28 | *Build Systems & Toolchains* | A bug that disappears at `-O2` is almost certainly a missing `volatile` | One that appears at `-O2`, as the page says further down | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Build Systems & Toolchains* | The map file ends with total memory use and a list of symbols by size; bloaty reads map files | It has neither. `--print-memory-usage` and `nm --size-sort` give them, and bloaty reads the ELF | [GNU ld manual](https://sourceware.org/binutils/docs/ld/Options.html), [bloaty](https://github.com/google/bloaty) | Wrong | Fixed |
+| 2026-12-28 | *Build Systems & Toolchains* | Forgetting `-mthumb` produces code that faults | Only if `-mcpu` is missing too. GCC knows that Cortex-M is Thumb-only | [GCC source](https://github.com/gcc-mirror/gcc/blob/master/gcc/common/config/arm/arm-common.cc) | Misleading | Fixed |
+| 2026-12-28 | *Debug Interfaces* | Many boards use a smaller 2x5 1.27 mm header instead of the 10-pin Cortex Debug Connector | They are the same connector. The larger, older one has 20 pins at 2.54 mm | [Arm, Cortex-M debug connectors](https://documentation-service.arm.com/static/5fce6c49e167456a35b36af1) | Wrong | Fixed |
+| 2026-12-28 | *Debug Interfaces* | RTT needs a J-Link or a CMSIS-DAP probe that supports it | OpenOCD does RTT itself, so other probes work, ST-Link included | [OpenOCD manual](https://openocd.org/doc/html/General-Commands.html) | Wrong | Fixed |
+| 2026-12-28 | *Debug Interfaces* | Extra breakpoints in flash come from remapping to SRAM | Probes such as J-Link do it by rewriting the flash, without a limit on number | [SEGGER](https://www.segger.com/products/debug-probes/j-link/technology/flash-breakpoints/) | Misleading | Fixed |
+| 2026-12-28 | *Debug Interfaces* | Firmware that will not run has exceeded the breakpoint limit earlier | What stops it is a breakpoint left set in the debug unit | Search summary only, pages not opened: ST and Nordic forum reports | Misleading | Fixed |
+| 2026-12-28 | *Debug Interfaces* | A watchpoint halts at the exact instruction; matching a value is less common | It halts just after, so the culprit is an instruction or more back. The M3 can match a value, in one comparator | [Arm Cortex-M3 reference manual](https://documentation-service.arm.com/static/5e8e107f88295d1e18d34714); Search summary only, pages not opened: Arm forum | Imprecise | Fixed |
+| 2026-12-28 | *Observability* | One 50-character line per pass uses nearly half of a 1 ms loop | It takes 4.3 ms, over four times the whole loop | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Observability* | 0x40021800 is the RCC register, probably with its clock off | On the STM32F4 it is GPIOG. The RCC needs no clock enable, and STM32 does not fault for this | [ST RM0090](https://www.st.com/resource/en/reference_manual/dm00031020.pdf) | Wrong | Fixed |
+| 2026-12-28 | *Observability* | Cortex-M includes the ITM | It is optional on M3, and M0 and M0+ have none. SWO carries no ETM trace, though the glossary says so | [Arm Cortex-M3 reference manual](https://documentation-service.arm.com/static/5e8e107f88295d1e18d34714); Reasoning | Misleading | Fixed |
+
 ### Outside the Pilot Pages
 
 Found while searching for repeats or settling a lead. Not counted in the pilot rate.
@@ -958,6 +1066,8 @@ Found while searching for repeats or settling a lead. Not counted in the pilot r
 | Glossary: *LFSR* | Length 2^n − 1 without saying it takes the right feedback taps | Imprecise | Fixed |
 | Glossary: *APT* | Says NOAA satellites still send it. The last was shut down in August 2025 | Wrong | Fixed |
 | *Grounding and Shielding* (Retro) | Says to connect audio shields at the source end only. AES48 bonds both ends to the chassis; see *Balanced vs Unbalanced* | Misleading | Open: settle in the Retro & Legacy session |
+| *Voltage Dividers & Loading* | Gives 100 pF as a typical ADC input. A microcontroller's is about 4 pF ([STM32F407](https://www.st.com/resource/en/datasheet/stm32f407vg.pdf)) to 15 pF; 100 pF is a cable | Wrong | Fixed |
+| Glossary: *BusFault*, *Bus-off*, *Context switching*, *Cortex-A*, *PREEMPT_RT*, *PRU*, *SWO* | Repeated errors found on the Embedded pages | Wrong | Fixed |
 
 ### Open
 
@@ -988,7 +1098,6 @@ Added by the Debugging session:
 Added by the Fundamentals session:
 
 - **Relay contact minimum load on other types** (*Relays*) — the figure comes from one relay's datasheet.
-- **ADC input of 100 pF** (*Voltage Dividers & Loading*) — looks high for a microcontroller, and the real load is a switched capacitor, not a steady one. No datasheet opened.
 - **No snubber needed for resistive loads** (*Thyristors*) — wiring inductance may still need one.
 
 Added by the Analog session:
@@ -1015,6 +1124,14 @@ Added by the Digital session:
 - **MTBF targets** (*Metastability*) — 100, 1000 and 10,000 years by industry, with no source. A target per device also means more in a large product run than for a single unit.
 - **Knee frequency** — pages use 0.32, 0.35 and 0.5 divided by the rise time. All are in use, but the notebook should say so once and link to it.
 - **One-sixth rule** (*High-Speed Effects*) — it applies one sixth to the wavelength at the knee. Many texts apply it to the length of the edge, which is about three times stricter. The result matches the rule on *Signal Integrity Basics*, so it was left.
+
+Added by the Embedded session:
+
+- **Core power figures** (*CPU Cores & SoC Architecture*) — 100–200 mW for an A55 and 2–4 W for an A76. No source found.
+- **NXP transceivers** (*CAN & LIN*) — the part numbers for partial networking come from search summaries. NXP's datasheets would not download.
+- **BLE supervision timeout** (*Bluetooth*) — the factor of two comes from the specification as quoted in a search result. The specification itself would not load.
+- **Extra cost of an MPU board, $5–15** (*Where MPUs Fit*) — no source, and memory prices move.
+- **Master and slave wording** (*CAN & LIN*, *Bluetooth*, *I2S*) — current standards use other terms, such as commander and responder. A style choice, left alone.
 
 ## Starting a Session
 

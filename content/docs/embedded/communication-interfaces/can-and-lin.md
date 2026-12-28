@@ -2,10 +2,10 @@
 title: "CAN & LIN"
 weight: 70
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # CAN & LIN
@@ -37,12 +37,12 @@ The hardware provides a small number of mailboxes (typically 3 transmit, 2 recei
 The CAN transceiver is a small, dedicated IC that sits between the MCU's CAN_TX/CAN_RX pins and the CAN_H/CAN_L bus wires. It converts the MCU's single-ended CMOS logic to the differential bus levels and vice versa. Common parts include:
 
 - **MCP2551** — Classic CAN transceiver from Microchip. 1 Mbps, widely used, cheap. Not CAN FD capable.
-- **MCP2562** — CAN FD capable version of the MCP2551 family. Supports the higher data-phase bit rates that CAN FD requires.
+- **MCP2562 / MCP2562FD** — Second generation of the MCP2551. The plain MCP2562 is rated to 1 Mbps; only the MCP2562FD supports the higher data-phase bit rates that CAN FD requires.
 - **SN65HVD230** — TI part, 3.3V operation, popular in hobbyist and prototyping contexts. Classic CAN only.
 - **TJA1050** — NXP part, very common in automotive designs. 5V supply, classic CAN.
-- **TJA1443 / TJA1463** — NXP CAN FD transceivers with partial networking (wake on specific CAN message) for automotive low-power applications.
+- **TJA1443** — NXP CAN FD transceiver with a sleep mode. For partial networking (waking on one specific CAN message), NXP's parts are the TJA1145A, TJA1445 and TJA1465.
 
-The transceiver choice matters for more than just electrical compatibility. Many automotive transceivers have standby and sleep modes that reduce quiescent current to microamps — critical for vehicle modules that must not drain the battery when the car is off. In standby mode, the transceiver can still monitor the bus for a wake-up pattern (a dominant state held for a defined duration) and assert a wake pin to bring the MCU out of its own low-power state. This selective wake-up capability is part of why automotive CAN networks can have dozens of modules without excessive parasitic drain.
+The transceiver choice matters for more than just electrical compatibility. Many automotive transceivers have standby and sleep modes that reduce quiescent current to microamps — critical for vehicle modules that must not drain the battery when the car is off. In standby mode, the transceiver can still monitor the bus for a wake-up pattern (a dominant state held for a defined duration) and assert a wake pin to bring the MCU out of its own low-power state. Any bus traffic produces that pattern, so it wakes every sleeping node. A partial networking transceiver goes further and decodes the message itself, so a node wakes only for the ID meant for it. This is part of why automotive CAN networks can have dozens of modules without excessive parasitic drain.
 
 For bench prototyping and development, the transceiver is sometimes the part people forget. CAN communication between two MCU boards cannot be tested without a transceiver on each side. Even loopback mode on the MCU's CAN peripheral (which is useful for initial firmware bring-up) only tests the internal data path — it does not exercise the transceiver or the physical bus.
 
@@ -62,7 +62,7 @@ CAN includes sophisticated built-in error management that I find genuinely impre
 
 1. **Error active** — Normal operation. The node can transmit error flags that disrupt invalid frames.
 2. **Error passive** — The node has accumulated significant errors. It can still transmit and receive, but it sends passive error flags that do not disturb other nodes, and it must wait an extra delay before retransmitting.
-3. **Bus off** — Error count has exceeded 255. The node is completely disconnected from the bus and cannot transmit or receive.
+3. **Bus off** — The transmit error counter has exceeded 255. (The receive counter alone can only make a node error passive.) The node is completely disconnected from the bus and cannot transmit or receive.
 
 Firmware must monitor these states and implement recovery. The error counters and current state are available in the CAN peripheral's status registers. A bus-off node can re-enter the bus after detecting 128 occurrences of 11 consecutive recessive bits, but on some MCU peripherals this recovery must be explicitly initiated by firmware. A persistent bus-off condition indicates a hardware problem (bad termination, damaged transceiver, bus wiring issue) or a configuration mismatch (wrong bit rate or sample point).
 
@@ -90,7 +90,7 @@ I am not going deep on any of these protocols here — each one is its own rabbi
 
 LIN (Local Interconnect Network) is a single-wire, master-slave serial bus designed as a low-cost complement to CAN. Where CAN provides multi-master arbitration, high speed, and robust error handling for critical vehicle systems, LIN handles the simple, non-critical stuff: adjusting mirrors, moving seats, reading a rain sensor, controlling interior lights. The entire point of LIN is cost reduction — one wire instead of two, a simple transceiver instead of a CAN transceiver, and slave controllers that can be much cheaper than CAN-capable MCUs.
 
-LIN was developed by a consortium of automotive manufacturers and semiconductor companies (the LIN specification is freely available). The current version is LIN 2.2A, though devices built to earlier versions are still encountered.
+LIN was developed by a consortium of automotive manufacturers and semiconductor companies (the LIN specification is freely available). The last consortium version was LIN 2.2A. The standard is now maintained as ISO 17987, though devices built to earlier versions are still encountered.
 
 ### Physical Layer
 
@@ -98,13 +98,13 @@ LIN uses a single wire for communication, referenced to ground, with voltage lev
 
 - **TJA1020** — NXP, widely used, supports LIN 2.0 and later.
 - **TJA1021** — NXP, smaller package, lower quiescent current.
-- **MCP2003 / MCP2004** — Microchip parts with integrated voltage regulator, which is handy for simple LIN slave nodes that can be powered directly from the bus wire's pull-up supply.
+- **MCP2003 / MCP2004** — Microchip parts powered from the battery line, with a VREN pin that switches an external voltage regulator, so the node can shut down its own supply while it sleeps.
 
-The bus is pulled high through a resistor (typically 1 kohm to the supply) at the master node. Communication happens by pulling the bus low (dominant state). The maximum bus length is about 40 meters, and up to 16 slave nodes can share a single LIN bus.
+The bus is pulled high through a resistor (typically 1 kohm to the supply) at the master node. Communication happens by pulling the bus low (dominant state). The maximum bus length is about 40 meters, and a bus should have no more than 16 nodes: one master and up to 15 slaves.
 
 ### Speed
 
-LIN runs at up to 20 kbps. That is not a typo — twenty kilobits per second. This is roughly 1000 times slower than CAN at its maximum and about twice as fast as 9600 baud UART. For a seat motor controller or a rain sensor that sends a few bytes every 100 ms, this is perfectly adequate. LIN is not trying to be fast; it is trying to be cheap.
+LIN runs at up to 20 kbps. That is not a typo — twenty kilobits per second. This is 50 times slower than classic CAN at its 1 Mbps maximum and about twice as fast as 9600 baud UART. For a seat motor controller or a rain sensor that sends a few bytes every 100 ms, this is perfectly adequate. LIN is not trying to be fast; it is trying to be cheap.
 
 ### Master-Slave Architecture
 
@@ -173,7 +173,7 @@ A bare UART connection between two MCUs works fine on a bench, but it provides n
 
 | | CAN | LIN |
 |---|---|---|
-| **Topology** | Multi-master, shared bus | Single master, up to 16 slaves |
+| **Topology** | Multi-master, shared bus | Single master, up to 15 slaves |
 | **Speed** | Up to 1 Mbps (8 Mbps data phase for CAN FD) | Up to 20 kbps |
 | **Wiring** | Two wires (differential) | One wire (single-ended) |
 | **Arbitration** | Hardware, non-destructive, priority-based | None — master controls all communication |
@@ -202,7 +202,7 @@ Outside of automotive, CAN is widely used but LIN is rare. Industrial and roboti
 - **CAN ID allocation is a system-level design decision** — Message IDs determine arbitration priority. Poorly planned IDs can delay critical messages and waste bus bandwidth
 - **LIN break detection can confuse regular UART receive** — The sync break does not look like a valid UART byte and may generate spurious framing errors
 - **LIN checksum versions must match between master and slave** — Classic (LIN 1.x) and enhanced (LIN 2.x) checksums are incompatible
-- **CAN FD mixed-mode buses need careful planning** — Classic CAN nodes interpret CAN FD frames as errors, incrementing error counters toward bus-off
+- **CAN FD mixed-mode buses need careful planning** — Classic CAN nodes see CAN FD frames as errors and destroy them with error flags. The classic nodes drift toward error passive, and the FD node that keeps retrying drifts toward bus-off
 - **LIN slave auto-baud depends on receiving the sync field** — If a slave misses the 0x55 sync byte, it cannot calibrate baud rate and misinterprets subsequent data
 
 ## In Practice

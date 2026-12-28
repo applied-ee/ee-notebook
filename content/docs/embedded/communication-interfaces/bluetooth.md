@@ -2,10 +2,10 @@
 title: "Bluetooth"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Bluetooth
@@ -110,7 +110,7 @@ Once connected, the central (typically the phone) and peripheral (the BLE device
 
 - **Connection interval** — How often the central and peripheral exchange data. Range is 7.5 ms to 4 s. Shorter intervals mean lower latency and higher throughput but more power consumption.
 - **Slave latency** — How many connection intervals the peripheral can skip if it has nothing to send. A slave latency of 4 means the peripheral can sleep through 4 intervals before it must respond. This saves power when data is infrequent.
-- **Supervision timeout** — How long without communication before the connection is considered lost. Must be longer than (1 + slave latency) times the connection interval.
+- **Supervision timeout** — How long without communication before the connection is considered lost. Must be longer than twice (1 + slave latency) times the connection interval.
 
 These parameters directly and significantly affect power consumption and responsiveness. Getting them wrong means either excessive power drain (interval too short) or sluggish, unresponsive behavior (interval too long).
 
@@ -118,7 +118,7 @@ These parameters directly and significantly affect power consumption and respons
 
 The default BLE MTU is 23 bytes, which means 20 bytes of usable payload per ATT packet after the 3-byte ATT header. This is surprisingly small.
 
-BLE 4.2 introduced Data Length Extension, which allows the MTU to be negotiated up to 512 bytes. After connection, either side can request a larger MTU, and both sides agree on the smaller of their supported values.
+After connection, either side can request a larger MTU, and both sides use the smaller of their supported values. Values around 247 bytes are common, and a single attribute value can be at most 512 bytes. Separately, BLE 4.2 introduced Data Length Extension (DLE), which raises the payload of each radio packet from 27 to 251 bytes. The two are negotiated independently and work at different layers: a large MTU without DLE is chopped into many small radio packets, and DLE without a larger MTU has nothing to fill the packets with.
 
 Larger MTU dramatically improves throughput for bulk data transfer because more data is sent per connection event, reducing protocol overhead. Many BLE throughput problems — "why am I only getting 2 KB/s?" — come from not negotiating a larger MTU. The negotiation should happen immediately after connection, before any application data is exchanged.
 
@@ -150,7 +150,7 @@ The radio is by far the largest power consumer on a BLE SoC. Minimizing radio-on
 ## Tips
 
 - Start with the Nordic UART Service (or equivalent) example to verify the entire BLE chain before building custom services
-- Negotiate a larger MTU immediately after connection to improve throughput for bulk data transfers
+- Negotiate a larger MTU and Data Length Extension immediately after connection to improve throughput for bulk data transfers
 - Test on actual phones (both Android and iOS), not just development tools like nRF Connect — phone OS quirks matter
 - Plan advertising data structure carefully — 31 bytes fills quickly after flags and device name
 - Design firmware to work across a range of connection intervals since central devices may override requested parameters

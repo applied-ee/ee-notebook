@@ -2,10 +2,10 @@
 title: "DMA in MPU Systems"
 weight: 80
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # DMA in MPU Systems

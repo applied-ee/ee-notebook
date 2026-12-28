@@ -2,10 +2,10 @@
 title: "Analog Peripherals"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Analog Peripherals
@@ -43,7 +43,7 @@ The choice of reference directly affects accuracy. Using VDDA as the reference m
 
 Before each conversion, the ADC's internal sample-and-hold (S&H) capacitor must charge to the input voltage. The charging time constant depends on the S&H capacitor (typically a few picofarads) and the total source resistance (external source impedance plus internal mux resistance, often 1-10 kohm).
 
-**High-impedance sources are the most common ADC configuration mistake.** If the source impedance is too high, the S&H capacitor does not fully charge during the sampling window, and the conversion result is low. The datasheet specifies maximum source impedance for a given sample time — exceed it and accuracy degrades silently. Solutions: increase sample time (if the ADC supports it), or add an external op-amp buffer between the sensor and the ADC input. A buffer also prevents the ADC sampling from loading the sensor circuit, which matters for high-impedance sources like pH probes or piezoelectric sensors.
+**High-impedance sources are the most common ADC configuration mistake.** If the source impedance is too high, the S&H capacitor does not fully charge during the sampling window, and the conversion result is low. The datasheet specifies maximum source impedance for a given sample time — exceed it and accuracy degrades silently. (More exactly, it is off in the direction of whatever the capacitor held before, usually the previous channel's voltage.) Solutions: increase sample time (if the ADC supports it), or add an external op-amp buffer between the sensor and the ADC input. A buffer also prevents the ADC sampling from loading the sensor circuit, which matters for high-impedance sources like pH probes or piezoelectric sensors.
 
 ## ADC Noise and Effective Resolution
 
@@ -59,7 +59,7 @@ A 12-bit ADC does not deliver 12 bits of useful information. Noise from the anal
 
 A digital-to-analog converter generates an analog output voltage from a digital code. On-chip DACs are typically 8-12 bits and much simpler than ADCs — they are essentially R-2R ladders or current-steering arrays driven by a register.
 
-**Output buffering:** Most on-chip DACs include an optional output buffer amplifier. Without the buffer, the DAC output has high impedance and can only drive very light loads (a few microamps). With the buffer enabled, the output can drive moderate loads (a few milliamps into capacitive loads), but the buffer introduces its own offset and noise. For precision applications, an external op-amp buffer with better specifications is often the right answer.
+**Output buffering:** Most on-chip DACs include an optional output buffer amplifier. Without the buffer, the DAC output has high impedance and can only drive very light loads (a few microamps). With the buffer enabled, the output can drive moderate loads (the STM32F4 is specified for 5 kohm or more and at most 50 pF, so well under 1 mA), but the buffer introduces its own offset and noise. For precision applications, an external op-amp buffer with better specifications is often the right answer.
 
 **Settling time** is how long the output takes to reach the final value after a new code is written. For audio waveform generation (driving a speaker through an amplifier), the DAC must settle within one sample period — at 44.1 kHz, that is about 22.7 us, easily achievable for most on-chip DACs. For fast waveform generation or signal synthesis, settling time becomes the limiting factor.
 
@@ -71,7 +71,7 @@ An analog comparator compares two voltages and outputs a digital HIGH or LOW dep
 
 **Applications:**
 - **Threshold detection:** Triggering when a signal crosses a voltage level — overvoltage, undervoltage, or overcurrent detection for protection circuits
-- **Zero-crossing detection:** Detecting when an AC signal crosses ground, useful for phase measurement and TRIAC control timing
+- **Zero-crossing detection:** Detecting when an AC signal crosses ground, useful for phase measurement and TRIAC control timing. Never bring mains to a comparator pin: use an isolated zero-crossing detector (such as an opto-isolator with input resistors rated for the voltage). A plain resistor divider from the mains makes the whole board live, including its ground and anything plugged into it. Even an isolated low-voltage AC signal needs shifting or clamping, because its negative half goes below the pin's limit
 - **Wake-up from low-power modes:** Some MCUs allow a comparator event to wake the CPU from sleep without keeping the ADC running, saving significant power
 
 **Hysteresis** is critical for comparator applications. Without hysteresis, a slowly changing input near the threshold causes the output to oscillate rapidly as noise pushes the signal back and forth across the threshold. On-chip comparators usually offer configurable hysteresis (5-50 mV typical), or external hysteresis can be implemented with a resistor from the output to the non-inverting input. See [Stability & Oscillation]({{< relref "/docs/analog/noise-stability-reality/stability-and-oscillation" >}}) for more on feedback and oscillation in analog circuits.
@@ -82,7 +82,7 @@ An analog comparator compares two voltages and outputs a digital HIGH or LOW dep
 
 Most MCUs include a bandgap voltage reference, typically producing around 1.2 V (the bandgap voltage of silicon). This reference can serve as the ADC reference, the comparator reference, or as a known voltage for calibration.
 
-**Temperature coefficient:** Bandgap references are designed to be temperature-stable, but "stable" is relative. On-chip references typically have a temperature coefficient of 10-100 ppm/C. Over a 50 C temperature range, that is 0.05-0.5% drift — negligible for some applications, unacceptable for precision measurement. External references (like the LM4040 or REF3030) offer 5-50 ppm/C and tighter initial accuracy.
+**Temperature coefficient:** Bandgap references are designed to be temperature-stable, but "stable" is relative. On-chip references typically have a temperature coefficient of 10-100 ppm/C. Over a 50 C temperature range, that is 0.05-0.5% drift — negligible for some applications, unacceptable for precision measurement. External references offer tighter initial accuracy, and the better ones a lower drift. It pays to check: the popular LM4040 is only guaranteed to 100 ppm/C (150 in the D grade), while precision parts reach 5-10 ppm/C.
 
 **Calibration:** Many MCUs store factory-calibrated reference values in flash memory. Using the calibration data improves absolute accuracy. For the highest accuracy, self-calibration against an external known voltage at operating temperature is best, but this requires a reference more accurate than the one being calibrated.
 
@@ -105,11 +105,11 @@ The same DMA pattern works for DAC output — filling a buffer with waveform sam
 - Discard the first ADC sample after switching channels to avoid charge injection errors from the previous channel
 - Enable comparator hysteresis to prevent chatter when monitoring slowly changing signals — test with a slow ramp on the bench
 - Use DMA for continuous ADC sampling to eliminate interrupt overhead and timing jitter
-- Declare DMA buffers as `volatile` or invalidate cache before reading on MCUs with data cache
+- On MCUs with a data cache, put DMA buffers in non-cacheable memory or invalidate the cache before reading — `volatile` does not help, because it only affects the compiler
 
 ## Caveats
 
-- **Source impedance kills ADC accuracy silently** — A 100 kohm source impedance with a 1 us sample time and a 5 pF S&H capacitor gives a time constant of 0.5 us — the capacitor only charges to 86% of the true voltage in one time constant. The reading is consistently low, and nothing in the digital domain explains it
+- **Source impedance kills ADC accuracy silently** — A 100 kohm source impedance with a 1 us sample time and a 5 pF S&H capacitor gives a time constant of 0.5 us — in two time constants the capacitor only covers 86% of the way to the true voltage. Settling to within half an LSB at 12 bits takes about nine time constants, or 4.5 us here. Nothing in the digital domain explains the error
 - **VDDA noise is ADC noise** — If the analog supply is shared with digital circuitry (or worse, connected directly to VDD without filtering), every digital switching event appears in the ADC result
 - **Averaging does not fix systematic errors** — Averaging reduces random noise but does nothing for offset errors, gain errors, or errors caused by insufficient sample time
 - **Comparator hysteresis must be configured explicitly** — The default hysteresis on many MCUs is zero or very small. A comparator watching a slowly changing signal with no hysteresis will chatter at the threshold, firing dozens of interrupts per crossing
@@ -118,7 +118,7 @@ The same DMA pattern works for DAC output — filling a buffer with waveform sam
 
 ## In Practice
 
-- ADC readings that are consistently low (not just noisy) suggest insufficient sample time for the source impedance — try increasing sample time or adding a buffer amplifier
+- ADC readings that are consistently off (not just noisy), especially if they lean toward the previous channel's voltage, suggest insufficient sample time for the source impedance — try increasing sample time or adding a buffer amplifier
 - ADC noise that correlates with digital activity indicates poor VDDA filtering or layout — add filtering and verify supply cleanliness with a scope
 - A comparator that fires multiple interrupts per signal crossing has insufficient hysteresis — increase hysteresis setting or add external positive feedback
 - DAC output that does not reach expected voltages may be limited by the output buffer's offset or swing — measure actual output vs code and apply correction

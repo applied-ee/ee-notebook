@@ -3,10 +3,10 @@ title: "Real-Time Concepts"
 weight: 50
 bookCollapseSection: true
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # Real-Time Concepts

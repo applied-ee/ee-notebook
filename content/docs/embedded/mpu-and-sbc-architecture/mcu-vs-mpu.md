@@ -2,10 +2,10 @@
 title: "MCU vs MPU: Architectural Differences"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # MCU vs MPU: Architectural Differences
@@ -24,7 +24,7 @@ An MCU's Memory Protection Unit (MPU — confusingly similar acronym) is not the
 
 A microcontroller is a complete system on a single chip: CPU core, flash, SRAM, peripherals, clock generation, and power management. Firmware runs directly on the hardware with nothing between the code and the registers. The [Memory Map]({{< relref "/docs/embedded/mcu-architecture/memory-map" >}}) is flat — a pointer to address `0x4000_0000` accesses that exact physical location, which might be a UART data register or a GPIO output register.
 
-This directness is the MCU's greatest strength. Interrupt latency is deterministic and measured in clock cycles (12-15 cycles on Cortex-M). Context switching in an RTOS is microseconds. A GPIO pin can be toggled in response to an interrupt with exact knowledge of how many nanoseconds the response will take. See [Determinism & Timing]({{< relref "/docs/embedded/real-time-concepts/determinism-and-timing" >}}) for why this matters.
+This directness is the MCU's greatest strength. Interrupt latency is deterministic and measured in clock cycles (12-16 cycles on Cortex-M). Context switching in an RTOS is microseconds. A GPIO pin can be toggled in response to an interrupt with exact knowledge of how many nanoseconds the response will take. See [Determinism & Timing]({{< relref "/docs/embedded/real-time-concepts/determinism-and-timing" >}}) for why this matters.
 
 MCUs also bring simplicity. A bare-metal firmware image is a single binary that starts executing from the reset vector. There is no bootloader chain, no kernel, no driver model, no filesystem (unless one is added). The entire system state is visible through a debugger connected via SWD or JTAG.
 
@@ -47,7 +47,7 @@ The cost is indirection. Application code talks to the kernel, the kernel talks 
 
 The boundary between MCU and MPU is not always clean. Several devices deliberately blur the line:
 
-**High-end MCUs approaching MPU territory.** The Cortex-M7 (STM32H7, i.MX RT1060) runs at 400-600 MHz with megabytes of RAM. They remain MCUs — no MMU, no Linux — but their raw capability overlaps with low-end MPUs.
+**High-end MCUs approaching MPU territory.** The Cortex-M7 (STM32H7, i.MX RT1060) runs at 400-600 MHz with megabytes of RAM. They remain MCUs — no MMU, and no practical general-purpose Linux — but their raw capability overlaps with low-end MPUs.
 
 **Low-end MPUs running an RTOS.** A Cortex-A5 or A7 can run FreeRTOS or Zephyr instead of Linux, trading OS capability for reduced overhead.
 
@@ -81,7 +81,7 @@ The decision is not always obvious. Designs sometimes start on a Raspberry Pi fo
 
 ## Tips
 
-- Use "can it run Linux?" as a quick litmus test — if a part can run mainline Linux, it is an MPU; if not, it is an MCU
+- Use "does it have an MMU?" as a quick litmus test — if it does, it is an MPU; if not, it is an MCU. "Can it run Linux?" nearly works, but mainline Linux has a stripped-down no-MMU mode that runs even on some Cortex-M parts, such as the STM32H743
 - Consider a hybrid SoC when hard real-time control and complex software must coexist on the same board
 - Start the MCU-vs-MPU decision by mapping requirements against real-time needs, software complexity, and production constraints
 - For learning, pick the platform with the strongest community and documentation before optimizing for silicon features

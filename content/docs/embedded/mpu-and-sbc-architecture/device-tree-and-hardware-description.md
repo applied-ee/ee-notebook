@@ -2,10 +2,10 @@
 title: "Device Tree & Hardware Description"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Device Tree & Hardware Description
@@ -24,7 +24,7 @@ The practical impact is significant even without ever writing a device tree from
 
 The most important property in any device node is `compatible`. This is a string (or list of strings) that tells the kernel which driver to use. When the kernel walks the device tree at boot, it matches each node's `compatible` string against the `of_match_table` in registered drivers. If a match is found, the kernel calls that driver's probe function. The convention is `"vendor,device"` — for example, `compatible = "brcm,bcm2711-gpio"` tells the kernel to look for the BCM2711 GPIO driver.
 
-The `compatible` property often contains a list of strings, from most specific to most generic: `compatible = "brcm,bcm2711-uart0", "arm,pl011", "arm,primecell";`. The kernel tries each in order, falling back to more generic drivers if no specific one exists. This fallback mechanism is how a single generic driver can support dozens of SoC variants.
+The `compatible` property often contains a list of strings, from most specific to most generic: `compatible = "arm,pl011", "arm,primecell";` on the BCM2711's UARTs. The kernel tries each in order, falling back to more generic drivers if no specific one exists. This fallback mechanism is how a single generic driver can support dozens of SoC variants.
 
 Device trees use include files (.dtsi) to separate SoC-level definitions from board-level customizations. A .dtsi file for the SoC defines all peripherals with most set to `status = "disabled"`. A board-level .dts file includes the SoC .dtsi and overrides specific nodes to enable the peripherals that are actually wired up. The `status` property is either `"okay"` (device should be probed) or `"disabled"` (device exists in the SoC but is not used on this board).
 
@@ -32,7 +32,7 @@ Device trees use include files (.dtsi) to separate SoC-level definitions from bo
 
 The base device tree describes the board as it ships from the factory. Overlays modify the device tree for add-on hardware — HATs, capes, I2C sensors wired to the expansion header — without replacing the entire DTB.
 
-Raspberry Pi uses overlays extensively. The `config.txt` file accepts `dtoverlay=` directives that load overlay files from `/boot/overlays/`. The Pi's firmware applies overlays to the DTB before passing it to the kernel, so changes require a reboot. BeagleBone capes use a similar concept through U-Boot overlay merging at boot time.
+Raspberry Pi uses overlays extensively. The `config.txt` file accepts `dtoverlay=` directives that load overlay files from `/boot/overlays/`. The Pi's firmware applies overlays to the DTB before passing it to the kernel, so changes made there require a reboot. (The `dtoverlay` command can also load some overlays into a running system.) BeagleBone capes use a similar concept through U-Boot overlay merging at boot time.
 
 A common source of confusion is the interaction between overlays and pin muxing. An overlay that enables an SPI peripheral also needs to configure the pins for SPI function. If two overlays try to claim the same pins, the conflict may not produce an obvious error — the pin mux ends up in whatever state the last overlay set, and one peripheral silently fails or both drivers contend for the same pin.
 
@@ -47,7 +47,7 @@ The critical insight is what happens when the matching process fails. If a node'
 - Verify the `compatible` string exactly matches the driver source's `of_match_table` — a single typo means no match and no error
 - Explicitly set `status = "okay"` for each peripheral used on the board — SoC-level .dtsi files often default to `status = "disabled"`
 - Check for pin mux conflicts when using multiple overlays — not all pin controllers detect conflicts
-- Test device tree changes by rebooting — no practical hot-reload mechanism exists
+- Test device tree changes by rebooting — loading overlays at runtime works for some hardware, but only a reboot shows what will happen in normal use
 
 ## Caveats
 
@@ -56,7 +56,7 @@ The critical insight is what happens when the matching process fails. If a node'
 - **Pin mux conflicts are not always caught at boot** — Two device tree nodes claiming the same pin can result in electrical contention
 - **Overlay load order matters** — Later overlays override earlier ones. If two overlays modify the same property, the last one wins
 - **The device tree is not validated against actual hardware** — A device tree can describe hardware that does not physically exist. The kernel will try to probe it
-- **Device tree changes require a reboot** — The kernel consumes the device tree at boot. No practical hot-reload mechanism exists
+- **Changes to the base device tree require a reboot** — The kernel consumes it at boot. Overlays can be loaded at runtime on some systems (`dtoverlay` on the Raspberry Pi), but not every driver copes with it
 
 ## In Practice
 

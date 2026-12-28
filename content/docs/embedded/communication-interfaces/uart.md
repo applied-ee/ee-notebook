@@ -2,10 +2,10 @@
 title: "UART"
 weight: 5
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # UART
@@ -47,9 +47,9 @@ TX and RX cross over — each device transmits on its TX and the other receives 
 
 ## Configuration Essentials
 
-The MCU's UART peripheral needs a baud rate, a frame format (almost always 8N1), and a clock source. The baud rate generator divides the peripheral clock to produce the bit timing. This is where things get quietly wrong: if the peripheral clock and the desired baud rate do not divide evenly, the actual baud rate deviates from the target. The receiver can tolerate roughly plus or minus 2% mismatch before bits get sampled at the wrong time. At 115200 baud with a 48 MHz peripheral clock, the divisor works out cleanly. At 9600 baud from a 72 MHz clock, check the actual error — the datasheet or reference manual usually has a table.
+The MCU's UART peripheral needs a baud rate, a frame format (almost always 8N1), and a clock source. The baud rate generator divides the peripheral clock to produce the bit timing. This is where things get quietly wrong: if the peripheral clock and the desired baud rate do not divide evenly, the actual baud rate deviates from the target. The receiver can tolerate roughly plus or minus 2% mismatch before bits get sampled at the wrong time. At 9600 baud from a 72 MHz clock, the divisor is exactly 7500. At 115200 baud from 48 MHz it is 416.67, which rounds to 417: an error of 0.08%, still harmless. The trouble starts when the divisor is small, as with high baud rates from a slow clock, because rounding then costs whole percents. The datasheet or reference manual usually has a table.
 
-TX and RX are independent. Transmitting without receiving is fine, and vice versa. Each direction has its own buffer — sometimes a single register, sometimes a small hardware FIFO (4 to 16 bytes is common). FIFO depth matters for burst handling: if the CPU is busy when data arrives and the FIFO overflows, bytes are lost silently. There is no error interrupt for "the CPU was too slow" on most parts — the overrun flag is there, but easy to miss.
+TX and RX are independent. Transmitting without receiving is fine, and vice versa. Each direction has its own buffer — sometimes a single register, sometimes a small hardware FIFO (4 to 16 bytes is common). FIFO depth matters for burst handling: if the CPU is busy when data arrives and the FIFO overflows, bytes are lost silently. The peripheral sets an overrun flag, but nothing happens unless firmware looks at it. On STM32 parts the overrun also raises the receive interrupt, and new data is lost until the flag is cleared, so an unhandled overrun can stop reception altogether.
 
 ## When UART Fits
 
@@ -73,7 +73,7 @@ A logic analyzer with protocol decoding is the most useful tool for UART problem
 
 Common failure patterns visible on a logic analyzer:
 - **Garbled data**: baud rate mismatch — the bit boundaries do not align with what the receiver expects
-- **Framing errors**: wrong stop bit count or parity setting
+- **Framing errors**: usually a baud rate mismatch, otherwise a wrong word length or parity setting
 - **One direction works, the other does not**: TX/RX swapped, or the non-working side is not configured
 
 See [Probing & Measurement Technique]({{< relref "/docs/measurement/probing-technique" >}}) for connection details.
@@ -89,12 +89,13 @@ See [Probing & Measurement Technique]({{< relref "/docs/measurement/probing-tech
 ## Caveats
 
 - **UART overrun errors are silent unless checked** — If the receive FIFO overflows because firmware was too slow, the UART peripheral sets an overrun flag, but most code never checks it. Data is quietly lost
-- **Baud rate error accumulates across the frame** — A UART with 1.5% baud rate error might work at 8N1 (10 bits per frame) but fail at 8N2 (11 bits) or with 9-bit data. The sampling error compounds with each bit
+- **Baud rate error accumulates across the frame** — The receiver restarts its timing at every start bit, so the error grows until the stop bit is sampled, about 9.5 bits later. At 1.5% that is 14% of a bit, and at 5% it is nearly half a bit, which fails. Parity or 9-bit data adds one more bit; a second stop bit does not matter
 - **TX/RX crossover is the most common wiring mistake** — TX on one side connects to RX on the other. Some boards label pins from their own perspective, others from the perspective of what they connect to
+- **UART describes timing, not voltage** — A real RS-232 port swings several volts above and below ground and can destroy an MCU pin, and many USB-to-UART adapters output 5 V. Check the levels before connecting to a 3.3 V part
 
 ## In Practice
 
 - Garbled received data at specific intervals suggests baud rate mismatch — verify the clock divider produces acceptable error
 - Missing bytes in bursts indicates FIFO overflow — check the overrun flag and consider DMA or larger buffers
 - UART that works in one direction but not the other often has TX/RX swapped — try swapping wires before debugging configuration
-- Framing errors visible on a logic analyzer indicate wrong stop bit count or parity setting
+- Framing errors on a logic analyzer usually mean the wrong baud rate — measure the width of a single bit, then check word length and parity

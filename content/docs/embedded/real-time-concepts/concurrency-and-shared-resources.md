@@ -2,10 +2,10 @@
 title: "Concurrency & Shared Resources"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Concurrency & Shared Resources
@@ -36,7 +36,7 @@ The rule is simple: keep critical sections as short as possible. Copy the shared
 
 The C keyword `volatile` tells the compiler that a variable can change outside the current execution flow -- modified by an ISR, a DMA controller, or a hardware register. Without `volatile`, the compiler may optimize away repeated reads, caching the value in a register. A `while (!data_ready) { }` loop can become an infinite loop if the compiler reads `data_ready` once and never re-checks memory. Adding `volatile` forces the compiler to re-read from memory on every access.
 
-Here is what `volatile` does NOT do: it does not provide atomicity. A `volatile uint64_t` on a 32-bit MCU still requires two load instructions to read, and an ISR can fire between them. `volatile` prevents compiler optimization; it does not prevent hardware-level race conditions. I see this confusion regularly, and it leads to subtle bugs.
+Here is what `volatile` does NOT do: it does not provide atomicity. A `volatile uint64_t` on a 32-bit MCU still requires two load instructions to read, and an ISR can fire between them. It also does not keep the compiler from moving ordinary memory accesses across a `volatile` one. `volatile` controls how the compiler treats that one variable; it does not prevent race conditions. I see this confusion regularly, and it leads to subtle bugs.
 
 ## Atomic Operations
 
@@ -49,7 +49,7 @@ This means that writing a 32-bit value from an ISR and reading it from the main 
 
 ### LDREX/STREX
 
-ARM Cortex-M3 and above provide exclusive access instructions for lock-free atomic operations. `LDREX` loads a value and marks the memory location as exclusive. `STREX` attempts to store a new value, but it fails if any other context accessed that location between the `LDREX` and `STREX`. The pattern looks like:
+ARM Cortex-M3 and above provide exclusive access instructions for lock-free atomic operations. `LDREX` loads a value and marks the memory location as exclusive. `STREX` attempts to store a new value, but it fails if anything interrupted the sequence between the `LDREX` and `STREX`. On a single-core Cortex-M, any exception clears the exclusive mark, whatever the handler touched. The pattern looks like:
 
 ```c
 do {
@@ -58,7 +58,7 @@ do {
 } while (__STREXW(new_val, &shared_var));
 ```
 
-If an ISR fires between `LDREX` and `STREX` and touches the same variable, `STREX` returns failure, and the loop retries. This is the mechanism behind CMSIS atomic functions and many RTOS internal primitives. Cortex-M0 lacks these instructions, so atomic operations on M0 require disabling interrupts.
+If an ISR fires between `LDREX` and `STREX`, `STREX` returns failure, and the loop retries. This sometimes means an unnecessary retry, but never a lost update. This is the mechanism behind CMSIS atomic functions and many RTOS internal primitives. Cortex-M0 lacks these instructions, so atomic operations on M0 require disabling interrupts.
 
 ## Mutexes
 
@@ -143,7 +143,7 @@ In practice, the best defense is simplicity. Systems with one or two mutexes rar
 - **Read-modify-write on a peripheral register is not atomic** — code like `GPIOA->ODR |= (1 << 5)` is a read, OR, write sequence. If an ISR modifies another bit in the same register between the read and write, the ISR's change is lost. Use BSRR for atomic single-bit GPIO operations
 - **Queue overflow silently drops data** — if the queue is full when `xQueueSendFromISR` is called, the data is discarded. Size queues for worst-case burst rate, not average rate
 - **Deadlock symptoms look like a hang, not a crash** — the system is alive (other tasks may still run, watchdog may still be fed), but the deadlocked tasks produce no output
-- **Compiler reordering defeats hand-rolled synchronization** — the C compiler can reorder memory accesses for performance. `volatile` prevents compiler reordering but not CPU reordering. Using RTOS primitives avoids this class of problem
+- **Compiler reordering defeats hand-rolled synchronization** — the C compiler can reorder memory accesses for performance. `volatile` only keeps `volatile` accesses in order with each other, so filling an ordinary buffer can still move past a `volatile` flag, and it does nothing about reordering in the CPU. Using RTOS primitives avoids this class of problem
 
 ## In Practice
 

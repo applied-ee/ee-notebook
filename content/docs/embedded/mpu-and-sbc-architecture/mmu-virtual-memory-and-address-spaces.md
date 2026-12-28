@@ -2,10 +2,10 @@
 title: "MMU, Virtual Memory & Address Spaces"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # MMU, Virtual Memory & Address Spaces
@@ -42,7 +42,7 @@ The proper way to access hardware is through kernel drivers. A driver runs in ke
 
 Virtual memory allows the system to promise more memory than physically exists. The kernel only assigns physical pages when they are actually written to (demand paging), so total allocations can exceed physical RAM. On desktop systems, swap extends this to disk. On embedded Linux, swap is almost always a bad idea — SD cards have limited write endurance, and swap latency (milliseconds) compared to DRAM (nanoseconds) makes the system unusable.
 
-When physical memory is exhausted and there is no swap, the kernel invokes the OOM (Out of Memory) killer, selecting a process to terminate. On an embedded system with a well-defined workload, the OOM killer should never fire. If it does, the memory budget was wrong. Embedded Linux configurations often set `vm.overcommit_memory=2` with no swap, so that `malloc` fails early rather than allowing processes to allocate memory that cannot be backed.
+When physical memory is exhausted and there is no swap, the kernel invokes the OOM (Out of Memory) killer, selecting a process to terminate. On an embedded system with a well-defined workload, the OOM killer should never fire. If it does, the memory budget was wrong. Embedded Linux configurations often set `vm.overcommit_memory=2` with no swap, so that `malloc` fails early rather than allowing processes to allocate memory that cannot be backed. The default limit in this mode is swap plus only 50% of RAM, so without swap, `vm.overcommit_ratio` has to be raised or half the memory goes unused.
 
 ## Tips
 

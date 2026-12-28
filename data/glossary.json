@@ -765,12 +765,12 @@
   },
   {
     "term": "Bus-off",
-    "definition": "CAN error state where accumulated errors exceed 255, completely disconnecting the node from the bus.",
+    "definition": "CAN error state where the transmit error count exceeds 255, completely disconnecting the node from the bus.",
     "anchor": "bus-off"
   },
   {
     "term": "BusFault",
-    "definition": "Cortex-M exception on failed bus transactions: unclocked peripherals, unmapped memory, or invalid DMA addresses.",
+    "definition": "Cortex-M exception on failed bus transactions: unmapped memory and, on some parts, unclocked peripherals.",
     "anchor": "busfault",
     "aliases": [
       "Bus fault"
@@ -1301,7 +1301,7 @@
   },
   {
     "term": "Cortex-A",
-    "definition": "ARM application processor core family designed for throughput and OS support, featuring out-of-order execution, deep pipelines, caches, and an MMU.",
+    "definition": "ARM application processor core family designed for throughput and OS support, featuring deep pipelines, caches, an MMU, and in the faster cores out-of-order execution.",
     "anchor": "cortex-a"
   },
   {
@@ -4998,7 +4998,7 @@
   },
   {
     "term": "PREEMPT_RT",
-    "definition": "Linux kernel patch set that converts most spinlocks to sleeping mutexes and makes interrupt handlers schedulable, reducing worst-case latency from milliseconds to tens of microseconds.",
+    "definition": "Linux kernel option (long a separate patch set) that converts most spinlocks to sleeping mutexes and makes interrupt handlers schedulable, reducing worst-case latency from milliseconds to tens of microseconds.",
     "anchor": "preempt-rt"
   },
   {
@@ -5089,7 +5089,7 @@
   },
   {
     "term": "PRU",
-    "definition": "Programmable Real-time Unit — deterministic 200 MHz co-processor on TI Sitara SoCs (BeagleBone) providing single-cycle, guaranteed-timing I/O alongside Linux.",
+    "definition": "Programmable Real-time Unit — deterministic 200 MHz co-processor on TI Sitara SoCs (BeagleBone) providing single-cycle access to its own I/O pins alongside Linux.",
     "anchor": "pru",
     "aliases": [
       "Programmable Real-time Unit"
@@ -6343,7 +6343,7 @@
   },
   {
     "term": "SWO",
-    "definition": "Optional third SWD wire carrying trace output from ITM and ETM.",
+    "definition": "Optional third SWD wire carrying trace output from the ITM and DWT.",
     "anchor": "swo-trace",
     "aliases": [
       "Serial Wire Output"

@@ -2,10 +2,10 @@
 title: "CPU Cores & SoC Architecture"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # CPU Cores & SoC Architecture
@@ -14,9 +14,9 @@ Application processor cores and the SoCs built around them are a different world
 
 ## Cortex-A: The Application Processor Core
 
-Coming from Cortex-M territory, the Cortex-A family feels like a different species. The Cortex-M cores described in [Core Architectures]({{< relref "/docs/embedded/mcu-architecture/core-architectures" >}}) are designed around determinism: short pipelines, in-order execution, single-issue, and predictable cycle counts. The Cortex-A cores prioritize throughput. They execute instructions out of order, speculatively fetch down both sides of a branch, issue multiple instructions per cycle, and rely on deep pipelines to sustain high clock frequencies. The hardware hides memory latency — while one instruction waits for a cache miss, others continue executing — but at the cost of predictability. Counting cycles on a Cortex-A the way one can on an M0 is not possible.
+Coming from Cortex-M territory, the Cortex-A family feels like a different species. The Cortex-M cores described in [Core Architectures]({{< relref "/docs/embedded/mcu-architecture/core-architectures" >}}) are designed around determinism: short pipelines, in-order execution, single-issue, and predictable cycle counts. The Cortex-A cores prioritize throughput. They predict which way a branch will go and speculatively execute down that path, issue multiple instructions per cycle, and rely on deeper pipelines to sustain high clock frequencies. The performance cores also execute instructions out of order. An out-of-order core hides memory latency — while one instruction waits for a cache miss, others continue executing — but at the cost of predictability. Counting cycles on a Cortex-A the way one can on an M0 is not possible.
 
-The specific cores worth knowing fall into two camps. The efficiency cores — A53 and A55 — are modest designs that trade peak performance for low power and small die area. The A53 is probably the single most widely deployed 64-bit core in the world. The performance cores — A72, A76, and beyond — are wide, aggressive out-of-order designs that chase single-threaded performance. For the SBC world, the A72 (Raspberry Pi 4) and A76 (Pi 5) are the cores encountered most often, with A55 appearing on budget boards.
+The specific cores worth knowing fall into two camps. The efficiency cores — A53 and A55 — are modest in-order designs that trade peak performance for low power and small die area. The A53 is probably the single most widely deployed 64-bit core in the world. The performance cores — A72, A76, and beyond — are wide, aggressive out-of-order designs that chase single-threaded performance. For the SBC world, the A72 (Raspberry Pi 4) and A76 (Pi 5) are the cores encountered most often, with A55 appearing on budget boards.
 
 Understanding the [MCU vs MPU decision]({{< relref "mcu-vs-mpu" >}}) helps frame why these differences matter. The Cortex-A is the right choice when throughput, memory management hardware, and software ecosystem matter — not when deterministic timing is the priority.
 

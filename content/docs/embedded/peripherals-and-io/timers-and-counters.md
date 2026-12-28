@@ -2,10 +2,10 @@
 title: "Timers & Counters"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Timers & Counters
@@ -79,7 +79,7 @@ Timers generate interrupts on several events:
 
 **Keep ISRs short.** Timer interrupts often fire at high rates — a 1 kHz system tick is modest; a PWM update interrupt at 20 kHz fires every 50 us. Any significant processing in the ISR will either miss deadlines or starve background code. Set a flag, update a variable, or trigger a DMA transfer — do the heavy lifting in the main loop or a lower-priority handler.
 
-The system tick timer deserves special attention. Most RTOSes (FreeRTOS, Zephyr, etc.) need a periodic interrupt for scheduling. The SysTick timer on ARM Cortex-M is purpose-built for this: a simple 24-bit down-counter that fires an interrupt at a configurable rate, typically 1 kHz. Using a general-purpose timer for the system tick works too, but SysTick is available on all Cortex-M cores and requires no peripheral clock configuration.
+The system tick timer deserves special attention. Most RTOSes (FreeRTOS, Zephyr, etc.) need a periodic interrupt for scheduling. The SysTick timer on ARM Cortex-M is purpose-built for this: a simple 24-bit down-counter that fires an interrupt at a configurable rate, typically 1 kHz. Using a general-purpose timer for the system tick works too, but SysTick is available on practically all Cortex-M parts (it is technically optional on M0 and M0+) and requires no peripheral clock configuration.
 
 ## Dead-Time Insertion
 
@@ -109,7 +109,7 @@ Watchdog configuration and recovery strategies are covered in detail in the Embe
 ## Caveats
 
 - **Prescaler off-by-one errors are universal** — Some MCUs divide by (prescaler register value + 1), others divide by the register value directly. A prescaler register value of 0 might mean "divide by 1" or "timer stopped"
-- **PWM frequency and resolution are coupled** — Higher PWM frequency means fewer counter ticks per period and coarser duty cycle steps. A 16-bit timer at 72 MHz produces 1 kHz PWM with 16-bit resolution, but only about 10-bit resolution at 70 kHz
+- **PWM frequency and resolution are coupled** — Higher PWM frequency means fewer counter ticks per period and coarser duty cycle steps. A 16-bit timer at 72 MHz produces 1.1 kHz PWM with 16-bit resolution (the lowest frequency without a prescaler), but only about 10-bit resolution at 70 kHz
 - **Input capture overflows silently** — If two consecutive edges are more than one timer period apart, the counter wraps and the measurement is wrong. Firmware must track overflow events and account for them
 - **Timer clock sources vary by timer** — Not all timers on the same MCU are clocked at the same frequency. On STM32, timers on APB1 and APB2 may run at different clock rates, and the timer clock may be double the APB bus clock
 - **Dead-time values need bench verification** — Calculated dead time based on datasheet switching times is a starting point, not a finished value. Board parasitics, gate drive strength, and temperature all affect actual switching speed

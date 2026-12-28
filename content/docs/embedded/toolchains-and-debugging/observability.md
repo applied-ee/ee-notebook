@@ -2,10 +2,10 @@
 title: "Observability"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Observability
@@ -31,7 +31,7 @@ This technique works when nothing else does. Before the UART is initialized, bef
 
 The workhorse of embedded observability. Send text strings over a UART to a serial terminal on the host. Every developer knows `printf` debugging, and on embedded it works the same way — with some caveats.
 
-**Baud rate and timing impact:** At 115200 baud, each character takes approximately 87 microseconds. A 50-character log line takes over 4 milliseconds. If the main loop runs at 1 kHz, one log line per iteration consumes nearly half the loop budget. This is not hypothetical — there are systems where adding UART logging changed timing enough to mask the bug being investigated.
+**Baud rate and timing impact:** At 115200 baud, each character takes approximately 87 microseconds. A 50-character log line takes over 4 milliseconds. If the main loop runs at 1 kHz, one log line per iteration needs more than four times the whole loop budget. This is not hypothetical — there are systems where adding UART logging changed timing enough to mask the bug being investigated.
 
 **Mitigation strategies:**
 
@@ -53,7 +53,7 @@ Once more than one subsystem is producing log output, raw `printf` becomes unman
 
 ## ITM (Instrumentation Trace Macrocell)
 
-The ARM Cortex-M includes hardware support for non-intrusive trace output through the ITM. Data written to the ITM stimulus ports is serialized and sent out through the SWO (Serial Wire Output) pin — the optional third wire of the SWD interface.
+Most Cortex-M3 and larger parts include hardware support for low-intrusion trace output through the ITM (Cortex-M0 and M0+ have none). Data written to the ITM stimulus ports is serialized and sent out through the SWO (Serial Wire Output) pin — the optional third wire of the SWD interface.
 
 ITM is significantly faster than UART logging because it uses dedicated trace hardware rather than a general-purpose peripheral. The CPU writes a word to a memory-mapped register, and the trace hardware handles serialization in the background. Typical SWO data rates reach 1-4 Mbit/s depending on the CPU clock and the SWO prescaler.
 
@@ -123,7 +123,7 @@ When a system crashes in the field, there is no debugger to inspect the state. T
 
 **Implementation pattern:** Reserve a small block of SRAM (or use backup SRAM on STM32) that is not zeroed by the startup code. Write fault data to this region in the fault handler. On reboot, check for a magic value that indicates valid crash data. Read and report it, then clear the magic value.
 
-This is the embedded equivalent of a crash dump, and it transforms field debugging from "it randomly reboots sometimes" to "it faulted at address 0x08003A7C due to a bus error accessing 0x40021800, which is the RCC register — probably a clock that was not enabled." That level of information is the difference between a wild goose chase and a targeted fix.
+This is the embedded equivalent of a crash dump, and it transforms field debugging from "it randomly reboots sometimes" to "it faulted at address 0x08003A7C due to a bus error accessing 0x20020004, just past the end of SRAM — probably a buffer overrun." That level of information is the difference between a wild goose chase and a targeted fix.
 
 ## Tips
 

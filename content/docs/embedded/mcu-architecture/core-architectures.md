@@ -2,10 +2,10 @@
 title: "Core Architectures"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Core Architectures
@@ -27,7 +27,7 @@ The jump from M0 to M7 is significant — an M0 might run at 48 MHz with 2 KB of
 
 ### The NVIC: Interrupt Handling
 
-All Cortex-M cores share the Nested Vectored Interrupt Controller (NVIC). This is one of the strongest reasons for ARM's dominance in embedded: the interrupt model is consistent across M0 through M7 and across all silicon vendors. The NVIC provides hardware-assisted context saving, configurable priority levels, priority grouping (preemption vs. sub-priority), and tail-chaining (back-to-back interrupts skip the unstacking/restacking). This standardization means interrupt-handling code is largely portable across Cortex-M parts.
+All Cortex-M cores share the Nested Vectored Interrupt Controller (NVIC). This is one of the strongest reasons for ARM's dominance in embedded: the interrupt model is largely consistent across M0 through M7 and across all silicon vendors. The NVIC provides hardware-assisted context saving, configurable priority levels, and tail-chaining (back-to-back interrupts skip the unstacking/restacking). M3 and above add priority grouping (preemption vs. sub-priority) and more levels; M0 and M0+ have just four levels and no grouping. This standardization means interrupt-handling code is largely portable across Cortex-M parts.
 
 ### What the FPU Means in Practice
 
@@ -35,7 +35,7 @@ Cortex-M4F and M7 cores include a hardware floating-point unit. Without an FPU, 
 
 ## RISC-V
 
-RISC-V is an open instruction set architecture — no licensing fees, no proprietary extensions. It is modular: the base integer ISA (RV32I) is simple, and extensions are added for multiplication (M), atomics (A), floating-point (F, D), compressed instructions (C), and more. A chip advertising "RV32IMAC" supports 32-bit integer, multiply/divide, atomics, and compressed instructions.
+RISC-V is an open instruction set architecture — no licensing fees. The standard also sets instruction encodings aside for vendors to add their own custom extensions, and some do. It is modular: the base integer ISA (RV32I) is simple, and extensions are added for multiplication (M), atomics (A), floating-point (F, D), compressed instructions (C), and more. A chip advertising "RV32IMAC" supports 32-bit integer, multiply/divide, atomics, and compressed instructions.
 
 The modularity is both a strength and a source of confusion. Two RISC-V chips may support different extension combinations, meaning code that uses atomics on one part will not compile for another that lacks the A extension. The compressed instruction extension (C) provides 16-bit encodings for common operations, reducing code size by 25-30%.
 
@@ -49,7 +49,7 @@ The Atmel (now Microchip) AVR is an 8-bit RISC core with a true Harvard architec
 
 AVR is still relevant: it is extremely simple to understand at the register level, the Arduino ecosystem created an enormous body of example code, and for small, low-power applications, an 8-bit core that draws microamps in sleep is hard to beat. The ATmega328P (Arduino Uno) and ATtiny series remain widely used in hobby and low-volume production work.
 
-The Harvard architecture means flash and SRAM pointers cannot be used interchangeably. Reading a constant string from flash requires special macros (`PROGMEM`, `pgm_read_byte`) because the compiler's default pointer type refers to SRAM. This is a common source of bugs when porting code from other architectures.
+The Harvard architecture means flash and SRAM pointers cannot be used interchangeably. Reading a constant string from flash requires special macros (`PROGMEM`, `pgm_read_byte`) because the compiler's default pointer type refers to SRAM. This is a common source of bugs when porting code from other architectures. (Some newer AVRs also map part of the flash into the data address space, so constants can be read normally.)
 
 Because AVR has only 32 registers, a small flash, and a handful of peripherals, it is realistic to read the entire datasheet and understand everything the chip does. That is not feasible with a modern Cortex-M part whose reference manual runs to 2000+ pages. AVR teaches register-level thinking in a way that translates well to more complex architectures later.
 
@@ -59,7 +59,7 @@ Because AVR has only 32 registers, a small flash, and a handful of peripherals, 
 
 **Harvard architecture** uses separate buses for instructions and data. The CPU can fetch the next instruction while completing a data access, but the strict separation means code cannot easily read data from instruction memory (the AVR issue above).
 
-**Modified Harvard** is what most modern MCUs actually use. Cortex-M cores have separate instruction and data buses internally (for pipeline efficiency), but both map into a single unified address space. Firmware sees one flat memory map. This gives most of the performance benefit of Harvard without the programming inconvenience.
+**Modified Harvard** is what most modern MCUs actually use. Most Cortex-M cores (M3 and above) have separate instruction and data buses internally (for pipeline efficiency), but both map into a single unified address space. The small M0 and M0+ have just one bus. Firmware sees one flat memory map. This gives most of the performance benefit of Harvard without the programming inconvenience.
 
 The practical takeaway: on Cortex-M and RISC-V, a pointer is a pointer — the unified address space makes the bus architecture invisible. On AVR, the split address space is visible to the programmer and affects how data access is structured. Moving from AVR to ARM, one of the first relief moments is realizing a constant from flash can be read with a normal pointer dereference.
 
@@ -91,16 +91,16 @@ The pattern across these families: the choice is about the combination of core a
 
 - **When choosing a first MCU platform, weight the ecosystem over the core** — documentation, community examples, and toolchain maturity determine how quickly concepts can be tested at the bench
 - **On RISC-V, check the ISA extension string** — "RV32IMAC" specifies exactly which hardware features are present; missing extensions mean missing compiler support for those operations
-- **The NVIC is the same across all Cortex-M parts** — interrupt handling code written for one Cortex-M chip largely transfers to another, regardless of vendor or M-profile variant
+- **The NVIC is nearly the same across all Cortex-M parts** — interrupt handling code written for one Cortex-M chip largely transfers to another, regardless of vendor. The number of priority levels varies, and M0/M0+ have only four and no priority grouping
 - **AVR datasheets are short enough to read cover-to-cover** — register-level understanding built on an 8-bit part transfers well to more complex architectures
 
 ## Caveats
 
 - **Cortex-M0 faults on unaligned access** — Code that works on M3 or M4 may hard-fault on M0. Packed structs and careless pointer casts are the usual triggers
 - **RISC-V interrupt handling is not portable** — Unlike Cortex-M's standardized NVIC, RISC-V interrupt controllers vary by vendor. Moving firmware between RISC-V chips often means rewriting the interrupt setup
-- **AVR flash reads require special handling** — String constants and lookup tables stored in flash on AVR cannot be read with normal pointer dereferences. Forgetting `PROGMEM` and `pgm_read_*` produces garbage data at runtime
+- **AVR flash reads require special handling** — String constants and lookup tables stored in flash on AVR cannot be read with normal pointer dereferences. Reading `PROGMEM` data without `pgm_read_*` produces garbage at runtime. Forgetting `PROGMEM` itself is quieter: the data is copied to SRAM and works, but uses up scarce memory
 - **Soft-float on an FPU-equipped core wastes the hardware** — If the compiler flags do not enable hard float, the FPU sits idle while software emulation burns cycles. Check the build flags whenever floating-point performance seems wrong
 
 ## In Practice
 
-Knowing the core architecture turns confusing failures into directed diagnoses. Firmware that runs on Cortex-M4 but hard-faults on M0 almost certainly involves an unaligned access — M4 handles it silently, M0 does not. Floating-point code that is unexpectedly slow on an FPU-equipped core often means the build system is using software emulation despite the hardware being present — a compiler flag issue, not a silicon issue. On AVR, string data displaying as garbage typically means flash data was read with a normal SRAM pointer, missing the `PROGMEM` handling. In each case the symptom is opaque until the architectural constraint behind it is understood; once it is, the fix is usually a single line or a build flag change.
+Knowing the core architecture turns confusing failures into directed diagnoses. Firmware that runs on Cortex-M4 but hard-faults on M0 almost certainly involves an unaligned access — M4 handles it silently, M0 does not. Floating-point code that is unexpectedly slow on an FPU-equipped core often means the build system is using software emulation despite the hardware being present — a compiler flag issue, not a silicon issue. On AVR, string data displaying as garbage typically means `PROGMEM` data in flash was read with a normal SRAM pointer, without `pgm_read_*`. In each case the symptom is opaque until the architectural constraint behind it is understood; once it is, the fix is usually a single line or a build flag change.

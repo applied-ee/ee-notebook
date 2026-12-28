@@ -2,10 +2,10 @@
 title: "1-Wire & SMBus"
 weight: 80
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [search summary, reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # 1-Wire & SMBus
@@ -76,7 +76,7 @@ Most MCU I2C peripherals can communicate with SMBus devices without modification
 
 ### Practical Notes
 
-If a device datasheet says "SMBus compatible," a standard I2C peripheral will almost certainly communicate with it. Start with a normal I2C read/write and see if it responds. Then check whether the specific commands needed require PEC — many devices accept commands with or without PEC, but a few refuse commands that lack it. The PMBus specification is particularly strict about PEC for certain write operations.
+If a device datasheet says "SMBus compatible," a standard I2C peripheral will almost certainly communicate with it. Start with a normal I2C read/write and see if it responds. Then check whether the specific commands needed require PEC — many devices accept commands with or without PEC, but a few refuse commands that lack it. PMBus devices differ too: some check PEC only when the host sends it, so the device datasheet decides.
 
 The clock low timeout is worth implementing in firmware regardless of SMBus — it protects against [I2C bus lockup]({{< relref "spi-and-i2c" >}}), which is a real failure mode on any I2C bus.
 
