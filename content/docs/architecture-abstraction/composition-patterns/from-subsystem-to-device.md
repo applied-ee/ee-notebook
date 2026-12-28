@@ -2,10 +2,10 @@
 title: "From Subsystem to Device"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # From Subsystem to Device
@@ -32,7 +32,7 @@ Building a device from subsystems introduces concerns that don't appear at lower
 
 **Power distribution becomes a design problem.** A subsystem assumes it receives clean, stable power within a specified range. The device has to actually deliver that — from whatever power source is available at its input, through whatever conversion and regulation stages are needed, to every subsystem's supply pins. Power distribution involves voltage conversion, filtering, decoupling, trace impedance, and current capacity. A device with a poor power distribution network may have subsystems that all work on the bench individually but fail when sharing a real power supply and a real PCB.
 
-**Grounding strategy matters.** At the subsystem level, "ground" is an abstract reference. At the device level, ground is a physical conductor with resistance, inductance, and shared current paths. Analog and digital subsystems sharing a ground plane can corrupt each other through ground bounce. High-current and low-current paths sharing a ground trace can introduce voltage drops that shift operating points. Ground strategy — star grounding, split planes, controlled return paths — is a device-level composition concern.
+**Grounding strategy matters.** At the subsystem level, "ground" is an abstract reference. At the device level, ground is a physical conductor with resistance, inductance, and shared current paths. Analog and digital subsystems sharing a ground plane can corrupt each other through ground bounce. High-current and low-current paths sharing a ground trace can introduce voltage drops that shift operating points. Ground strategy — a solid plane with noisy and sensitive circuits kept apart, controlled return paths, star grounding at low frequencies — is a device-level composition concern.
 
 **EMC becomes relevant.** Individual subsystems may be electrically quiet or only mildly noisy. But a device with a switching power supply, a digital processor, and a sensitive analog front end creates an EMC environment internally. Fast digital edges radiate; switching regulators conduct noise onto their input supplies; sensitive receivers pick up coupling from nearby traces. Managing electromagnetic compatibility within a device — before any regulatory requirement enters the picture — is a device-level composition task.
 

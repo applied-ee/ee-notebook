@@ -10,7 +10,7 @@ review:
 
 # Antenna Tuning Experiments
 
-Antenna theory gives equations. Antenna building gives humility. The theoretical half-wave dipole for 146 MHz is 97.3 cm tip to tip — but one built and hung in a garage resonates at 139 MHz until trimmed, and its impedance is 62 ohms instead of 73 because the ceiling is 2 meters away. Every antenna experiment is a lesson in the difference between ideal and real, and a NanoVNA turns those lessons from guesswork into data.
+Antenna theory gives equations. Antenna building gives humility. The theoretical half-wave dipole for 146 MHz is 97.3 cm tip to tip — but one hung in a garage might resonate at 139 MHz until trimmed, with an impedance well away from 73 ohms because the ceiling is close. Every antenna experiment is a lesson in the difference between ideal and real, and a NanoVNA turns those lessons from guesswork into data.
 
 ## Building a Half-Wave Dipole: Cut, Measure, Trim
 
@@ -26,9 +26,9 @@ The half-wave dipole is the simplest resonant antenna and the best starting poin
 
 5. **Trim to frequency**: If the resonant frequency is below the target (say 140 MHz instead of 146 MHz), the antenna is too long. Trim 5 mm from each leg, remeasure. Repeat until the dip aligns with the target frequency. Each trim raises the resonant frequency by roughly 1-2 MHz at VHF.
 
-Typical results from a first dipole build:
+The numbers below are an invented example of how a first build might go. They are not measurements:
 
-| Measurement | Expected (Theory) | Actual (First Build) | After Trimming |
+| Quantity | Expected (Theory) | Example First Build | Example After Trimming |
 |---|---|---|---|
 | Resonant frequency | 146.0 MHz | 139.5 MHz | 145.8 MHz |
 | Return loss at resonance | 14.6 dB | 17.5 dB | 18 dB |
@@ -36,7 +36,7 @@ Typical results from a first dipole build:
 | Impedance at resonance | 73 + j0 ohm | 58 + j12 ohm | 64 - j3 ohm |
 | 2:1 VSWR bandwidth | ~8 MHz | ~6 MHz | ~7 MHz |
 
-A dipole hung clear of everything is not a perfect match to 50 ohms: 73 ohms gives a VSWR of 1.46:1. A nearby object can pull it closer to 50 by accident. The "actual" column reflects real-world effects: proximity to objects, wire thickness (velocity factor), feedpoint construction, and measurement cable effects.
+A dipole hung clear of everything is not a perfect match to 50 ohms: 73 ohms gives a VSWR of 1.46:1. A nearby object can pull it closer to 50 by accident. The example columns stand in for real-world effects: proximity to objects, wire thickness (velocity factor), feedpoint construction, and measurement cable effects.
 
 ## Using a NanoVNA for Antenna Measurement
 
@@ -53,19 +53,20 @@ Key measurements to take:
 
 Antenna impedance and resonant frequency change dramatically with height above ground. The ground acts as a reflector, and the antenna plus its image in the ground form a two-element array. The interaction depends on the height in wavelengths.
 
-Experimental data from a 146 MHz dipole at various heights above earth ground:
+Calculated values for a thin horizontal 146 MHz dipole over a perfectly conducting ground (not measurements):
 
-| Height Above Ground | Resonant Frequency | Impedance at Resonance | Return Loss |
-|---|---|---|---|
-| 0.5 m (0.24lambda) | 148.2 MHz | 38 + j5 ohm | 17 dB |
-| 1.0 m (0.49lambda) | 145.1 MHz | 72 - j8 ohm | 14 dB |
-| 1.5 m (0.73lambda) | 146.3 MHz | 56 + j2 ohm | 25 dB |
-| 2.0 m (0.97lambda) | 145.8 MHz | 68 - j4 ohm | 16 dB |
-| 3.0 m (1.46lambda) | 146.0 MHz | 70 + j1 ohm | 16 dB |
+| Height Above Ground | Feedpoint Resistance | VSWR in a 50 ohm System |
+|---|---|---|
+| 0.25 m (0.12lambda) | 31 ohm | 1.6:1 |
+| 0.5 m (0.24lambda) | 84 ohm | 1.7:1 |
+| 0.68 m (0.33lambda) | 98 ohm | 2.0:1 |
+| 1.0 m (0.49lambda) | 72 ohm | 1.4:1 |
+| 2.0 m (0.97lambda) | 75 ohm | 1.5:1 |
+| 3.0 m (1.46lambda) | 76 ohm | 1.5:1 |
 
-The pattern shows significant variation at low heights, converging toward the free-space values as height increases. For comparison, theory for a horizontal dipole over a perfect ground gives a peak of about 98 ohms at a third of a wavelength, close to 73 ohms again at half a wavelength, and about 80 ohms at a quarter wavelength, falling quickly below that. Real earth softens the swing, and in the lowest row it does not match the measurement, so other objects probably played a part.
+The VSWR column assumes the antenna is re-trimmed to resonance at each height, because the ground also shifts the resonant frequency. The resistance swings widely at low heights and settles toward the free-space 73 ohms as height increases. Real earth softens the swing, and nearby objects add effects of their own, so a real antenna will not follow this table exactly. Measuring one at several heights and comparing it with the table would be a good experiment.
 
-The practical lesson: always test the antenna at its intended installation height, not on a bench or table. The same antenna went from 1.1:1 at 1.5 meters to 1.5:1 at 1 meter in the table above.
+The practical lesson: always test the antenna at its intended installation height, not on a bench or table. In the table above, the same antenna goes from 1.4:1 at 1 meter to 2.0:1 at 0.68 meters.
 
 ## Adding a Ground Plane to a Monopole
 
@@ -98,7 +99,7 @@ Practical observations:
 
 A useful experiment: measure a commercial antenna (like a Diamond X50 dual-band vertical or a Nagoya NA-771 handheld antenna) on the NanoVNA, then build a homebrew antenna for the same frequency and compare.
 
-Typical comparison results at 146 MHz:
+The kind of result to expect at 146 MHz (invented example values, not measurements):
 
 | Parameter | Commercial Antenna | Homebrew Dipole | Homebrew Ground Plane |
 |---|---|---|---|

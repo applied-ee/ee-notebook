@@ -2,10 +2,10 @@
 title: "Upward Failure Propagation"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Upward Failure Propagation
@@ -50,7 +50,7 @@ Several properties of upward propagation conspire to make the symptom-to-cause c
 
 **Information loss at each boundary.** Each abstraction level compresses the detail of the level below. A specific component degradation becomes a generic block-level parameter shift, which becomes a generic specification violation, which becomes a generic functionality problem. By the time the failure reaches the system level, the symptom is consistent with dozens of possible root causes.
 
-**Amplification and attenuation.** Failures don't propagate linearly. A 2% resistor drift might produce a 0.5% voltage error in one configuration (attenuated by loop gain) or a 100% functional failure in another (if the drift pushes an operating point across a threshold). The severity of the symptom at the top doesn't reliably indicate the severity of the cause at the bottom.
+**Amplification and attenuation.** Failures don't propagate linearly. A 2% resistor drift might produce almost no output error in one place (a bias resistor inside a feedback loop, where loop gain corrects it), up to a 2% error in another (the feedback divider, which the loop cannot correct), or a 100% functional failure in another (if the drift pushes an operating point across a threshold). The severity of the symptom at the top doesn't reliably indicate the severity of the cause at the bottom.
 
 **Intermittency from threshold crossings.** A gradually degrading primitive may produce a symptom that appears intermittent at higher levels. The degradation crosses a threshold only under specific conditions — high temperature, heavy load, fast signal transitions — and the symptom appears and disappears as conditions change. The intermittency makes the failure look like a timing or noise problem at the higher level, obscuring the gradual degradation at the lower level.
 
@@ -60,7 +60,7 @@ Several properties of upward propagation conspire to make the symptom-to-cause c
 
 Certain circuit structures create characteristic propagation patterns:
 
-**Feedback loops compress failures.** A failure inside a feedback loop is partially corrected by the loop until the loop runs out of gain. A drifted reference inside a voltage regulator is compensated by the loop — the output stays correct until the loop gain is insufficient to absorb the drift, at which point the output error suddenly becomes large. The loop masks the failure at first and then amplifies it.
+**Feedback loops compress failures.** A failure inside a feedback loop is partially corrected by the loop until the loop runs out of gain. A weakening pass transistor inside a voltage regulator is compensated by the loop — the output stays correct until the loop runs out of range, at which point the output error suddenly becomes large. The loop masks the failure at first and then lets it through all at once. This does not cover the parts that tell the loop what "correct" is: if the reference or the feedback divider drifts, the loop faithfully regulates to the wrong voltage.
 
 **Signal chains accumulate errors.** In a signal chain (sensor → amplifier → filter → ADC → processor), a failure at any point propagates forward through every subsequent stage. Each stage may add its own degradation, making it difficult to determine which stage introduced the error. The accumulated error at the end is the sum of all contributions, not a clear signature of any single one.
 

@@ -2,10 +2,10 @@
 title: "Misdiagnosis from Reasoning at the Wrong Layer"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Misdiagnosis from Reasoning at the Wrong Layer
@@ -74,7 +74,7 @@ But the supply dip might be a symptom of the same root cause, not the cause of t
 
 Several signals indicate that diagnosis may be at the wrong layer:
 
-- **The fix improves the symptom but doesn't eliminate it.** A correct fix addresses the mechanism. A wrong-layer fix may coincidentally improve conditions (more capacitance always reduces noise somewhat) without addressing the cause. If the symptom is reduced but not resolved, the fix may be at the wrong level.
+- **The fix improves the symptom but doesn't eliminate it.** A correct fix addresses the mechanism. A wrong-layer fix may coincidentally improve conditions (more capacitance often reduces noise somewhat, though it can also add a resonance or destabilize a regulator) without addressing the cause. If the symptom is reduced but not resolved, the fix may be at the wrong level.
 - **The fix works at one operating point but fails at another.** A wrong-layer fix often works under the specific conditions where it was tested but fails when conditions change (temperature, load, input voltage), because the real mechanism has a different sensitivity than the assumed one.
 - **The explanation requires improbable coincidence.** If the proposed cause requires multiple unlikely conditions to be true simultaneously, the actual cause is probably simpler — but at a different level.
 - **Changing something that "shouldn't matter" changes the symptom.** If moving a probe, changing a cable, or touching the board changes the failure behavior, the mechanism involves physical coupling (ground paths, thermal paths, parasitic coupling) that the current level of reasoning doesn't include.

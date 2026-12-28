@@ -58,6 +58,8 @@ Then report errors per page by severity and section, and **stop for a decision**
 
 ### After the Pilot
 
+**First pass finished on 2026-12-28:** all 11 sections, the appendix, and the glossary terms they touch. Next is the engineer's approval of the safety content, then the items under Open. The preface and home page were left out because they make no technical claims.
+
 **Decided on 2026-12-28:** continue at full depth, starting with Measurement & Test. The engineer's approval of safety content waits until the whole review is finished.
 
 This follows the vetting plan's order, except that Audio & Signal moves up, because the amplifier book depends on it.
@@ -280,6 +282,22 @@ Run on 2026-12-28. The one page checked in the pilot is not repeated. 48 of the 
 
 Run on 2026-12-28. 21 of the 23 pages had at least one finding.
 
+### Architecture & Abstraction
+
+| Subsection | Pages checked | Unsafe | Wrong | Misleading | Imprecise | Per page |
+|---------|---------------|--------|-------|------------|-----------|----------|
+| Abstraction Layers | 5 | 0 | 0 | 1 | 1 | 0.4 |
+| Composition Patterns | 5 | 0 | 1 | 2 | 0 | 0.6 |
+| Abstraction Leakage & Failure Propagation | 5 | 0 | 4 | 1 | 1 | 1.2 |
+| Device-Level Thinking | 5 | 1 | 3 | 5 | 1 | 2.0 |
+| System-Level Thinking | 5 | 1 | 3 | 3 | 2 | 1.8 |
+| Practical Mental Models | 5 | 0 | 1 | 4 | 2 | 1.4 |
+| Integrated Circuits as Layer-Spanning Artifacts | 5 | 0 | 2 | 2 | 0 | 0.8 |
+| Section index | 1 | 0 | 0 | 0 | 0 | 0.0 |
+| **Total** | **36** | **2** | **14** | **18** | **7** | **1.1** |
+
+Run on 2026-12-28. 21 of the 36 pages had at least one finding.
+
 ### Before and After
 
 Every change, old text and new, with the reason and a box to tick:
@@ -295,6 +313,8 @@ Every change, old text and new, with the reason and a box to tick:
 - [Embedded Systems](changes/2026-12-28-embedded.md)
 - [Design & Development](changes/2026-12-28-design.md)
 - [Retro & Legacy Systems](changes/2026-12-28-retro.md)
+- [Architecture & Abstraction](changes/2026-12-28-architecture.md)
+- [Invented measurements and formula display](changes/2026-12-28-examples-and-formulas.md)
 
 ## Findings
 
@@ -1287,6 +1307,52 @@ The order table asks for the 2 appendix files with Fundamentals. That session mi
 | 2026-12-28 | *Thermal & Intermittent Faults* | Freeze spray on a powered board | Some freeze sprays are highly flammable, and all can cause frostbite | [Wikipedia, Freeze spray](https://en.wikipedia.org/wiki/Freeze_spray) | Unsafe | Fixed |
 | 2026-12-28 | *Thermal & Intermittent Faults* | Flex the board by hand while it is powered | Needs an insulated tool, and hands off any board with mains or high voltage | Reasoning | Unsafe | Fixed |
 
+### Architecture & Abstraction Findings
+
+| Date | Page | Claim | What is wrong | Evidence | Severity | Status |
+|------|------|-------|---------------|----------|----------|--------|
+| 2026-12-28 | *Primitives, Blocks, Subsystems, Devices, Systems* | Supply sequencing on a multi-rail board given as a system-level question | A single board is a device by the definition on this page, and *Sequencing, Bring-Up, and Reset Domains* treats sequencing as device-level | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Why Abstractions Exist (and When They Break)* | Abstractions break gradually, not all at once | Many break abruptly: thermal shutdown, undervoltage lockout, latch-up, or a missed timing edge | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *From Subsystem to Device* | Split planes listed as a normal ground strategy | For most mixed-signal boards one solid plane is better | Matches *Grounding Strategy in Schematics* and *Partitioning* | Misleading | Fixed |
+| 2026-12-28 | *Interfaces Between Layers* | A clock arrives before the data it accompanies | The other way round: data must be stable before the clock edge that captures it | Reasoning; matches setup time on the same page | Wrong | Fixed |
+| 2026-12-28 | *Interfaces Between Layers* | Reflections occur when driver output and receiver input impedances do not match the line | Matching at one end is enough. Most receivers are high impedance on purpose | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Downward Failure Propagation* | Over-clocking a peripheral can cause latch-up | Over-clocking causes errors and heat. Latch-up needs a voltage beyond the rails, or injected current | [Wikipedia, Latch-up](https://en.wikipedia.org/wiki/Latch-up) | Wrong | Fixed |
+| 2026-12-28 | *Downward Failure Propagation* | After a brief power cut, parasitic thyristors re-trigger more easily | They keep no state once the supply is really off. The risks are a supply that never fell far enough to release the latch, and hidden damage from the overcurrent | [Wikipedia, Latch-up](https://en.wikipedia.org/wiki/Latch-up); reasoning | Wrong | Fixed |
+| 2026-12-28 | *How Internal Behavior Leaks Out of ICs* | At low frequency the supply impedance is set by capacitor ESR and plane resistance | The regulator control loop sets it. Capacitors take over above the loop bandwidth | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Misdiagnosis from Reasoning at the Wrong Layer* | More capacitance always reduces noise somewhat | It can add an anti-resonance or make a regulator unstable, which is the point of the example that opens this page | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Upward Failure Propagation* | A drifted reference is compensated by the regulator loop | The loop makes the output follow the reference, so the error passes straight through. It corrects errors in the pass element, not in the reference or the feedback divider | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Upward Failure Propagation* | 2% resistor drift becomes 0.5% error, attenuated by loop gain | True only for a part inside the forward path. In the feedback divider, 2% can give up to 2% at the output | Calculated | Misleading | Fixed |
+| 2026-12-28 | *Cross-Subsystem Interactions* | Crystal oscillators drift 1–10 ppm/°C | At that rate, 85 °C gives 85–850 ppm. Common crystals stay within tens of ppm over their whole range, and the curve is not linear | Calculated; [Wikipedia, Crystal oscillator](https://en.wikipedia.org/wiki/Crystal_oscillator) | Wrong | Fixed |
+| 2026-12-28 | *Cross-Subsystem Interactions* | Separate ground regions with a single-point connection minimize ground coupling | Contradicts the caveat on the same page. A solid plane with separated placement is the better default | Matches *Grounding Strategy in Schematics* | Misleading | Fixed |
+| 2026-12-28 | *Cross-Subsystem Interactions* | With local decoupling the shared rail carries only DC | Local capacitors supply only the fast part. Slower load steps still come down the shared rail | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Sequencing, Bring-Up, and Reset Domains* | A floating output can make a downstream device operate erratically | If it drives a motor, heater, or relay, this can start it at power-up. The page gives no remedy: a pull resistor that holds the safe state | Reasoning | Unsafe | Fixed |
+| 2026-12-28 | *Sequencing, Bring-Up, and Reset Domains* | Rails must come up core first, then I/O | It depends on the part. Some need the opposite order and many accept any. The datasheet decides | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Sequencing, Bring-Up, and Reset Domains* | Bring the analog supply up before the digital one | Can break a rating. The STM32F103 allows at most 300 mV between VDD and VDDA, during power-up too | [ST DS5319, STM32F103](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf) | Misleading | Fixed |
+| 2026-12-28 | *Sequencing, Bring-Up, and Reset Domains* | Handle an unexpected early interrupt by ignoring it | An interrupt whose source is not cleared fires again at once and locks up the processor. Clear it or mask it | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Sequencing, Bring-Up, and Reset Domains* | A reset does not clear charge trapped in ESD protection structures | ESD structures do not store state like that. What a reset cannot clear is latch-up | [Wikipedia, Latch-up](https://en.wikipedia.org/wiki/Latch-up) | Wrong | Fixed |
+| 2026-12-28 | *"Works Alone" vs "Works Integrated"* | A lab supply has near-zero impedance over a wide frequency range and does not droop | Its leads alone, at about 1 µH, are 0.6 Ω at 100 kHz and 6 Ω at 1 MHz. A regulator on the board with local capacitors is usually better at high frequency. The bench advantage is the lack of other loads | Calculated | Wrong | Fixed |
+| 2026-12-28 | *"Works Alone" vs "Works Integrated"* | Cable impedance changes with frequency and termination | The impedance seen *at the input* does. The characteristic impedance is nearly constant | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Environmental and Human Inputs* | Load dump happens when a large inductive load is disconnected | It is the battery being disconnected while the alternator charges it. The surge can reach about 120 V | [Wikipedia, Load dump](https://en.wikipedia.org/wiki/Load_dump); matches *Automotive Power Domain* | Wrong | Fixed |
+| 2026-12-28 | *Environmental and Human Inputs* | "Dielectric absorption" used for moisture in the board material | That term means a capacitor recovering charge after discharge. The effect described is moisture absorption | Matches the glossary | Imprecise | Fixed |
+| 2026-12-28 | *Environmental and Human Inputs* | Conformal coating reduces cooling and may cause overheating | A thin coating hardly matters. Potting and sealed enclosures are what change the cooling | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Observability Limits at System Scale* | Connecting an instrument creates a ground loop that corrupts the measurement | It can also cause a short or a shock: an earthed scope clip on a mains-referenced or floating point carries fault current. Opening a mains-powered enclosure needs its own precautions | Settled on *Isolation Transformer* | Unsafe | Fixed |
+| 2026-12-28 | *Observability Limits at System Scale* | Clamp a current probe on the main power cable | Around the whole cable it reads zero, because the two currents cancel. It must go around one conductor | [Wikipedia, Current clamp](https://en.wikipedia.org/wiki/Current_clamp) | Misleading | Fixed |
+| 2026-12-28 | *Systems as Coordination Problems* | A 5 V CMOS input threshold of 2.5 V may be close to or above the 3.3 V output level | 2.5 V is below 3.3 V. The problem is the guaranteed input-high level, about 3.5 V | Calculated; matches *Logic Families* | Wrong | Fixed |
+| 2026-12-28 | *Systems as Coordination Problems* | An intermittent failure usually has a timing race at its root | Just as often a cracked joint, a connector, or temperature, as *Healthy vs Broken at Each Layer* says | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Why Bench-Stable Designs Fail in Systems* | A lab supply has milliohm impedance across a wide frequency range, and the system path makes it 10 to 100 times worse | Only inside its loop bandwidth. The leads dominate above that, and local capacitors on a board usually do better | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Why Bench-Stable Designs Fail in Systems* | CMOS delay increases about 0.3% per °C, so margins shrink when hot | True of older logic. In low-voltage modern processes delay can grow when *cold*, and hold time is at risk when parts are fast. Test both ends | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Energy, Information, Time, and Control* | Intermittent failures that depend on conditions are almost always timing-related | Cracked joints, connectors, leakage, and thermal faults are just as common | Matches *Healthy vs Broken at Each Layer* | Misleading | Fixed |
+| 2026-12-28 | *Energy, Information, Time, and Control* | A sensor converts physical energy into electrical energy | Only some do, such as thermocouples and photodiodes. Thermistors and strain gauges change a resistance and need power | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Healthy vs Broken at Each Layer* | Oscillation needs loop gain above one and 180° of phase shift | 180° *on top of* the inversion of negative feedback: 360° in total | Matches the glossary | Imprecise | Fixed |
+| 2026-12-28 | *Designing for Debuggability* | Separate analog and digital ground regions joined at one point | Splitting the plane to make it measurable often causes the noise. Put ground test points on a solid plane instead | Matches *Grounding Strategy in Schematics* | Misleading | Fixed |
+| 2026-12-28 | *Designing for Debuggability* | Zero-ohm resistors and solder jumpers disconnect a circuit without soldering | Both need a soldering iron. What they avoid is cutting traces | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Designing for Debuggability* | Test points on the bottom side are functionally useless | Production test fixtures normally probe the bottom. It depends on who needs them | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Designing for Debuggability* | Inner-layer signals can only be probed destructively | A through via brings them to the surface, unless it is covered with solder mask. Blind and buried vias are the real problem | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *What Can and Can't Be Treated as a Black Box* | An op-amp works as specified while its common-mode input is within the supply rails | Many need headroom. The TL072 input must stay at least 1.5 V above the negative rail | [TI TL072 datasheet](https://www.ti.com/lit/ds/symlink/tl072.pdf) | Wrong | Fixed |
+| 2026-12-28 | *What Can and Can't Be Treated as a Black Box* | Operating at absolute maximum guarantees no permanent damage | Long exposure at the limit can still harm reliability, and most datasheets say so | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Collapsed Subsystems* | The whole specification of a fixed LDO is determined by the silicon | Its stability depends on the output capacitor, as the next page explains | Matches *Why External Components Still Matter* | Misleading | Fixed |
+| 2026-12-28 | *ICs Are Not an Abstraction Level* | A single MOSFET in SOT-23 is an IC in the manufacturing sense | It is a discrete semiconductor. An IC has several interconnected elements on the die | Reasoning | Wrong | Fixed |
+
 ### Outside the Pilot Pages
 
 Found while searching for repeats or settling a lead. Not counted in the pilot rate.
@@ -1322,6 +1388,13 @@ Found while searching for repeats or settling a lead. Not counted in the pilot r
 | Glossary: *Acid trap* | Says trapped etchant under-etches the copper. It over-etches, as on *Manufacturability Basics* | Wrong | Fixed |
 | Glossary: *Hot chassis*, *Death cap* | Describe a hot chassis as separated from the mains by a capacitor. In a transformerless set the chassis is connected directly; the death cap belongs to transformer sets ([Wikipedia, All American Five](https://en.wikipedia.org/wiki/All_American_Five)) | Unsafe | Fixed |
 | Glossary: *DTE* | Pins 3 and 2 are right for DB-9 only. On DB-25 they are swapped | Misleading | Fixed |
+| *Antenna Tuning Experiments* | Three tables of invented results shown as real: "Experimental data", "Actual (First Build)", and a commercial antenna comparison. Confirmed on 2026-12-28 that nothing in the notebook has been measured yet. The height table is now calculated, and the other two are labeled as examples | Wrong | Fixed |
+| *Enclosure Effects on RF Systems* | Invented before and after figures shown as measurements, and advice "based on accumulated experience" | Misleading | Fixed |
+| *RF Mistakes & Postmortems* | Six invented failures, with measured values, introduced as "not hypothetical scenarios" | Wrong | Fixed |
+| *Lessons for Real Builds* | Says that every rule comes "from real builds and real frustrations". Title changed from *Lessons Learned from Real Builds* | Misleading | Fixed |
+| *Practical RF Projects & Case Studies*, *SDR-Based Experiments* | Describe their pages as "actual RF builds", "real before-and-after data", and "discovered through experiments" | Misleading | Fixed |
+| *Ground Planes & Counterpoise*, *Power-Up & Reset*, *Cortex-M Interrupts and the NVIC* | First-person claims of measurements that were not made: a USB cable shifting an antenna, supply ramps and startup times, and interrupt jitter | Misleading | Fixed |
+| *Formula Reference* | Inline math showed as raw text in 71 places, and one display formula was broken. Hugo removed the backslashes before KaTeX ran. Fixed for the whole site in `hugo.toml`, which also restores percent signs in formulas on four audio pages | Wrong | Fixed |
 
 ### Open
 
@@ -1366,7 +1439,6 @@ Added by the Audio session:
 Added by the Radio session:
 
 - **Monopole impedance on a small ground plane or a few radials** (*Ground Planes & Counterpoise*, *Antenna Tuning Experiments*) — both give 40–50 Ω. Flat quarter-wave radials are often said to give about 20–25 Ω, which is why they are bent down. No source opened gives the figure.
-- **Height table** (*Antenna Tuning Experiments*) — the impedances are presented as measurements but do not follow theory in the lowest row. Only the return loss, which follows from them, was corrected. Are they real data?
 - **DDR4 and PCIe held to VSWR 1.3:1** (*Reflections, Standing Waves & VSWR*) — no source found.
 - **ADL5544 and QPA9419 figures** (*RF Amplifiers & Gain Blocks*) — the datasheets would not download.
 - **SMA power rating** (*RF Connectors & Transitions*) — sources disagree, from about 1 W to 100 W at microwave frequencies. The page now gives one and says to check.
@@ -1403,6 +1475,11 @@ Added by the Retro session:
 - **Carbon composition drift of 10–20%**, and the ages at which each capacitor type fails — typical figures, no source opened.
 - **TY-250P transformer as 600:600** (*Worked Mini-Patterns*) — part number not checked.
 - **RS-485 A/B naming "not standardized"** (*Legacy Signaling and Interfaces*) — the standard probably does define it and makers ignore it. The advice to swap the wires holds either way.
+
+Added by the Architecture session:
+
+- **Lead inductance of about 1 µH** (*"Works Alone" vs "Works Integrated"*, *Why Bench-Stable Designs Fail in Systems*) — added in this session as a rule-of-thumb figure for bench leads, without a source.
+- **CMOS delay against temperature** (*Why Bench-Stable Designs Fail in Systems*) — the reversal in low-voltage processes is stated from general knowledge. No source opened.
 
 ## Starting a Session
 

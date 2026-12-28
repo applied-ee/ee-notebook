@@ -2,10 +2,10 @@
 title: "Observability Limits at System Scale"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Observability Limits at System Scale
@@ -33,6 +33,10 @@ Some system-level failures are destroyed by observation. An intermittent timing 
 Every measurement has a cost: the measurement instrument interacts with the circuit being measured. On the bench, these interactions are usually small and well-characterized — an oscilloscope probe adds 10 pF, a DMM draws microamps. At system scale, the interactions can be significant:
 
 - **Ground loops.** Connecting a measurement instrument to a system creates a ground loop between the instrument's ground and the system's ground. If these grounds are at different potentials (common in systems with chassis grounding, earth grounding, and cable shields), the ground loop carries current that can corrupt the measurement and alter the circuit's behavior.
+
+  > [!WARNING]
+  > **It can also be dangerous.** An oscilloscope's ground clip is connected to earth. Clipping it to a mains-referenced point, or to a ground at a very different potential, is a short circuit. Measure the voltage between the two grounds first, and use a differential probe where they differ. Before opening a mains-powered enclosure, disconnect it and discharge its capacitors. See [Can I Probe This Safely?]({{< relref "/docs/measurement/safety-high-energy/can-i-probe-safely" >}}).
+
 - **Loading effects.** A probe on a high-impedance node changes the node's impedance, voltage, or timing. In a system where the node's impedance was designed for specific conditions, probe loading can push the circuit from a working state to a failing state (or vice versa). The measurement changes what's being measured.
 - **Electromagnetic disturbance.** Long probe leads act as antennas, both receiving interference from the system's electromagnetic environment and radiating the probe's own cable noise into the system. In a tightly packed system with high-frequency signals, probe placement can couple noise between circuits that were otherwise isolated.
 
@@ -56,7 +60,7 @@ The most effective observability exists when it's designed into the system from 
 
 When internal signals can't be measured, external observables still carry information:
 
-**Power supply current.** The total current drawn from the system's power input reflects the aggregate activity of all internal subsystems. A sudden increase in current indicates a subsystem that has entered a high-power state (or a fault condition). A decrease may indicate a subsystem that has shut down or lost its clock. Current measurement at the system level is non-invasive (using a current probe on the input cable) and provides a continuous monitor of overall system activity.
+**Power supply current.** The total current drawn from the system's power input reflects the aggregate activity of all internal subsystems. A sudden increase in current indicates a subsystem that has entered a high-power state (or a fault condition). A decrease may indicate a subsystem that has shut down or lost its clock. Current measurement at the system level is non-invasive (using a current probe around one conductor of the input cable) and provides a continuous monitor of overall system activity.
 
 **Temperature.** An IR camera or thermocouple array on the system's exterior reveals the thermal profile, which correlates with power dissipation. A hot spot indicates a component dissipating more power than expected — possibly a fault condition, a biasing error, or a latch-up. Temperature measurement is completely non-invasive and provides spatial information about which area of the circuit is affected.
 
@@ -78,7 +82,7 @@ When inference from external observables isn't sufficient, controlled changes to
 
 - Design test points into the PCB at every critical supply, reference, and clock signal. The cost is negligible during design; the value during system-level debugging is enormous. Place test points where they're accessible after assembly — on the top side of the board, away from tall components, near the board edge when possible.
 - When a system-level failure can't be reproduced on the bench, don't assume the failure is spurious. Instead, identify which bench conditions differ from the system conditions and adjust the bench to replicate the system environment. The failure is real; the bench conditions are wrong.
-- A current probe on the system's main power cable is one of the most information-dense, least invasive system-level measurements available. The current waveform reveals power-on sequence, subsystem activity patterns, load transients, and fault conditions — all without opening the enclosure or connecting to any internal signal.
+- A current probe on the system's main power cable is one of the most information-dense, least invasive system-level measurements available. The current waveform reveals power-on sequence, subsystem activity patterns, load transients, and fault conditions — all without opening the enclosure or connecting to any internal signal. The probe must go around a single conductor: around the whole cable, the outgoing and return currents cancel and it reads about zero. For mains, use a ready-made line splitter rather than stripping the cable.
 - When intermittent failures defy direct observation, set up continuous logging or monitoring and wait for the failure to occur. Many system-level failures require statistical observation — running for days or weeks with monitoring in place — because the triggering conditions are rare and the failure can't be forced.
 
 ## Caveats

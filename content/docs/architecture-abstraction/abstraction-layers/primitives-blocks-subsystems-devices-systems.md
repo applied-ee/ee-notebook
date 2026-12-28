@@ -2,10 +2,10 @@
 title: "Primitives, Blocks, Subsystems, Devices, Systems"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Primitives, Blocks, Subsystems, Devices, Systems
@@ -48,7 +48,7 @@ The boundary of a device is physical and electrical — it has connectors, power
 
 A system is multiple devices working together to accomplish a purpose. A test setup: DUT, power supply, signal generator, oscilloscope, and a PC running control software. A data acquisition system: sensors, signal conditioning modules, an ADC board, and a processing unit. A control loop: sensor, controller, actuator, and the physical process being controlled. At this level, reasoning centers on coordination, sequencing, data flow, timing relationships between devices, and emergent behavior.
 
-System-level thinking answers questions like: Is the power supply sequencing correct for this multi-rail board? Do the timing relationships between clock, data, and control signals hold across the entire signal chain? Why does this test setup give different results when the scope probe is connected?
+System-level thinking answers questions like: Do these devices power up in an order that every one of them tolerates? Do the timing relationships between clock, data, and control signals hold across the entire signal chain? Why does this test setup give different results when the scope probe is connected?
 
 The boundary of a system is defined by its purpose — it includes everything needed to accomplish the goal, and nothing else. System-level problems are often coordination problems: every device works correctly on its own, but the system fails because of an interaction between them. This is where the hardest debugging often lives.
 

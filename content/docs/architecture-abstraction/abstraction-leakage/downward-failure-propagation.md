@@ -2,10 +2,10 @@
 title: "Downward Failure Propagation"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Downward Failure Propagation
@@ -29,7 +29,7 @@ This asymmetry is important: upward propagation is usually reversible (fix the c
 
 Modern devices contain enormous numbers of configurable parameters — clock frequencies, pin functions, peripheral modes, voltage references, interrupt priorities, power states. Each configuration parameter controls some aspect of the internal hardware, and incorrect settings can drive the hardware into conditions it wasn't designed for.
 
-**Over-clocking a peripheral beyond its rated frequency** causes the internal logic to violate setup and hold times. The immediate consequence is data corruption, but the secondary consequence is increased switching current, increased power dissipation, and potential latch-up of CMOS structures. The clock frequency is a device-level parameter; the latch-up is a primitive-level failure.
+**Over-clocking a peripheral beyond its rated frequency** causes the internal logic to violate setup and hold times. The immediate consequence is data corruption, but the secondary consequence is increased switching current, increased power dissipation, and a hotter die that ages faster. The clock frequency is a device-level parameter; the accelerated wear is a primitive-level failure.
 
 **Setting the wrong voltage for an I/O bank** applies excessive voltage to gate oxides, accelerating time-dependent dielectric breakdown. The I/O voltage selection is a configuration register; the gate oxide degradation is physics at the nanometer scale. The damage may not cause immediate failure — it may reduce the transistor's lifetime from years to months.
 
@@ -53,7 +53,7 @@ When a system detects a fault, the response it chooses can either contain the da
 
 **Incorrect fault response** can worsen the condition. Responding to an overcurrent fault by cycling power rapidly can subject the circuit to repeated inrush currents, each one stressing the input protection and charging circuits. A single overcurrent event might be within ratings; a hundred rapid power cycles might not be.
 
-**Incomplete recovery from a fault** can leave hardware in a stressed state. A latch-up event that's resolved by briefly removing power but not fully resetting all internal state may leave internal parasitic thyristors in a condition where they re-trigger more easily. The recovery procedure at the system level was insufficient to restore the primitive-level state.
+**Incomplete recovery from a fault** can leave hardware in a stressed state. A latch-up event only clears when the supply falls far enough for the parasitic thyristor to turn off. A brief power cut may not get there, because capacitors or current through the I/O pins hold the rail up. Even after a full power cycle, the overcurrent may have left hidden damage. The recovery procedure at the system level was insufficient to restore the primitive-level state.
 
 ## Why Downward Propagation Is Underestimated
 

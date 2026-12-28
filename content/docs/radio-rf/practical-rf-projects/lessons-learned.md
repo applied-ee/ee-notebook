@@ -1,5 +1,5 @@
 ---
-title: "Lessons Learned from Real Builds"
+title: "Lessons for Real Builds"
 weight: 60
 review:
   status: in-progress
@@ -8,9 +8,9 @@ review:
   date: "2026-12-28"
 ---
 
-# Lessons Learned from Real Builds
+# Lessons for Real Builds
 
-RF wisdom comes from building things that do not work and figuring out why. Every rule of thumb in this section was learned the hard way — through failed circuits, wasted debugging hours, and the slow realization that RF design rewards discipline and punishes shortcuts. These lessons are not theoretical; they come from real builds and real frustrations, distilled into principles worth remembering.
+RF wisdom comes from building things that do not work and figuring out why. RF design rewards discipline and punishes shortcuts. The rules of thumb here are common RF practice, collected to have ready before building. They have not been checked by measurement here yet, and the numbers in them are examples.
 
 ## Start with Receive, Then Transmit
 

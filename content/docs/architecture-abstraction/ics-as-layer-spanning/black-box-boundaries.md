@@ -2,10 +2,10 @@
 title: "What Can and Can't Be Treated as a Black Box"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # What Can and Can't Be Treated as a Black Box
@@ -18,7 +18,7 @@ But every black-box boundary has limits. The datasheet specifies behavior under 
 
 The black-box model is valid whenever the IC is operating within the conditions specified by its datasheet. This includes:
 
-**The input signals are within specified ranges.** An ADC whose input voltage stays between its reference rails, an op-amp whose common-mode input stays within the supply rails, a logic gate whose input signals meet the threshold specifications — these are all operating within their contracts. The internal circuitry handles these conditions as designed, and the specified output behavior can be trusted.
+**The input signals are within specified ranges.** An ADC whose input voltage stays between its reference rails, an op-amp whose common-mode input stays within its specified range (often narrower than the supply rails: a [TL072](https://www.ti.com/lit/ds/symlink/tl072.pdf) needs its inputs at least 1.5 V above the negative rail), a logic gate whose input signals meet the threshold specifications — these are all operating within their contracts. The internal circuitry handles these conditions as designed, and the specified output behavior can be trusted.
 
 **The power supply meets requirements.** The IC's supply voltage is within its rated range, the supply is decoupled adequately, and the current demand doesn't exceed what the supply can deliver. Under these conditions, the internal bias points are where the IC designer intended, and the specified performance is achievable.
 
@@ -72,7 +72,7 @@ A systematic approach to evaluating black-box validity:
 
 ## Tips
 
-- The datasheet's "Absolute Maximum Ratings" table is not a specification — it's a damage threshold. Operating at or near absolute maximum ratings doesn't guarantee correct behavior; it only guarantees the IC won't be permanently destroyed. The "Recommended Operating Conditions" table is the actual contract boundary for specified behavior.
+- The datasheet's "Absolute Maximum Ratings" table is not a specification — it's a damage threshold. Operating at or near absolute maximum ratings doesn't guarantee correct behavior. It doesn't guarantee survival over time either: long exposure at the limits can reduce reliability, and going beyond them can destroy the IC. The "Recommended Operating Conditions" table is the actual contract boundary for specified behavior.
 - Application notes from the IC manufacturer often reveal internal details that the datasheet omits. If a circuit isn't behaving as the datasheet predicts, the application notes frequently contain the explanation — because the IC designer encountered the same issue and documented the solution.
 - When evaluating a new IC, read the "Typical Performance Characteristics" graphs before the specification tables. These graphs often show how parameters change with conditions (temperature, frequency, supply voltage, load) and reveal the internal behavior patterns that the min/max tables compress into single numbers.
 - Evaluation boards from IC manufacturers are designed to operate well within the black-box boundary. Studying the evaluation board's layout, decoupling, and component selection reveals what the IC designer considers necessary for valid black-box operation.

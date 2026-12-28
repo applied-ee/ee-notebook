@@ -2,10 +2,10 @@
 title: "Environmental and Human Inputs"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Environmental and Human Inputs
@@ -46,7 +46,7 @@ Bench power supplies deliver stable, clean power. Field power sources deliver wh
 
 **Battery power** varies with state of charge (a lithium-ion cell ranges from 4.2 V fully charged to 3.0 V discharged), with load (internal resistance causes voltage sag under high current), and with temperature (internal resistance increases in cold, reducing the effective voltage under load). Battery-powered systems experience a slowly declining supply voltage that the circuit must tolerate across the full range, plus transient sags during high-current events.
 
-**Vehicle power** (12 V or 24 V automotive systems) is notoriously hostile: load dump transients (up to 60 V or higher when a large inductive load is disconnected), cranking voltage sags (down to 4–6 V during engine start), and alternator ripple. Automotive electronics must survive conditions that would destroy components designed for benign environments.
+**Vehicle power** (12 V or 24 V automotive systems) is notoriously hostile: load dump transients (roughly 35 V where the vehicle suppresses them, and up to about 120 V where it doesn't, when the battery is disconnected while the alternator is charging it), cranking voltage sags (down to 4–6 V during engine start), and alternator ripple. Automotive electronics must survive conditions that would destroy components designed for benign environments.
 
 **Industrial power** may include ground loops between equipment, conducted noise from variable-frequency motor drives, and power interruptions during load switching. The power environment in a factory is defined by everything else connected to the same electrical infrastructure.
 
@@ -58,7 +58,7 @@ Moisture affects electronics through several mechanisms:
 
 **Corrosion.** Sustained humidity accelerates electrochemical corrosion of copper traces, solder joints, and connector contacts. Corrosion increases resistance, introduces noise (the corroded junction behaves as a poor contact), and can eventually cause open circuits. Salt-laden environments (coastal, marine, road salt exposure) dramatically accelerate corrosion.
 
-**Dielectric absorption and degradation.** Moisture absorbed into PCB substrate materials changes the dielectric constant and loss tangent, affecting high-frequency signal propagation and increasing dielectric losses. In extreme cases, moisture absorption leads to delamination — separation of PCB layers — which can crack internal vias and traces.
+**Moisture absorption in the board.** Moisture absorbed into PCB substrate materials changes the dielectric constant and loss tangent, affecting high-frequency signal propagation and increasing dielectric losses. In extreme cases, moisture absorption leads to delamination — separation of PCB layers — which can crack internal vias and traces.
 
 ## Human Inputs
 
@@ -77,7 +77,7 @@ Humans interact with electronic systems in ways that are difficult to fully anti
 - Environmental specifications should be derived from the actual deployment conditions, not assumed from the component ratings. A device using commercial-temperature components deployed in an industrial environment will eventually encounter temperatures outside its capability — the specifications must match the environment, not the component catalog.
 - For systems operating in variable-temperature environments, test at the temperature extremes simultaneously — hottest conditions with maximum load, coldest conditions with startup. Many failures occur only at the combination of extreme temperature and specific operating conditions.
 - When deploying in environments with poor power quality, measure the actual power conditions at the installation site before specifying the power input requirements. Assumptions about "typical" mains quality or "typical" battery voltage don't cover the transients, sags, and noise that exist in specific installations.
-- Conformal coating, potting, and environmental sealing protect against humidity and contamination, but they also affect thermal management. Coating a PCB reduces convective cooling from the board surface. This tradeoff must be evaluated — protecting against moisture while overheating is not a net improvement.
+- Conformal coating, potting, and environmental sealing protect against humidity and contamination, but some of them also affect thermal management. A thin conformal coating makes little difference. Potting and sealed enclosures change the cooling a lot, for better or worse. This tradeoff must be evaluated — protecting against moisture while overheating is not a net improvement.
 
 ## Caveats
 

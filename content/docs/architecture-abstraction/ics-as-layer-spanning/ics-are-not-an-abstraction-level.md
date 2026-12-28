@@ -2,23 +2,23 @@
 title: "ICs Are Not an Abstraction Level"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # ICs Are Not an Abstraction Level
 
 The abstraction layers — primitive, block, subsystem, device, system — describe functional roles. A resistor is a primitive because it has one parameter governing one behavior. A voltage divider is a block because it combines primitives into a function with a transfer relationship. A regulated power supply is a subsystem because it meets a specification through internal coordination. These are descriptions of what something *does* and how it relates to the things around it.
 
-An integrated circuit is a description of how something is *made*. It means the circuitry is fabricated on a single semiconductor die and housed in a package. This says nothing about functional complexity. A single-transistor MOSFET in a SOT-23 package is an IC in the manufacturing sense, but it's a primitive in the functional sense. An LM7805 voltage regulator is an IC that functions as a subsystem. A microcontroller is an IC that functions as a device — or even a small system, depending on perspective. The word "IC" spans the entire abstraction hierarchy.
+An integrated circuit is a description of how something is *made*. It means several interconnected circuit elements are fabricated on a single semiconductor die and housed in a package. This says nothing about functional complexity. A matched transistor pair on one die is an IC in the manufacturing sense, but it's close to a primitive in the functional sense. (A single MOSFET in a SOT-23 package looks just like an IC, but it is a discrete part.) An LM7805 voltage regulator is an IC that functions as a subsystem. A microcontroller is an IC that functions as a device — or even a small system, depending on perspective. The word "IC" spans the entire abstraction hierarchy.
 
 ## Why This Distinction Matters
 
 Treating ICs as an abstraction level leads to a specific and common reasoning error: assuming that all ICs should be understood, debugged, and integrated in the same way. In practice, the right approach depends on where the IC sits functionally:
 
-**A primitive-level IC gets treated like any other component.** A single MOSFET, a discrete diode in a package, or a single resistor network — these are reasoned about in terms of their electrical characteristics. The datasheet provides device physics parameters: threshold voltage, on-resistance, capacitance, thermal resistance. Understanding them means understanding the component's behavior in context.
+**A primitive-level part gets treated like any other component, whatever its package looks like.** A single MOSFET, a transistor array, or a resistor network — these are reasoned about in terms of their electrical characteristics. The datasheet provides device physics parameters: threshold voltage, on-resistance, capacitance, thermal resistance. Understanding them means understanding the component's behavior in context.
 
 **A block-level IC gets treated as a functional unit with a transfer function.** An op-amp, a voltage reference, a comparator — these have input-output relationships defined by the datasheet. Reasoning about them means understanding gain, bandwidth, offset, input range, and output drive capability. The internal transistor-level structure is largely irrelevant to the circuit designer.
 

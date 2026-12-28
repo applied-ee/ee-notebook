@@ -10,7 +10,7 @@ review:
 
 # RF Mistakes & Postmortems
 
-Every RF failure teaches something that success never would. The circuits described here all started with reasonable schematics and good intentions, but each one failed in a way that revealed something important about RF behavior. These are not hypothetical scenarios — they are the kinds of failures that happen on real benches, and each one leaves the builder better equipped for the next project.
+Every RF failure teaches something that success never would. The circuits described here are worked examples, not records of real builds: each starts with a reasonable schematic and fails in a way that reveals something important about RF behavior. The failure modes are common ones, but the frequencies, levels, and other figures are invented to make each story concrete.
 
 ## The Oscillating Amplifier
 

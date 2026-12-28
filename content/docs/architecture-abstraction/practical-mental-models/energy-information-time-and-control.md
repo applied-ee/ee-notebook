@@ -2,10 +2,10 @@
 title: "Energy, Information, Time, and Control"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Energy, Information, Time, and Control
@@ -18,7 +18,7 @@ These four lenses aren't a classification system — they're a habit of reasonin
 
 The energy lens asks: where does power come from, where does it go, and what happens along the way?
 
-Every circuit converts energy from one form to another. A switching regulator converts high-voltage, low-current energy into low-voltage, high-current energy (with some lost as heat). An amplifier converts signal energy plus supply energy into output signal energy (with gain determined by the ratio). A sensor converts physical energy (light, pressure, temperature) into electrical energy (voltage or current). A radio converts electromagnetic energy into conducted electrical energy.
+Every circuit converts energy from one form to another. A switching regulator converts high-voltage, low-current energy into low-voltage, high-current energy (with some lost as heat). An amplifier converts signal energy plus supply energy into output signal energy (with gain determined by the ratio). Some sensors convert physical energy into electrical energy (a photodiode, a thermocouple); others, such as thermistors and strain gauges, only change a resistance and need power from the circuit. A radio converts electromagnetic energy into conducted electrical energy.
 
 The energy view is fundamentally conservative — energy is neither created nor destroyed, only converted and redistributed. This conservation law is the most powerful diagnostic tool in electronics:
 
@@ -88,7 +88,7 @@ When investigating an unfamiliar failure, cycling through all four lenses system
 
 - When confronting an unfamiliar circuit, start with the energy lens — trace where power enters, how it's converted, and where it dissipates. The energy view establishes the physical foundation that the other lenses build on. A circuit that doesn't have its energy budget right won't have anything else right either.
 - The information lens is most useful when a circuit "works but not well enough" — the function is correct but the performance (accuracy, noise, resolution, bandwidth) is degraded. Information degradation is progressive and measurable, unlike timing or control failures that tend to be binary (works or doesn't).
-- The time lens is most useful when a circuit "works sometimes" — intermittent failures that depend on conditions are almost always timing-related. Temperature, voltage, and load all affect propagation delays and settling times, creating timing margins that open and close with conditions.
+- The time lens is most useful when a circuit "works sometimes" — intermittent failures that depend on conditions are often timing-related. (Cracked joints and worn connectors look the same from outside, so check those too.) Temperature, voltage, and load all affect propagation delays and settling times, creating timing margins that open and close with conditions.
 - The control lens is most useful when a circuit "does the wrong thing consistently" — it functions correctly but does the wrong function. Wrong configuration, wrong mode, wrong state. A circuit that's in the wrong state does exactly what its current state dictates — the diagnosis is finding the wrong control input, not the wrong hardware.
 
 ## Caveats

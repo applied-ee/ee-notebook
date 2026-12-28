@@ -2,10 +2,10 @@
 title: "Healthy vs Broken at Each Layer"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Healthy vs Broken at Each Layer
@@ -50,7 +50,7 @@ Block-level failures have their own signatures:
 
 **Saturated or clipped output.** The block's output is limited by its supply rails or its internal drive capability. An amplifier clips because the input is too large or the supply is too low. A comparator output doesn't swing to the rail because the output stage can't source enough current into the load. Symptoms: flat-topped waveforms, output stuck at a rail, loss of signal detail at extremes.
 
-**Oscillation.** The block produces an output signal that wasn't applied to its input. A feedback path (intentional or parasitic) creates a loop with gain greater than one and phase shift of 180°, and the block oscillates. Symptoms: output contains a frequency component not present in the input, often at a frequency related to the block's bandwidth or the parasitic feedback path.
+**Oscillation.** The block produces an output signal that wasn't applied to its input. A feedback path (intentional or parasitic) creates a loop with a gain of one or more and a total phase shift of 360° (180° of extra lag on top of the inversion in a negative feedback loop), and the block oscillates. Symptoms: output contains a frequency component not present in the input, often at a frequency related to the block's bandwidth or the parasitic feedback path.
 
 **Noise floor elevation.** The block's output contains more noise than its intrinsic specification predicts. A supply noise coupling path, a ground bounce contribution, or a damaged component adds noise that the block amplifies along with the signal. Symptoms: reduced signal-to-noise ratio, output noise that correlates with unrelated circuit activity.
 

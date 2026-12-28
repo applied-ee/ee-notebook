@@ -2,10 +2,10 @@
 title: "Why Abstractions Exist (and When They Break)"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Why Abstractions Exist (and When They Break)
@@ -85,6 +85,6 @@ When the symptoms don't fit the model, the first question should be: what is thi
 
 ## Caveats
 
-- **Abstractions break gradually, not all at once** — A supply doesn't jump from "regulated" to "unregulated." It degrades as conditions approach its limits. This gradual breakdown is harder to detect than a hard failure because the abstraction seems to still be working — just not as well.
+- **Abstractions often break gradually** — A supply nearing dropout doesn't jump from "regulated" to "unregulated." It degrades as conditions approach its limits. This gradual breakdown is harder to detect than a hard failure because the abstraction seems to still be working — just not as well. Other breaks are abrupt: thermal shutdown, undervoltage lockout, latch-up, or a missed timing edge gives no such warning.
 - **Fixing a broken abstraction by adding detail can backfire** — The temptation is to abandon the abstraction entirely and reason at the lowest possible level. This trades one problem (missing detail) for another (drowning in detail). The better response is usually to refine the abstraction — add the one or two details that matter — rather than discard it.
 - **Simulation can reinforce broken abstractions** — If the simulator model doesn't include the parasitic or coupling that's causing the problem, simulation will agree with the broken abstraction and disagree with the bench. Trust the bench.

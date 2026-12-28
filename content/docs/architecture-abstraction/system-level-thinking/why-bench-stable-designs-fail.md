@@ -2,10 +2,10 @@
 title: "Why Bench-Stable Designs Fail in Systems"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Why Bench-Stable Designs Fail in Systems
@@ -16,11 +16,11 @@ This is not a rare occurrence. The gap between bench conditions and system condi
 
 ## What the Bench Provides
 
-### Low-Impedance Power
+### Unshared Power
 
-A lab power supply has output impedance measured in milliohms across a wide frequency range. Its transient response is limited only by its feedback loop bandwidth, typically tens of kilohertz to hundreds of kilohertz. When the circuit under test draws a current transient, the lab supply absorbs it with negligible voltage change.
+A lab power supply has output impedance measured in milliohms at DC and low frequency, within its feedback loop bandwidth. Above that, its leads dominate: about 1 µH of lead inductance is 0.6 Ω at 100 kHz. The bigger advantage is that nothing else shares it. The only current transients on the supply are the ones the circuit under test creates.
 
-In a system, the power arrives through a regulator, through PCB traces, through connectors, and sometimes through cables. Each element adds impedance. The effective source impedance at the point of use — which determines how much the supply voltage changes when the load current changes — may be orders of magnitude higher than the lab supply's impedance. A 10 mΩ lab supply becomes a 100 mΩ or 1 Ω supply after traversing the system's power distribution network.
+In a system, the power arrives through a regulator, through PCB traces, through connectors, and sometimes through cables. Each element adds impedance. The effective source impedance at the point of use — which determines how much the supply voltage changes when the load current changes — depends on that whole path. At low frequency it can be much higher than the lab supply's: thin traces and connectors turn 10 mΩ into 100 mΩ or more. At high frequency it depends on the local capacitors. And every other load on the same path now moves the voltage too.
 
 ### Quiet Ground
 
@@ -64,7 +64,7 @@ PSRR is frequency-dependent — it's high at low frequencies (where the circuit'
 
 Digital timing margins are designed with a budget that accounts for component variation, temperature effects, and supply voltage effects. On the bench at room temperature with nominal supply voltage, the margins are typically at their maximum.
 
-In the system, temperature increases propagation delays (for CMOS logic, delay increases roughly 0.3% per °C). Supply voltage reduction increases propagation delays further. Simultaneously, setup and hold time requirements may tighten with temperature. The margins that were comfortable at 25°C and 3.3 V may be violated at 85°C and 3.0 V — conditions that exist in the system but not on the bench.
+In the system, temperature increases propagation delays (for older CMOS logic, delay increases by a few tenths of a percent per °C; in modern low-voltage processes it can increase when *cold* instead). Supply voltage reduction increases propagation delays further. Simultaneously, setup and hold time requirements may tighten with temperature. The margins that were comfortable at 25°C and 3.3 V may be violated at 85°C and 3.0 V — conditions that exist in the system but not on the bench. Hold margins can fail at the other end, when parts are at their fastest, so both extremes need checking.
 
 ### Ground-Shift Errors
 
