@@ -2,10 +2,10 @@
 title: "Power Source Selection"
 weight: 27
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Battery safety content still needs approval by a working engineer. Open: unattended charging, MAX17710."
+  date: "2026-12-28"
 ---
 
 # Power Source Selection
@@ -53,7 +53,10 @@ No single chemistry is best — each trades off energy density, safety, cost, di
 | Li-ion (18650, 21700) | 3.6–3.7 V | High | Low (~2%/month) | Requires protection circuit; fire risk if shorted, punctured, overcharged | Laptops, power banks, high-drain portable |
 | LiPo (pouch) | 3.7 V | High | Low | Same risks as Li-ion; puncture-sensitive pouch | Drones, RC, compact wearables |
 | LiFePO4 (LFP) | 3.2 V | Moderate | Low | Most abuse-tolerant Li chemistry | Solar storage, EVs, safety-critical |
-| Coin cell (CR2032 etc.) | 3.0 V | Low | Very low (10-year shelf life) | Safe; very limited current capability | RTC backup, key fobs, low-power sensors |
+| Coin cell (CR2032 etc.) | 3.0 V | High per gram, but tiny total capacity (~225 mAh) | Very low (10-year shelf life) | **Deadly if swallowed** — keep away from children; very limited current capability | RTC backup, key fobs, low-power sensors |
+
+> [!WARNING]
+> **Coin cells can kill a child who swallows one.** A cell stuck in the throat can cause internal chemical burns in as little as 2 hours ([CPSC](https://www.govinfo.gov/content/pkg/FR-2023-02-09/html/2023-02356.htm)). Give any project a battery compartment that needs a tool to open, and lock up spare and used cells. If one may have been swallowed, get emergency help at once.
 
 ### Voltage and Cell Count
 
@@ -112,6 +115,7 @@ A battery's voltage drops as it discharges. The shape of this curve varies by ch
 ### Charging
 
 - **CC/CV for Li-ion** — charge at constant current (typically 0.5–1C) until the cell reaches 4.2 V, then hold voltage constant while current tapers. Charging is complete when current drops below a threshold (typically C/20). This is handled by a dedicated charger IC (TP4056, MCP73831, BQ24072, etc.) — do not implement CC/CV in software
+- **LiFePO4 needs a different charger** — it charges to 3.5–3.65 V per cell, not 4.2 V. A 4.2 V Li-ion charger, including the usual TP4056 module, overcharges it. Use a charger IC that supports LFP ([TI](https://www.ti.com/document-viewer/lit/html/SLUAAR1/GUID-4179A2DC-1E53-4720-82D2-A30D22B60009))
 - **USB charging** — many charger ICs accept USB 5 V directly. Current draw must respect USB limits unless PD negotiation is used
 - **NiMH charging** — more complex to detect full charge. Common methods: −ΔV detection (voltage dip at full charge), temperature rise rate, or timed charging with a conservative rate. Dedicated NiMH charger ICs exist for a reason
 - **Charging while running (power path)** — if the circuit must operate while the battery charges, a power-path management IC handles load sharing and seamless switchover between USB/adapter and battery
@@ -147,9 +151,10 @@ Real projects often use more than one power source.
 
 - Battery datasheets report capacity under ideal conditions. Real-world capacity is 70–80% of nameplate after derating for temperature, age, and discharge rate
 - "Rechargeable alkaline" cells exist but have poor cycle life and limited recharge depth — NiMH is almost always a better choice for rechargeable AA/AAA needs
+- Never connect Li-ion cells in parallel at different states of charge. The fuller cell dumps current into the emptier one, limited only by internal resistance: 1.2 V across two 30 mΩ cells is about 20 A, enough to start a fire. Bring them to the same voltage first
 - Parallel Li-ion cells without matched internal resistance will not share current equally. One cell does more work and ages faster. Match cells or use per-cell fusing
 - USB-C does not guarantee USB-PD. Many USB-C ports are 5 V only. Don't assume higher voltages are available without PD negotiation hardware
-- Solar panel ratings are at standard test conditions (1000 W/m², 25 °C). Real outdoor conditions typically yield 50–70% of rated power averaged over a day
+- Solar panel ratings are at standard test conditions (1000 W/m², 25 °C). Averaged over 24 hours, even a good site gives only about 20%: 5 kWh/m² per day equals 5 hours at full rating. Winter, shade, and poor angles give much less
 - Supercapacitors have high self-discharge compared to batteries — they lose significant charge in hours to days, making them unsuitable for long-term storage
 
 ## In Practice
