@@ -2,10 +2,10 @@
 title: "Conservation of Energy"
 weight: 30
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Conservation of Energy
@@ -14,7 +14,7 @@ Where does the power go? Every watt sourced by a supply or battery must be accou
 
 ## Power In = Power Out
 
-In any circuit at steady state, the total power delivered by sources equals the total power consumed by loads. This is just the energy form of KVL applied to the whole circuit.
+In any circuit at steady state, the total power delivered by sources equals the total power consumed by loads. It follows from KVL and KCL together, applied to the whole circuit.
 
 For a simple DC circuit:
 

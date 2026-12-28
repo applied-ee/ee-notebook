@@ -2,10 +2,10 @@
 title: "Sourcing & Sinking"
 weight: 16
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Sourcing & Sinking
@@ -29,6 +29,8 @@ Consider an LED connected to an output pin (a GPIO pin on a microcontroller, for
 
 - **Output sourcing** — the pin drives HIGH, current flows from the pin through the LED to ground. The output sources, the ground pin sinks.
 - **Output sinking** — the LED is connected between VCC and the pin, the pin drives LOW, current flows from VCC through the LED into the pin. The VCC rail sources, the output sinks.
+
+Either way, the LED needs a series resistor to set the current. Without one, the LED and the pin's own resistance set it, usually above the pin's rating.
 
 The LED lights either way. The difference is which side of the LED connects to the active driver and which connects to the rail. This choice matters because source and sink current limits are often different.
 
@@ -71,8 +73,8 @@ The weaker direction often determines how the load gets connected. If a device s
 
 ## In Practice
 
-**An output HIGH voltage that sags below the expected level under load** indicates the source current limit has been reached. The voltage drop is visible on a multimeter or oscilloscope as a HIGH level that falls short of the rail voltage, proportional to the excess current demand.
+**An output HIGH voltage that sags below the expected level under load** indicates that the pin is sourcing more current than it can at that level. The output acts like a resistor in series with the rail, so the drop grows with every milliamp. The datasheet limit is where the level stops being guaranteed (V_OH at a given I_OH), not a point where the output suddenly gives way.
 
-**An output LOW voltage that rises above the expected level** indicates the sink current limit has been reached. If the voltage rises far enough, it enters the undefined region between valid LOW and valid HIGH, where downstream logic may interpret the level unpredictably.
+**An output LOW voltage that rises above the expected level** indicates the same thing on the sinking side: too much current through the output's own resistance. If the voltage rises far enough, it enters the undefined region between valid LOW and valid HIGH, where downstream logic may interpret the level unpredictably.
 
 **Asymmetric rise and fall times on a digital output** directly reflect source vs sink drive strength differences — the faster edge corresponds to the stronger driver. Open-drain bus protocols (such as I2C, covered in Digital Electronics) make this especially visible: the falling edge is fast (active transistor sinking current) while the rising edge is slow (passive pull-up resistor sourcing current through the bus capacitance).

@@ -2,10 +2,10 @@
 title: "Current Direction & Conventions"
 weight: 13
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # Current Direction & Conventions

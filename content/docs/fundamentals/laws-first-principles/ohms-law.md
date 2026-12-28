@@ -2,10 +2,10 @@
 title: "Ohm's Law"
 weight: 10
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # Ohm's Law

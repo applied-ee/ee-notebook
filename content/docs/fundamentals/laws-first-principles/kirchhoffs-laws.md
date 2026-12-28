@@ -2,10 +2,10 @@
 title: "Kirchhoff's Laws"
 weight: 20
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Kirchhoff's Laws
@@ -39,7 +39,7 @@ This is conservation of energy. A charge that travels around a complete loop ret
 3. Sum the voltage rises and drops walking around the loop
 4. Set the total equal to zero
 
-Convention: Entering the + terminal of an element means a voltage drop (positive term going toward zero). Entering the − terminal means a rise.
+Convention: Entering the + terminal of an element means a voltage drop (counted as negative). Entering the − terminal means a rise (counted as positive).
 
 ## When They Apply
 
