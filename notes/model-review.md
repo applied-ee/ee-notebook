@@ -235,6 +235,7 @@ Every change, old text and new, with the reason and a box to tick:
 - [Analog Electronics and Appendix](changes/2026-12-28-analog.md)
 - [Audio & Signal Processing](changes/2026-12-28-audio.md)
 - [Radio & RF](changes/2026-12-28-radio.md)
+- [Digital Electronics](changes/2026-12-28-digital.md)
 
 ## Findings
 
@@ -869,65 +870,65 @@ The order table asks for the 2 appendix files with Fundamentals. That session mi
 
 | Date | Page | Claim | What is wrong | Evidence | Severity | Status |
 |------|------|-------|---------------|----------|----------|--------|
-| 2026-12-28 | *Boolean Logic* | NAND-only is common in ASIC design and simplifies manufacturing | Standard cell libraries have hundreds of different cells, and synthesis mixes them | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Boolean Logic* | Unsimplified expressions use more LUTs in an FPGA | Synthesis simplifies first, and one LUT holds any function of its inputs. What costs LUTs is the number of inputs | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Boolean Logic* | For larger functions, tools use Quine-McCluskey, which scales | It grows exponentially. Real tools use heuristic and multi-level methods | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Combinational Logic* | With inputs 3 and 7 active, the 74HC148 outputs 7 | Its inputs and outputs are active LOW, so the pins read 000 | [TI SN74HC148](https://www.ti.com/lit/ds/symlink/sn74hc148.pdf) | Imprecise | Logged |
-| 2026-12-28 | *Combinational Logic* | Fix the hazard in AB + AB' with "the term that bridges the two", never named | The term is A | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Latches & Flip-Flops* | A hold violation happens when the clock reaches the downstream flip-flop first | When it reaches it later. *Clocks* has it right | [Wikipedia, Clock skew](https://en.wikipedia.org/wiki/Clock_skew) | Wrong | Logged |
-| 2026-12-28 | *Latches & Flip-Flops* | Flip-flops power up random without a reset, so reset every one | True of ASICs and discrete logic. Most FPGAs load a defined value from the bitstream. Also on *Registers & Counters* and *HDL Concepts* | Search summary only, pages not opened: AMD UG949, UG901 | Wrong | Logged |
-| 2026-12-28 | *Latches & Flip-Flops* | Data must be stable for the whole time a latch is open | Only around the closing edge. Before that, changes pass through to the output. The page's own time borrowing depends on this | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Latches & Flip-Flops* | A switch on set and reset inputs will bounce and trigger many times | A changeover switch on an SR latch is the classic debouncer, as the page says earlier. A single contact does bounce | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Latches & Flip-Flops* | A smeared edge in persistence is the signature of metastability | Ordinary jitter looks the same. Metastability shows as rare late edges when triggered on the flip-flop's own clock | [TI SDYA006](https://www.ti.com/lit/an/sdya006/sdya006.pdf); Reasoning | Misleading | Logged |
-| 2026-12-28 | *Registers & Counters* | An asynchronous reset at 9 gives a mod-10 counter with a glitch at 10 | Detecting 9 asynchronously cuts 9 short and gives mod-9. It has to detect 10 | Calculated | Wrong | Logged |
-| 2026-12-28 | *Registers & Counters* | In a binary counter only the MSB has a 50% duty cycle | Every bit does. It is in other moduli that the bits are uneven | Calculated | Wrong | Logged |
-| 2026-12-28 | *Registers & Counters* | Toggling at the half count guarantees 50% for any N | Only for even N. Dividing by 5 gives 40/60 unless both clock edges are used | Calculated | Wrong | Logged |
-| 2026-12-28 | *Registers & Counters* | An LFSR gives a sequence of 2^n − 1 | Only with the right feedback taps. The glossary has it too | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *State Machines* | A default case brings the machine back from an illegal state | Synthesis often removes that logic, because it sees the state as unreachable. It takes the tool's safe state machine option | Search summary only, pages not opened: AMD UG901, Intel Quartus guide | Misleading | Logged |
-| 2026-12-28 | *State Machines* | Conflicting greens are prevented by inspecting the state diagram | Real signal cabinets add a separate conflict monitor in hardware | Search summary only, pages not opened: US Access Board | Misleading | Logged |
-| 2026-12-28 | *State Machines* | Parity can detect and recover from a flipped bit | Parity only detects. Hamming coding can correct | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Clock Domain Crossing* | The write pointer goes to the read domain to detect full, the read pointer to the write domain to detect empty | The other way round. The reader needs to know empty, and the writer needs to know full | [ZipCPU](https://zipcpu.com/blog/2018/07/06/afifo.html); Reasoning | Wrong | Logged |
-| 2026-12-28 | *Clock Domain Crossing* | A synchronizer delays by 2 clock cycles | By one to two, depending on when the input changes | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Clock Domain Crossing* | A Gray-coded value is never corrupted | Only if the bits arrive within one source clock period of each other, which needs its own timing constraint | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Clocks* | A 2 ns setup time with ±0.5 ns of jitter leaves 1.5 ns | Jitter takes from the spare margin, not from the setup time, which stays 2 ns | Reasoning | Wrong | Logged |
-| 2026-12-28 | *Clocks* | The Si5338 is a fan-out buffer | It is a clock generator. The CDCLVP1208 is a buffer | [Si5338 datasheet](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5338.pdf), [CDCLVP1208](https://www.ti.com/lit/ds/symlink/cdclvp1208.pdf) | Wrong | Logged |
-| 2026-12-28 | *Clocks* | Duty cycle eats into setup and hold margins | Only where both edges are used, as in DDR. Otherwise the limit is the minimum pulse width | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Clocks* | The width of a blurred edge is the peak-to-peak jitter | That includes the scope's own trigger jitter, and it depends on how far from the trigger one looks | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Clocks* | Crystal oscillators often use a 74HC04 | The unbuffered 74HCU04 is the usual choice. Buffered ones can work but are less stable | [TI SZZA043](https://www.ti.com/lit/an/szza043/szza043.pdf) | Imprecise | Logged |
-| 2026-12-28 | *Timing Constraints* | Setup: t_clk ≥ t_cq + t_logic + t_su + t_skew, with skew positive when the clock arrives later | The skew is subtracted. The page's own f_max formula has it right | [Wikipedia, Clock skew](https://en.wikipedia.org/wiki/Clock_skew) | Wrong | Logged |
-| 2026-12-28 | *Timing Constraints* | For hold, the dangerous skew is a clock arriving earlier at the destination | Later. The formula is right, the description is reversed | [Wikipedia, Clock skew](https://en.wikipedia.org/wiki/Clock_skew) | Wrong | Logged |
-| 2026-12-28 | *Timing Constraints* | A hold violation is not a metastability problem | It can be. *Metastability* and *Latches & Flip-Flops* say so | [Wikipedia, Metastability](https://en.wikipedia.org/wiki/Metastability_(electronics)) | Wrong | Logged |
-| 2026-12-28 | *Timing Constraints* | 74HC gates take 1–10 ns, and are 3–4 times slower at 2 V | 9 ns typical and 18 maximum at 4.5 V. At 2 V it is five times slower | [TI SN74HC00](https://www.ti.com/lit/ds/symlink/sn74hc00.pdf) | Imprecise | Logged |
-| 2026-12-28 | *Timing Constraints* | Slack is required minus arrival time | For setup. For hold it is arrival minus required | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Timing Constraints* | Hot is always the slow corner | On recent processes at low voltage, cold can be slower. Tools check both | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Common Bus Protocols* | At 50 MHz, a 10 cm trace is a significant fraction of a wavelength | About 3%. The edges are what make it a transmission line | Calculated | Wrong | Logged |
-| 2026-12-28 | *Common Bus Protocols* | The receiver deasserts CTS to pause the sender | It deasserts its RTS output, which is wired to the sender's CTS input | [Wikipedia, RS-232](https://en.wikipedia.org/wiki/RS-232) | Wrong | Logged |
-| 2026-12-28 | *Common Bus Protocols* | Unexpected I2C NAKs come from address conflicts | In a conflict both devices answer, so it reads as ACK with bad data. NAK means nobody answered: wrong address, no power, or busy | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Common Bus Protocols* | I2C takes 112+ devices | 112 addresses at most with 7 bits, and capacitance usually limits it sooner | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *Parallel vs Serial Interfaces* | An unterminated 50 MHz bus works fine; terminate near 100 MHz | Edge rate and trace length decide, not the clock, as *High-Speed Effects* says | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Parallel vs Serial Interfaces* | USB reaches 20 Gbps, PCIe 64 GT/s, Ethernet 400 Gbps | 80 Gbps, 128 GT/s and 800 Gbps by now | Wikipedia: [USB](https://en.wikipedia.org/wiki/USB), [PCIe](https://en.wikipedia.org/wiki/PCI_Express), [Ethernet](https://en.wikipedia.org/wiki/Ethernet) | Imprecise | Logged |
-| 2026-12-28 | *Parallel vs Serial Interfaces* | DDR5 has a 64-bit bus; PCIe at 32 GT/s needs error correction | A DDR5 module has two separate 32-bit channels. PCIe added error correction at 64 GT/s; below that it detects and resends | Wikipedia: [DDR5](https://en.wikipedia.org/wiki/DDR5_SDRAM), [PCIe](https://en.wikipedia.org/wiki/PCI_Express) | Imprecise | Logged |
-| 2026-12-28 | *FPGAs* | An unused module still consumes LUTs | Logic whose outputs go nowhere is removed. An idle one that is connected does cost LUTs. *HDL Concepts* mentions the removal | Reasoning | Wrong | Logged |
-| 2026-12-28 | *FPGAs* | The MachXO3 is flash-based and radiation tolerant | It is an SRAM fabric that loads itself from on-chip memory | [MachXO3 datasheet](https://www.latticesemi.com/view_document?document_id=50121) | Wrong | Logged |
-| 2026-12-28 | *FPGAs* | An FPGA is electrically equivalent to an ASIC; a Logic Element is also called a CLB; clocks use high-delay global routing | It is functionally equivalent. A CLB holds several logic elements. Clock networks are dedicated and low-skew | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *FPGAs* | Without encryption, anyone with JTAG can read the design | The easier way is to read the external flash. That is enough to clone it, though it does not give the HDL | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *HDL Concepts* | `initial` values have no hardware equivalent except in block RAM | Most FPGAs load initial values into flip-flops too, from the bitstream | Search summary only, pages not opened: AMD UG949, UG901 | Wrong | Logged |
-| 2026-12-28 | *PLDs & CPLDs* | Vivado handles CPLDs | It does not. The old ISE tools do | [Wikipedia, Vivado](https://en.wikipedia.org/wiki/Vivado) | Wrong | Logged |
-| 2026-12-28 | *PLDs & CPLDs* | Altera MAX has up to 2,210 macrocells | That is 2,210 logic elements, about 1,700 equivalent macrocells. 5 V tolerance needs a resistor and clamp diode | Search summary only, pages not opened: Altera MAX II datasheet | Wrong | Logged |
-| 2026-12-28 | *PLDs & CPLDs* | CoolRunner-II is listed as a common family | AMD ended it. Last orders closed in June 2024 | Search summary only, pages not opened: AMD XCN23009 | Misleading | Logged |
-| 2026-12-28 | *PLDs & CPLDs* | CPLDs work the moment the supply reaches its threshold | They need microseconds to milliseconds, as the page's own caveat says | Reasoning | Misleading | Logged |
-| 2026-12-28 | *PLDs & CPLDs* | The 5 ns worst-case delay is the actual delay | It is the maximum. Real parts are faster, which matters for hold | Reasoning | Imprecise | Logged |
-| 2026-12-28 | *High-Speed Effects* | A scope probe adds 5–10 nH | That is a ground spring. The usual clip lead is 100–150 nH | *Ground Connection* | Wrong | Logged |
-| 2026-12-28 | *High-Speed Effects* | The first corner of the spectrum is 1/(π × period) | 1/(π × pulse width), which is twice as high for a square wave | Calculated | Wrong | Logged |
-| 2026-12-28 | *High-Speed Effects* | 10 inches of FR4 loses 3–5 dB at 1 GHz | About 2–3 dB. The 10 GHz figure is right | Calculated | Imprecise | Logged |
-| 2026-12-28 | *High-Speed Effects* | Coax loses least at about 77 Ω; 350 MHz is 19 inches on FR4 | 77 Ω is for air-filled coax, and nearer 50 for solid polyethylene. 17 inches | Calculated | Imprecise | Logged |
-| 2026-12-28 | *Metastability* | At 1 GHz a two-stage synchronizer may fail in months, with under 1 ns to resolve | With the page's own numbers, 0.8 ns gives over 10^20 years. It takes about 0.3 ns to get down to months. Also on *Formula Reference* | Calculated | Wrong | Logged |
-| 2026-12-28 | *Metastability* | Each extra nanosecond cuts the risk 10 to 1000 times | That fits older logic. With the page's own 10 ps, it is a factor of 10^43 | Calculated | Misleading | Logged |
-| 2026-12-28 | *Metastability* | A mid-level input can make the next gate latch up | Latch-up comes from voltages beyond the rails. A mid-level input draws extra current | *Latch-up* in the glossary; Reasoning | Wrong | Logged |
-| 2026-12-28 | *Power Integrity* | Capacitors in parallel add up their mounting inductance | It divides. *Frequency-Dependent Behavior* says so | Reasoning | Wrong | Logged |
-| 2026-12-28 | *Power Integrity* | A 100 nF capacitor can be mounted with 0.1 nH | The capacitor alone has several times that. 0.5 nH is already good and 2 nH is common | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Power Integrity* | A long ground lead makes rails look too clean | Usually it adds ringing that is not there | Reasoning | Misleading | Logged |
-| 2026-12-28 | *Power Integrity* | Closely spaced planes give 50–100 pF per square inch | That is for 10–20 mil spacing. At 4 mil it is about 250 | Calculated | Imprecise | Logged |
+| 2026-12-28 | *Boolean Logic* | NAND-only is common in ASIC design and simplifies manufacturing | Standard cell libraries have hundreds of different cells, and synthesis mixes them | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Boolean Logic* | Unsimplified expressions use more LUTs in an FPGA | Synthesis simplifies first, and one LUT holds any function of its inputs. What costs LUTs is the number of inputs | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Boolean Logic* | For larger functions, tools use Quine-McCluskey, which scales | It grows exponentially. Real tools use heuristic and multi-level methods | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Combinational Logic* | With inputs 3 and 7 active, the 74HC148 outputs 7 | Its inputs and outputs are active LOW, so the pins read 000 | [TI SN74HC148](https://www.ti.com/lit/ds/symlink/sn74hc148.pdf) | Imprecise | Fixed |
+| 2026-12-28 | *Combinational Logic* | Fix the hazard in AB + AB' with "the term that bridges the two", never named | The term is A | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Latches & Flip-Flops* | A hold violation happens when the clock reaches the downstream flip-flop first | When it reaches it later. *Clocks* has it right | [Wikipedia, Clock skew](https://en.wikipedia.org/wiki/Clock_skew) | Wrong | Fixed |
+| 2026-12-28 | *Latches & Flip-Flops* | Flip-flops power up random without a reset, so reset every one | True of ASICs and discrete logic. Most FPGAs load a defined value from the bitstream. Also on *Registers & Counters* and *HDL Concepts* | Search summary only, pages not opened: AMD UG949, UG901 | Wrong | Fixed |
+| 2026-12-28 | *Latches & Flip-Flops* | Data must be stable for the whole time a latch is open | Only around the closing edge. Before that, changes pass through to the output. The page's own time borrowing depends on this | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Latches & Flip-Flops* | A switch on set and reset inputs will bounce and trigger many times | A changeover switch on an SR latch is the classic debouncer, as the page says earlier. A single contact does bounce | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Latches & Flip-Flops* | A smeared edge in persistence is the signature of metastability | Ordinary jitter looks the same. Metastability shows as rare late edges when triggered on the flip-flop's own clock | [TI SDYA006](https://www.ti.com/lit/an/sdya006/sdya006.pdf); Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Registers & Counters* | An asynchronous reset at 9 gives a mod-10 counter with a glitch at 10 | Detecting 9 asynchronously cuts 9 short and gives mod-9. It has to detect 10 | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Registers & Counters* | In a binary counter only the MSB has a 50% duty cycle | Every bit does. It is in other moduli that the bits are uneven | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Registers & Counters* | Toggling at the half count guarantees 50% for any N | Only for even N. Dividing by 5 gives 40/60 unless both clock edges are used | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Registers & Counters* | An LFSR gives a sequence of 2^n − 1 | Only with the right feedback taps. The glossary has it too | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *State Machines* | A default case brings the machine back from an illegal state | Synthesis often removes that logic, because it sees the state as unreachable. It takes the tool's safe state machine option | Search summary only, pages not opened: AMD UG901, Intel Quartus guide | Misleading | Fixed |
+| 2026-12-28 | *State Machines* | Conflicting greens are prevented by inspecting the state diagram | Real signal cabinets add a separate conflict monitor in hardware | Search summary only, pages not opened: US Access Board | Misleading | Fixed |
+| 2026-12-28 | *State Machines* | Parity can detect and recover from a flipped bit | Parity only detects. Hamming coding can correct | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Clock Domain Crossing* | The write pointer goes to the read domain to detect full, the read pointer to the write domain to detect empty | The other way round. The reader needs to know empty, and the writer needs to know full | [ZipCPU](https://zipcpu.com/blog/2018/07/06/afifo.html); Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Clock Domain Crossing* | A synchronizer delays by 2 clock cycles | By one to two, depending on when the input changes | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Clock Domain Crossing* | A Gray-coded value is never corrupted | Only if the bits arrive within one source clock period of each other, which needs its own timing constraint | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Clocks* | A 2 ns setup time with ±0.5 ns of jitter leaves 1.5 ns | Jitter takes from the spare margin, not from the setup time, which stays 2 ns | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Clocks* | The Si5338 is a fan-out buffer | It is a clock generator. The CDCLVP1208 is a buffer | [Si5338 datasheet](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5338.pdf), [CDCLVP1208](https://www.ti.com/lit/ds/symlink/cdclvp1208.pdf) | Wrong | Fixed |
+| 2026-12-28 | *Clocks* | Duty cycle eats into setup and hold margins | Only where both edges are used, as in DDR. Otherwise the limit is the minimum pulse width | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Clocks* | The width of a blurred edge is the peak-to-peak jitter | That includes the scope's own trigger jitter, and it depends on how far from the trigger one looks | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Clocks* | Crystal oscillators often use a 74HC04 | The unbuffered 74HCU04 is the usual choice. Buffered ones can work but are less stable | [TI SZZA043](https://www.ti.com/lit/an/szza043/szza043.pdf) | Imprecise | Fixed |
+| 2026-12-28 | *Timing Constraints* | Setup: t_clk ≥ t_cq + t_logic + t_su + t_skew, with skew positive when the clock arrives later | The skew is subtracted. The page's own f_max formula has it right | [Wikipedia, Clock skew](https://en.wikipedia.org/wiki/Clock_skew) | Wrong | Fixed |
+| 2026-12-28 | *Timing Constraints* | For hold, the dangerous skew is a clock arriving earlier at the destination | Later. The formula is right, the description is reversed | [Wikipedia, Clock skew](https://en.wikipedia.org/wiki/Clock_skew) | Wrong | Fixed |
+| 2026-12-28 | *Timing Constraints* | A hold violation is not a metastability problem | It can be. *Metastability* and *Latches & Flip-Flops* say so | [Wikipedia, Metastability](https://en.wikipedia.org/wiki/Metastability_(electronics)) | Wrong | Fixed |
+| 2026-12-28 | *Timing Constraints* | 74HC gates take 1–10 ns, and are 3–4 times slower at 2 V | 9 ns typical and 18 maximum at 4.5 V. At 2 V it is five times slower | [TI SN74HC00](https://www.ti.com/lit/ds/symlink/sn74hc00.pdf) | Imprecise | Fixed |
+| 2026-12-28 | *Timing Constraints* | Slack is required minus arrival time | For setup. For hold it is arrival minus required | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Timing Constraints* | Hot is always the slow corner | On recent processes at low voltage, cold can be slower. Tools check both | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Common Bus Protocols* | At 50 MHz, a 10 cm trace is a significant fraction of a wavelength | About 3%. The edges are what make it a transmission line | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Common Bus Protocols* | The receiver deasserts CTS to pause the sender | It deasserts its RTS output, which is wired to the sender's CTS input | [Wikipedia, RS-232](https://en.wikipedia.org/wiki/RS-232) | Wrong | Fixed |
+| 2026-12-28 | *Common Bus Protocols* | Unexpected I2C NAKs come from address conflicts | In a conflict both devices answer, so it reads as ACK with bad data. NAK means nobody answered: wrong address, no power, or busy | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Common Bus Protocols* | I2C takes 112+ devices | 112 addresses at most with 7 bits, and capacitance usually limits it sooner | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *Parallel vs Serial Interfaces* | An unterminated 50 MHz bus works fine; terminate near 100 MHz | Edge rate and trace length decide, not the clock, as *High-Speed Effects* says | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Parallel vs Serial Interfaces* | USB reaches 20 Gbps, PCIe 64 GT/s, Ethernet 400 Gbps | 80 Gbps, 128 GT/s and 800 Gbps by now | Wikipedia: [USB](https://en.wikipedia.org/wiki/USB), [PCIe](https://en.wikipedia.org/wiki/PCI_Express), [Ethernet](https://en.wikipedia.org/wiki/Ethernet) | Imprecise | Fixed |
+| 2026-12-28 | *Parallel vs Serial Interfaces* | DDR5 has a 64-bit bus; PCIe at 32 GT/s needs error correction | A DDR5 module has two separate 32-bit channels. PCIe added error correction at 64 GT/s; below that it detects and resends | Wikipedia: [DDR5](https://en.wikipedia.org/wiki/DDR5_SDRAM), [PCIe](https://en.wikipedia.org/wiki/PCI_Express) | Imprecise | Fixed |
+| 2026-12-28 | *FPGAs* | An unused module still consumes LUTs | Logic whose outputs go nowhere is removed. An idle one that is connected does cost LUTs. *HDL Concepts* mentions the removal | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *FPGAs* | The MachXO3 is flash-based and radiation tolerant | It is an SRAM fabric that loads itself from on-chip memory | [MachXO3 datasheet](https://www.latticesemi.com/view_document?document_id=50121) | Wrong | Fixed |
+| 2026-12-28 | *FPGAs* | An FPGA is electrically equivalent to an ASIC; a Logic Element is also called a CLB; clocks use high-delay global routing | It is functionally equivalent. A CLB holds several logic elements. Clock networks are dedicated and low-skew | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *FPGAs* | Without encryption, anyone with JTAG can read the design | The easier way is to read the external flash. That is enough to clone it, though it does not give the HDL | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *HDL Concepts* | `initial` values have no hardware equivalent except in block RAM | Most FPGAs load initial values into flip-flops too, from the bitstream | Search summary only, pages not opened: AMD UG949, UG901 | Wrong | Fixed |
+| 2026-12-28 | *PLDs & CPLDs* | Vivado handles CPLDs | It does not. The old ISE tools do | [Wikipedia, Vivado](https://en.wikipedia.org/wiki/Vivado) | Wrong | Fixed |
+| 2026-12-28 | *PLDs & CPLDs* | Altera MAX has up to 2,210 macrocells | That is 2,210 logic elements, about 1,700 equivalent macrocells. 5 V tolerance needs a resistor and clamp diode | Search summary only, pages not opened: Altera MAX II datasheet | Wrong | Fixed |
+| 2026-12-28 | *PLDs & CPLDs* | CoolRunner-II is listed as a common family | AMD ended it. Last orders closed in June 2024 | Search summary only, pages not opened: AMD XCN23009 | Misleading | Fixed |
+| 2026-12-28 | *PLDs & CPLDs* | CPLDs work the moment the supply reaches its threshold | They need microseconds to milliseconds, as the page's own caveat says | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *PLDs & CPLDs* | The 5 ns worst-case delay is the actual delay | It is the maximum. Real parts are faster, which matters for hold | Reasoning | Imprecise | Fixed |
+| 2026-12-28 | *High-Speed Effects* | A scope probe adds 5–10 nH | That is a ground spring. The usual clip lead is 100–150 nH | *Ground Connection* | Wrong | Fixed |
+| 2026-12-28 | *High-Speed Effects* | The first corner of the spectrum is 1/(π × period) | 1/(π × pulse width), which is twice as high for a square wave | Calculated | Wrong | Fixed |
+| 2026-12-28 | *High-Speed Effects* | 10 inches of FR4 loses 3–5 dB at 1 GHz | About 2–3 dB. The 10 GHz figure is right | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *High-Speed Effects* | Coax loses least at about 77 Ω; 350 MHz is 19 inches on FR4 | 77 Ω is for air-filled coax, and nearer 50 for solid polyethylene. 17 inches | Calculated | Imprecise | Fixed |
+| 2026-12-28 | *Metastability* | At 1 GHz a two-stage synchronizer may fail in months, with under 1 ns to resolve | With the page's own numbers, 0.8 ns gives over 10^20 years. It takes about 0.3 ns to get down to months. Also on *Formula Reference* | Calculated | Wrong | Fixed |
+| 2026-12-28 | *Metastability* | Each extra nanosecond cuts the risk 10 to 1000 times | That fits older logic. With the page's own 10 ps, it is a factor of 10^43 | Calculated | Misleading | Fixed |
+| 2026-12-28 | *Metastability* | A mid-level input can make the next gate latch up | Latch-up comes from voltages beyond the rails. A mid-level input draws extra current | *Latch-up* in the glossary; Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Power Integrity* | Capacitors in parallel add up their mounting inductance | It divides. *Frequency-Dependent Behavior* says so | Reasoning | Wrong | Fixed |
+| 2026-12-28 | *Power Integrity* | A 100 nF capacitor can be mounted with 0.1 nH | The capacitor alone has several times that. 0.5 nH is already good and 2 nH is common | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Power Integrity* | A long ground lead makes rails look too clean | Usually it adds ringing that is not there | Reasoning | Misleading | Fixed |
+| 2026-12-28 | *Power Integrity* | Closely spaced planes give 50–100 pF per square inch | That is for 10–20 mil spacing. At 4 mil it is about 250 | Calculated | Imprecise | Fixed |
 
 ### Outside the Pilot Pages
 
@@ -952,6 +953,9 @@ Found while searching for repeats or settling a lead. Not counted in the pilot r
 | *Formula Reference* (Appendix) | Even harmonics warm, odd ones harsh. Same as on *Measurement & Perception* | Misleading | Fixed |
 | Glossary: *DNL*, *R-2R ladder*, *Even harmonics*, *Odd harmonics* | Same errors as on the Audio pages | Wrong | Fixed |
 | *Power Integrity* (Digital) | A 6-inch probe ground lead has about 10 nH. It is about 150 nH, as on *Ground Connection* | Wrong | Fixed |
+| *Formula Reference* | A synchronizer at 1 GHz may last only months. That takes about 0.3 ns to resolve, not the 1 ns period | Wrong | Fixed |
+| Glossary: *f_knee* | "The frequency below which" the spectrum is negligible. It is above | Wrong | Fixed |
+| Glossary: *LFSR* | Length 2^n − 1 without saying it takes the right feedback taps | Imprecise | Fixed |
 | Glossary: *APT* | Says NOAA satellites still send it. The last was shut down in August 2025 | Wrong | Fixed |
 | *Grounding and Shielding* (Retro) | Says to connect audio shields at the source end only. AES48 bonds both ends to the chassis; see *Balanced vs Unbalanced* | Misleading | Open: settle in the Retro & Legacy session |
 
@@ -1004,6 +1008,13 @@ Added by the Radio session:
 - **DDR4 and PCIe held to VSWR 1.3:1** (*Reflections, Standing Waves & VSWR*) — no source found.
 - **ADL5544 and QPA9419 figures** (*RF Amplifiers & Gain Blocks*) — the datasheets would not download.
 - **SMA power rating** (*RF Connectors & Transitions*) — sources disagree, from about 1 W to 100 W at microwave frequencies. The page now gives one and says to check.
+
+Added by the Digital session:
+
+- **LUT delay** (*FPGAs*, *Timing Constraints*) — one page says 0.3–1 ns, the other 10–100 ps for FPGA and ASIC logic together. A datasheet table would settle it; none could be opened.
+- **MTBF targets** (*Metastability*) — 100, 1000 and 10,000 years by industry, with no source. A target per device also means more in a large product run than for a single unit.
+- **Knee frequency** — pages use 0.32, 0.35 and 0.5 divided by the rise time. All are in use, but the notebook should say so once and link to it.
+- **One-sixth rule** (*High-Speed Effects*) — it applies one sixth to the wavelength at the knee. Many texts apply it to the length of the edge, which is about three times stricter. The result matches the rule on *Signal Integrity Basics*, so it was left.
 
 ## Starting a Session
 
