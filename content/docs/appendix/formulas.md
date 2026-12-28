@@ -2,10 +2,10 @@
 title: "Formula Reference"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 {{< katex >}}{{< /katex >}}
 
@@ -69,7 +69,7 @@ Norton current source equivalent. Thevenin and Norton representations are interc
 
 $$P_{max} = \frac{V_{th}^2}{4 R_{th}}$$
 
-Occurs when \(R_{load} = R_{th}\). Important in RF (50 ohm matching) and audio, but NOT the goal in power delivery where efficiency (\(R_{load} \gg R_{th}\)) matters more.
+Occurs when \(R_{load} = R_{th}\). Important in RF (50 ohm matching). Modern audio uses a low output impedance into a high input impedance instead, and it is NOT the goal in power delivery where efficiency (\(R_{load} \gg R_{th}\)) matters more.
 
 **Output impedance measurement**
 
@@ -327,7 +327,7 @@ Actual resolution achieved by an ADC accounting for noise and distortion. A 16-b
 
 $$SNR_{jitter} = -20 \log_{10}(2\pi f \cdot \Delta t_{rms})$$
 
-Where \(f\) = signal frequency, \(\Delta t_{rms}\) = RMS jitter. Jitter matters more at higher signal frequencies. A DC signal is unaffected. For 20 kHz audio at 16-bit quality (96 dB SNR), the clock needs less than 1 ns RMS jitter.
+Where \(f\) = signal frequency, \(\Delta t_{rms}\) = RMS jitter. Jitter matters more at higher signal frequencies. A DC signal is unaffected. For 20 kHz audio at 16-bit quality (96 dB SNR), the clock needs less than about 130 ps RMS jitter.
 
 **dBFS spectral level**
 
@@ -407,13 +407,13 @@ Where \(R_{rad}\) is radiation resistance and \(R_{loss}\) is ohmic loss. Half-w
 
 $$A_e = \frac{G \lambda^2}{4\pi}$$
 
-Where \(G\) = antenna gain (linear), \(\lambda\) = wavelength. Describes how much area the antenna captures from incoming radiation. Larger than physical size at low frequencies, which is why satellite dishes must be physically larger at lower frequencies for the same gain.
+Where \(G\) = antenna gain (linear), \(\lambda\) = wavelength. Describes how much area the antenna captures from incoming radiation. For the same gain, aperture grows with the square of the wavelength, which is why satellite dishes must be physically larger at lower frequencies.
 
 **Half-wave dipole length (with end-effect correction)**
 
-$$L = \frac{0.95 \times c}{2f} = \frac{142.5}{f_{MHz}} \text{ (meters, for each arm)}$$
+$$L = \frac{0.95 \times c}{2f} = \frac{142.5}{f_{MHz}} \text{ (meters, tip to tip)}$$
 
-The 0.95 factor accounts for charge accumulation at wire tips making the antenna electrically longer than its physical length. Thicker wires have stronger end effects and need to be shorter.
+This is the whole antenna: each arm is half of it, \(71.25 / f_{MHz}\) meters. The 0.95 factor accounts for charge accumulation at wire tips making the antenna electrically longer than its physical length. Thicker wires have stronger end effects and need to be shorter.
 
 **Characteristic impedance from velocity and capacitance**
 

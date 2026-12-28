@@ -2,10 +2,10 @@
 title: "DC Biasing"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # DC Biasing
@@ -68,7 +68,7 @@ MOSFET biasing follows the same principles but with different details:
 - **Self-bias with source resistor** — Similar to BJT voltage divider bias. V_GS = V_G - I_D x R_S. The source resistor provides negative feedback
 - **Gate bias from divider** — Works the same as BJT, but since gate current is negligible, the divider can have very high impedance (megaohms)
 
-The main challenge with MOSFET biasing is V_th variation. A MOSFET designed for V_GS = 2.5 V with V_th = 1.5 V has 1 V of overdrive. If V_th varies from 1.0 to 2.0 V across the production range, the overdrive ranges from 0.5 V to 1.5 V — a 3:1 variation in I_D. Feedback (source degeneration or current source biasing) is essential.
+The main challenge with MOSFET biasing is V_th variation. A MOSFET designed for V_GS = 2.5 V with V_th = 1.5 V has 1 V of overdrive. If V_th varies from 1.0 to 2.0 V across the production range, the overdrive ranges from 0.5 V to 1.5 V — a 3:1 variation in overdrive and about 9:1 in I_D, because the current goes with the square of the overdrive. Feedback (source degeneration or current source biasing) is essential.
 
 ## Choosing the Q-Point
 
@@ -76,8 +76,8 @@ The Q-point determines:
 
 - **Available signal swing** — Place the Q-point in the middle of the output voltage range for maximum symmetric swing. If V_CC = 12 V and V_CE(sat) = 0.3 V, centering V_CE at about 6 V gives ±5.7 V of swing
 - **Linearity** — The most linear operation is usually near the center of the active region. Moving toward saturation or cutoff increases distortion
-- **Power dissipation** — P_Q = V_CE x I_C. Higher bias current means better noise performance and larger g_m, but more heat
-- **Noise** — BJT noise is lowest at moderate collector currents (typically hundreds of microamps to a few milliamps). Too low or too high increases noise
+- **Power dissipation** — P_Q = V_CE x I_C. Higher bias current means larger g_m, but more heat
+- **Noise** — BJT noise is lowest at one particular collector current, and which one depends on the source resistance. For a β of 200 the best value is roughly 370 µA from a 1 kΩ source, 37 µA from 10 kΩ, and only 4 µA from 100 kΩ. Too low or too high increases noise
 
 ## Tips
 

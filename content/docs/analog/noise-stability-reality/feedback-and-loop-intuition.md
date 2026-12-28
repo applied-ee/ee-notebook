@@ -2,10 +2,10 @@
 title: "Feedback & Loop Intuition"
 weight: 15
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Feedback & Loop Intuition
@@ -35,7 +35,7 @@ Feedback trades raw performance for predictability:
 | Gain | High but unpredictable | Lower but set by resistor ratios |
 | Bandwidth | Narrow | Wider (gain-bandwidth tradeoff) |
 | Distortion | Higher | Reduced by the loop gain factor |
-| Output impedance | Higher | Reduced by the loop gain factor |
+| Output impedance | Device-dependent | Reduced by the loop gain factor when the feedback senses voltage, raised when it senses current (as in a current source) |
 | Input impedance | Device-dependent | Increased (series feedback) or decreased (shunt feedback) |
 | Sensitivity to component variation | High | Low (depends on feedback network, not the amplifier) |
 
@@ -112,6 +112,6 @@ Feedback isn't always obvious. Some circuits that use feedback without looking l
 ## In Practice
 
 - Closed-loop gain that deviates from the calculated value indicates insufficient loop gain at the operating frequency
-- Output that overshoots and rings on step inputs suggests inadequate phase margin — the ringing frequency indicates where phase margin is worst
+- Output that overshoots and rings on step inputs suggests inadequate phase margin — the ringing frequency is close to the loop's crossover frequency
 - Distortion that increases at higher frequencies may indicate loop gain dropping to where it no longer suppresses nonlinearity
 - Oscillation at a specific frequency suggests negative feedback has become positive feedback at that frequency

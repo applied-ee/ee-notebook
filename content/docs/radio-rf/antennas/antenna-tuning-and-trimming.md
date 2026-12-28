@@ -31,7 +31,9 @@ The relationship:
 
 The resonant frequency of a wire antenna is primarily determined by its physical length. For a half-wave dipole, the resonant length is approximately:
 
-L = (0.95 * c) / (2 * f) = 142.5 / f_MHz (in meters, for each arm)
+L = (0.95 * c) / (2 * f) = 142.5 / f_MHz (in meters, tip to tip)
+
+That is the whole antenna, so each arm is half of it: 71.25 / f_MHz meters.
 
 The 0.95 factor (sometimes 0.93-0.97 depending on wire diameter) accounts for the end effect — charge accumulation at the wire tips makes the antenna electrically longer than its physical length. Thicker wires have a stronger end effect and need to be shorter.
 

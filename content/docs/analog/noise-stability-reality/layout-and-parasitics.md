@@ -2,10 +2,10 @@
 title: "Layout & Parasitics"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Layout & Parasitics
@@ -20,7 +20,7 @@ This is where analog design gets humbling. The schematic is correct, the simulat
 
 Every PCB trace has resistance: R = rho x L / (W x t), where L is length, W is width, and t is copper thickness.
 
-**Rule of thumb:** 1 oz copper (35 um thick), 10 mil (0.25 mm) wide trace ≈ 1 ohm per inch.
+**Rule of thumb:** 1 oz copper (35 um thick), 10 mil (0.25 mm) wide trace ≈ 50 milliohms per inch (2 milliohms per mm).
 
 **When it matters:**
 - High-current paths (power supply traces, motor drives). A 200 milliohm trace carrying 5 A drops 1 V and dissipates 5 W
@@ -66,6 +66,9 @@ A solid ground plane under signal traces:
 - Creates a controlled impedance environment for high-speed signals
 
 **Splitting the ground plane** is a common but often misguided practice. The idea is to separate analog and digital grounds to prevent digital noise from contaminating analog circuits. But a split creates a gap that forces return currents to detour around it — increasing loop area and often making the problem worse.
+
+> [!WARNING]
+> **A safety isolation barrier is the exception.** Between mains and low-voltage circuits, no copper on any layer may cross the gap. See [Go & Return Paths]({{< relref "/docs/fundamentals/signaling-models/go-and-return-paths" >}}).
 
 **Better approach:** Use a solid, unbroken ground plane. Partition the layout so digital circuits are in one area and analog in another, with the ground plane continuous beneath both. Connect analog and digital grounds at a single point if required, or just keep the plane solid.
 

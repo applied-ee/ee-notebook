@@ -2,10 +2,10 @@
 title: "Noise Sources"
 weight: 10
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Noise Sources
@@ -45,7 +45,7 @@ Noise whose power density increases at lower frequencies. The power spectrum goe
 
 **Key properties:**
 - Dominates at low frequencies. At some corner frequency (f_c), flicker noise equals white noise. Below f_c, flicker noise dominates. Above f_c, white noise dominates
-- Present in all active devices (transistors, op-amps, resistors)
+- Present in all active devices (transistors, op-amps), and in resistors when DC flows through them
 - Worse in MOSFETs than BJTs (surface effects vs. bulk effects). BJTs typically have lower 1/f corner frequencies
 - Carbon composition resistors have more 1/f noise than metal film
 
@@ -103,7 +103,7 @@ A noiseless amplifier has NF = 0 dB. Real amplifiers add noise: NF = 1-5 dB for 
 
 - Limit bandwidth to only what's needed — narrower bandwidth directly reduces total integrated noise
 - Optimize the first stage for low noise since its noise dominates the overall system noise figure (Friis formula)
-- Use low-value resistors at high-impedance nodes where thermal noise is critical
+- Keep resistors in series with the signal small where thermal noise is critical. Bias and photodiode feedback resistors go the other way: a *larger* one is quieter, because its noise current falls as its value rises
 - For low-frequency precision circuits, consider chopper-stabilized amplifiers to overcome 1/f noise
 
 ## Caveats
@@ -111,7 +111,7 @@ A noiseless amplifier has NF = 0 dB. Real amplifiers add noise: NF = 1-5 dB for 
 - **Noise adds in quadrature** — Uncorrelated noise sources add as root-sum-of-squares, not linearly. Two equal noise sources together produce √2 × the individual noise, not 2×. The largest source dominates
 - **Bandwidth determines total noise** — A noisy circuit with a narrow bandwidth may have less total integrated noise than a quiet circuit with a wide bandwidth. Limiting bandwidth is the single most effective noise reduction technique
 - **The first stage dominates** — In a multistage amplifier, the first stage's noise gets amplified by all subsequent stages. Making the first stage low-noise is far more effective than making later stages low-noise (Friis formula)
-- **Noise measurements require averaging** — Noise is random. A single oscilloscope capture gives one realization. Averaging (or spectrum analysis) is needed to characterize noise accurately
+- **Noise measurements need many samples, not an averaged trace** — Noise is random, and a single oscilloscope capture gives one realization. Take the RMS over a long record, or average the *spectra*. The scope's averaging mode does the opposite: it removes the very noise being measured
 - **EMI is not noise** — Interference from external sources (switching supply harmonics, radio signals, digital crosstalk) is deterministic, not random. It can be eliminated by shielding, filtering, or fixing the source. True noise cannot be eliminated — only minimized
 
 ## In Practice

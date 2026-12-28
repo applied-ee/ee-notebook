@@ -2,10 +2,10 @@
 title: "Stability & Oscillation"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Stability & Oscillation
@@ -93,33 +93,33 @@ A resistor in series with the output, outside the feedback loop, isolates capaci
 
 **On the oscilloscope:**
 - Continuous sine-wave oscillation at a specific frequency — the circuit is oscillating at the frequency where the Barkhausen criteria are met
-- Ringing on step responses (damped sine wave) — insufficient phase margin but not oscillating. The ringing frequency indicates where the phase margin is worst
+- Ringing on step responses (damped sine wave) — insufficient phase margin but not oscillating. The ringing frequency is close to the loop's crossover frequency
 - High-frequency fuzz on the output — could be oscillation at a frequency above the scope's display resolution, or parasitic oscillation in a transistor stage
 
 **Quick checks:**
 - Touch the output node with a scope probe (adds ~10 pF capacitance). If the oscillation frequency changes, it's load-dependent — suggests capacitive loading is the issue
-- Squeeze the feedback resistor between two fingers (adds parasitic capacitance). If the oscillation changes, stray feedback is involved
-- Add a small cap (10-100 pF) across the feedback resistor. If oscillation stops, lead compensation is needed
+- In a low-voltage circuit only, squeeze the feedback resistor between two fingers (adds parasitic capacitance). Never do this in a mains-powered supply, a tube amplifier, or anything above about 30 V. If the oscillation changes, stray feedback is involved
+- Add a small cap (10-100 pF) across the feedback resistor. If oscillation stops, lead compensation is needed. Don't try this on a current-feedback amplifier: it needs its specified feedback resistance at high frequency, and a cap across it causes oscillation
 
 ## Tips
 
 - Add parasitic capacitances (a few pF at critical nodes) in simulation to verify stability under realistic conditions
 - Use a small series resistor (10-100 Ω) at the output to isolate capacitive loads from the feedback path
-- Add a small capacitor (10-100 pF) across the feedback resistor for lead compensation if oscillation persists
-- Test stability at unity gain — if stable there, higher gains will be stable too
+- Add a small capacitor (10-100 pF) across the feedback resistor for lead compensation if oscillation persists (voltage-feedback op-amps only)
+- Test stability at unity gain — if stable there, higher gains set by resistors will be stable too. Some fast op-amps are "decompensated": they are only stable above a minimum gain, so check the datasheet first
 - The interaction between blocks matters as much as the blocks themselves — an amplifier stage that works perfectly in isolation may oscillate when connected to a capacitive load, or lose bandwidth when driven from a high-impedance source
 
 ## Caveats
 
 - **Stability is a closed-loop property** — Stability cannot be assessed by looking at the open-loop behavior alone. The loop gain (open-loop gain × feedback fraction) must be analyzed versus frequency
 - **Simulation misses parasitics** — SPICE simulation with ideal models may show perfect stability. Add parasitic capacitances (a few pF at critical nodes) and re-simulate. If the circuit is marginal, the real board will oscillate
-- **Non-inverting is less stable than inverting** — At the same signal gain, a non-inverting amplifier has higher noise gain (and thus the same loop bandwidth as a lower-gain inverting configuration). Non-inverting configurations are more prone to instability with capacitive loads
-- **Unity-gain is the worst case** — For a feedback amplifier, unity gain (voltage follower) has the highest noise gain and the widest bandwidth. If the amplifier is stable at unity gain, it's stable at any higher gain. This is why op-amps are typically characterized for stability at unity gain
+- **Non-inverting is less stable than inverting** — At the same signal gain, a non-inverting amplifier has lower noise gain (G, against G + 1 for inverting), and so more loop gain and a higher crossover frequency. The difference is largest at a gain of 1 and fades at high gain. Non-inverting configurations are more prone to instability with capacitive loads
+- **Unity-gain is the worst case** — For a feedback amplifier, unity gain (voltage follower) has the lowest noise gain, and therefore the most loop gain and the widest bandwidth. If the amplifier is stable at unity gain, it's stable at any higher gain. This is why op-amps are typically characterized for stability at unity gain
 - **Intermittent oscillation** — A circuit that oscillates only sometimes (on power-up, at certain temperatures, with certain loads) has marginal stability. This is worse than continuous oscillation because it's harder to detect and debug
 
 ## In Practice
 
 - Continuous sine-wave oscillation at a specific frequency indicates the circuit is meeting the Barkhausen criteria at that frequency
-- Damped ringing on step responses indicates insufficient phase margin but not full oscillation — the ringing frequency shows where phase margin is worst
+- Damped ringing on step responses indicates insufficient phase margin but not full oscillation — the ringing frequency is close to the loop's crossover frequency
 - Oscillation that changes frequency when the output is probed suggests load capacitance sensitivity — add output series resistance
 - Oscillation that disappears when adding a small cap across the feedback resistor indicates lead compensation is needed

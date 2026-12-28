@@ -45,7 +45,7 @@ Digital circuits are the noisy neighbors:
 Power circuits handle high currents and generate magnetic fields:
 
 - **Switching regulators radiate.** The inductor in a buck converter has a time-varying magnetic field that couples into nearby circuits. Placement and orientation of the inductor matters.
-- **High-current loops radiate.** The switching current loop (input capacitor, switch, inductor, output capacitor) should be as small as possible to minimize radiated EMI.
+- **High-current loops radiate.** The loop with fast-changing current (input capacitor, switch, and diode in a buck; switch, diode, and output capacitor in a boost) should be as small as possible to minimize radiated EMI.
 - **Thermal dissipation needs space.** Power components get hot and need copper area or heatsinks for cooling. Cramming them into a corner creates hot spots.
 - **Input and output capacitor placement is critical.** Capacitors must be close to the regulator pins with short, wide traces. Long traces to capacitors add inductance that degrades regulator performance.
 

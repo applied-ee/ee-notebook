@@ -2,10 +2,10 @@
 title: "Single-Transistor Amplifiers"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Single-Transistor Amplifiers
@@ -86,7 +86,7 @@ Practical single-stage voltage gains: 10-50 with degeneration, 50-200 without. F
 ## Tips
 
 - Use emitter/source degeneration for stable, predictable gain — trading raw gain for resistor-ratio accuracy is almost always worthwhile
-- Size coupling capacitors for at least 10× lower cutoff frequency than needed to avoid phase shift and tilt in the passband
+- Size coupling capacitors for a cutoff at least 10× below the lowest signal frequency, which keeps phase shift under 6°. Square waves need much more: at 10× the flat top still droops by 27%, and it takes about 100× to get to 3%
 - For high-frequency stages, consider a cascode configuration to eliminate Miller effect bandwidth limitations
 - Match source impedance to input impedance requirements — a common emitter/source stage with a high-impedance source may need a buffer in front
 
@@ -100,6 +100,6 @@ Practical single-stage voltage gains: 10-50 with degeneration, 50-200 without. F
 ## In Practice
 
 - Output clipping on one half of the waveform indicates the bias point is too close to cutoff or saturation — adjust the DC operating point
-- Distortion that appears only at low signal levels suggests the stage is biased near cutoff — increase bias current
+- Distortion that grows with signal level on one half of the waveform suggests a stage biased near cutoff — increase bias current. Distortion that is worst at *low* levels points to crossover distortion in a push-pull stage instead
 - Oscillation that appears at high gain settings often traces to the Miller effect or parasitic feedback paths — reduce gain or add a cascode
 - Low-frequency tilt on square waves indicates undersized coupling capacitors — increase capacitance or verify the load impedance

@@ -10,6 +10,9 @@ Reasons come from the findings tables in notes/model-review.md.
 import difflib, os, re, subprocess, sys
 
 ALIAS = {
+    'RC & RL Filters': 'rc-and-rl-filters', 'Temperature & Drift': 'temperature-and-drift',
+    'Decoupling & Bypassing': 'decoupling-and-bypassing', 'Formula Reference': 'formulas',
+    'Antenna Tuning & Trimming': 'antenna-tuning-and-trimming', 'Clocking & Jitter': 'clocking-and-jitter',
     'Thévenin & Norton': 'thevenin-norton', 'Energy, Fields & Loads': 'energy-and-loads',
     "Kirchhoff's Laws": 'kirchhoffs-laws', 'Notation & Schematics': 'notation-schematics',
     'SI Units & Prefixes': 'si-units-prefixes', 'Watchdogs & Recovery': 'watchdogs-and-recovery',

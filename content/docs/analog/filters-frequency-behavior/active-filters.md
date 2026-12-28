@@ -2,10 +2,10 @@
 title: "Active Filters"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Active Filters
@@ -98,22 +98,22 @@ The transfer function mathematics determines the shape of the filter response. T
 Active filters use positive feedback (indirectly, through the filter's frequency-dependent network) to create resonance. This makes them potentially unstable:
 
 - **High-Q sections are the most sensitive** — A small component change can push Q toward infinity (oscillation) or collapse it (overdamped response). This is why Q > 10 active filters are difficult in practice
-- **Op-amp GBW matters** — The op-amp must have enough bandwidth that its gain is still high at the filter's cutoff frequency. A rule of thumb: GBW should be at least 10x the filter's highest cutoff frequency for Sallen-Key, and more for high-Q designs
+- **Op-amp GBW matters** — The op-amp must have enough bandwidth that its gain is still high at the filter's cutoff frequency. A rule of thumb: GBW should be at least 10x the filter's highest cutoff frequency for a unity-gain Butterworth Sallen-Key (cutoff about 2% low), and 100x or more for high-Q designs. At Q = 5, 10x leaves the gain at the design frequency 14 dB short
 - **Component matching** — For higher-order filters (cascaded second-order sections), the Q and frequency of each section must be accurate. Use 1% or better resistors and 5% or better capacitors. For critical applications, use 1% capacitors (C0G/NP0)
 
 ## Tips
 
-- Select an op-amp with GBW at least 10× the filter's highest cutoff frequency for Sallen-Key, more for high-Q designs
+- Select an op-amp with GBW at least 10× the filter's highest cutoff frequency for a Butterworth Sallen-Key, 100× or more for high-Q designs
 - Use C0G/NP0 capacitors for timing-critical filter sections to avoid voltage-dependent capacitance
 - Simulate the filter before building — component tolerances and op-amp limitations can shift the response significantly
 - For Q > 5, consider state-variable topology for lower component sensitivity
 
 ## Caveats
 
-- **Op-amp bandwidth limits the filter** — Above the op-amp's useful bandwidth, the filter response deviates from the design. The filter may even have gain peaks at frequencies where the op-amp's phase shift interacts with the feedback network
+- **Op-amp bandwidth limits the filter** — Above the op-amp's useful bandwidth, the filter response deviates from the design. A Sallen-Key low-pass stops attenuating: the op-amp's output impedance rises, and high frequencies pass straight through the feedback capacitor to the output. A small RC filter after the op-amp fixes that. The filter may even have gain peaks at frequencies where the op-amp's phase shift interacts with the feedback network
 - **Noise floor** — Active filters add noise from the op-amp. The noise appears at the output, potentially limiting dynamic range. Low-noise op-amps help, but the fundamental thermal noise of the filter resistors sets a floor
 - **Power supply rejection** — Supply noise can couple into the filter output, especially at frequencies near the filter's passband. Good decoupling is essential
-- **DC offset** — Op-amp offset voltage appears at the output, potentially amplified by the filter's DC gain. For band-pass and high-pass filters, this is naturally blocked. For low-pass filters, it passes through
+- **DC offset** — Op-amp offset voltage appears at the output, potentially amplified by the filter's DC gain. High-pass and band-pass filters block DC coming from the stage before, but the op-amp still adds its own offset at the output. Low-pass filters pass both
 - **Capacitor selection matters** — C0G/NP0 capacitors are preferred for active filters because their capacitance doesn't change with voltage, temperature, or time. X7R introduces nonlinearity (voltage-dependent capacitance means signal-dependent filter characteristics — a subtle form of distortion)
 
 ## In Practice

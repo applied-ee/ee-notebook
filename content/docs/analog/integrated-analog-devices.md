@@ -2,10 +2,10 @@
 title: "Integrated Analog Devices"
 weight: 15
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Integrated Analog Devices
@@ -44,7 +44,7 @@ The building blocks inside an analog IC are the same devices covered in [Semicon
 
 IC resistors have poor absolute accuracy — process variations can shift values by 20% or more. But two resistors of the same type, same geometry, placed side by side, will **ratio** to within a fraction of a percent. The same applies to transistor pairs.
 
-This is why integrated circuits are designed around **ratios and differences**, not absolute values. A bandgap reference doesn't depend on any single V_BE being exactly 0.6 V — it depends on the *difference* in V_BE between two transistors running at different current densities. A current mirror doesn't depend on beta being 200 — it depends on two transistors having the *same* beta.
+This is why integrated circuits are designed around **ratios and differences**, not absolute values. A bandgap reference doesn't depend on any single V_BE being exactly 0.6 V — it depends on the *difference* in V_BE between two transistors running at different current densities. A current mirror doesn't depend on the exact V_BE — it depends on two transistors having the *same* V_BE at the same current. (It does need beta to be high: base current makes a simple mirror 1% off at a beta of 200, and 4% off at 50.)
 
 If analog IC schematics look different from textbook discrete circuits, this is the reason. The design style is fundamentally ratio-metric.
 
@@ -142,5 +142,5 @@ When evaluating an application-specific analog IC, the critical question is: **w
 
 - An analog IC that works on the bench but fails in the field may have thermal or supply noise issues not present in the lab environment
 - An op-amp or regulator that oscillates after a "drop-in" replacement likely has different compensation or ESR requirements than the original
-- An IC that runs hot even at light load suggests internal bias networks are damaged or the part is counterfeit
+- An IC that runs hot even at light load is often oscillating, latched up, connected backwards, or driving a shorted output. Check those first, then suspect internal damage or a counterfeit
 - Partial failures (correct function in some modes but not others) indicate damage to specific internal blocks — correlate symptoms with the internal block diagram

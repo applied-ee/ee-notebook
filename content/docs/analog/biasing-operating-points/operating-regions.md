@@ -2,10 +2,10 @@
 title: "Operating Regions"
 weight: 20
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Operating Regions
@@ -30,7 +30,7 @@ The transistor is fully on — acting as a closed switch. Both junctions are for
 
 **Behavior:** V_CE drops to a low, nearly fixed value (0.1-0.3 V). The transistor has low impedance between collector and emitter. Gain is lost. The base is "overdriven" — more base current flows than needed.
 
-**Entering saturation accidentally** is a common amplifier failure mode: the output signal drives the collector voltage down until the transistor saturates, causing flat-topped (clipped) output waveforms.
+**Entering saturation accidentally** is a common amplifier failure mode: the output signal drives the collector voltage down until the transistor saturates, which flattens the **bottom** of the output waveform (for an NPN common-emitter stage).
 
 ### Cutoff
 
@@ -38,7 +38,7 @@ The transistor is fully off. Both junctions are reverse biased (or V_BE is below
 
 **Behavior:** No collector current flows (except nanoamps of leakage). The transistor is an open circuit between collector and emitter.
 
-**Entering cutoff accidentally** clips the other half of the waveform — the output goes to VCC (or the collector supply voltage) and stays there.
+**Entering cutoff accidentally** clips the other half of the waveform, the **top** — the output goes to VCC (or the collector supply voltage) and stays there.
 
 ## MOSFET Regions Revisited
 
@@ -64,13 +64,13 @@ This is the amplification region. The MOSFET is a voltage-controlled current sou
 
 ### Clipping
 
-The most visible consequence. When an amplifier stage's output is driven to the supply rail (BJT enters saturation) or to ground (BJT enters cutoff), the output waveform is clipped flat. On an oscilloscope, this looks like the top, bottom, or both of the waveform are sliced off.
+The most visible consequence. When a common-emitter stage's output is driven up to the supply rail (BJT enters cutoff) or down toward the emitter (BJT enters saturation), the output waveform is clipped flat. On an oscilloscope, this looks like the top, bottom, or both of the waveform are sliced off.
 
 **Asymmetric clipping** means the Q-point isn't centered — the signal has more room to swing in one direction than the other. This is a biasing problem.
 
 ### Distortion Without Obvious Clipping
 
-Even before hard clipping, the device's nonlinearity increases near the region boundaries. The gain isn't constant across the signal swing — it's higher in the middle and lower near the extremes. This creates harmonic distortion (new frequency components that weren't in the input).
+Even before hard clipping, the device's nonlinearity increases near the region boundaries. The gain isn't constant across the signal swing. In a BJT stage without emitter degeneration it follows the collector current: lowest near cutoff and rising toward saturation, where it suddenly collapses. This creates harmonic distortion (new frequency components that weren't in the input).
 
 ### Crossover Distortion
 
@@ -100,12 +100,12 @@ At the bench:
 
 - **Region boundaries are not sharp** — The transition from active to saturation is gradual. Gain starts to drop and distortion increases before the transistor is fully saturated
 - **Temperature shifts region boundaries** — V_BE decreases about 2 mV/°C, V_th decreases about 2-5 mV/°C. A circuit at the edge of a region at room temperature may cross into the wrong region at elevated temperature
-- **Load changes move the operating point** — A heavier load draws more current, which can push a transistor into saturation. A circuit that works with one load may clip with a heavier one
+- **Load changes move the operating point** — In an amplifier, a heavier load reduces the available swing, so a circuit that works with one load may clip with a heavier one. In a switch, a heavier load can demand more current than the base drive supports. That pulls the transistor *out* of saturation, V_CE rises, and it can overheat quickly
 - **Transient excursions** — The bias point might be correct on average, but signal peaks can momentarily push the device out of the active region. The DC multimeter shows everything is fine, but the oscilloscope reveals clipping
 
 ## In Practice
 
-- Flat-topped output waveforms indicate the device is entering saturation — increase V_CE headroom or reduce gain
-- Flat-bottomed output waveforms indicate the device is entering cutoff — adjust bias toward higher current
+- In an NPN common-emitter stage, a flat bottom at the output indicates saturation — increase V_CE headroom or reduce gain
+- A flat top at the output indicates cutoff — adjust bias toward higher current. (For a PNP stage the two are swapped)
 - Asymmetric clipping means the Q-point isn't centered — measure DC voltages and adjust the bias network
 - A notch in the output waveform near zero crossing suggests crossover distortion in a push-pull stage — increase quiescent current

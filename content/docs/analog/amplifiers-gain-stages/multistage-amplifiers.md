@@ -2,10 +2,10 @@
 title: "Multistage Amplifiers"
 weight: 30
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Multistage Amplifiers
@@ -52,7 +52,7 @@ When the output of one stage connects to the input of the next, the second stage
 
 A_loaded = A_v x (Z_load / (Z_out + Z_load))
 
-If the next stage's input impedance is comparable to the first stage's output impedance, significant gain is lost. This is why impedance matching between stages matters.
+If the next stage's input impedance is comparable to the first stage's output impedance, significant gain is lost. This is why stages are usually *bridged*, not matched: a low output impedance drives a much higher input impedance. (Matching the two impedances belongs to RF, where power transfer and reflections matter.)
 
 **Solutions:**
 - Use an emitter follower (source follower) as a buffer between stages

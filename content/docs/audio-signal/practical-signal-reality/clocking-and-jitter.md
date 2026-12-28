@@ -20,15 +20,15 @@ When an ADC samples a signal, the exact moment of sampling varies from the ideal
 
 | Signal Frequency | 100 ps jitter | 1 ns jitter | 10 ns jitter |
 |-----------------|---------------|-------------|--------------|
-| 1 kHz | 116 dB | 96 dB | 76 dB |
-| 10 kHz | 96 dB | 76 dB | 56 dB |
-| 20 kHz | 90 dB | 70 dB | 50 dB |
-| 100 kHz | 76 dB | 56 dB | 36 dB |
-| 1 MHz | 56 dB | 36 dB | 16 dB |
+| 1 kHz | 124 dB | 104 dB | 84 dB |
+| 10 kHz | 104 dB | 84 dB | 64 dB |
+| 20 kHz | 98 dB | 78 dB | 58 dB |
+| 100 kHz | 84 dB | 64 dB | 44 dB |
+| 1 MHz | 64 dB | 44 dB | 24 dB |
 
 **Key insight:** Jitter matters more at higher signal frequencies. A DC signal is unaffected by jitter (dV/dt = 0). A high-frequency signal changes rapidly, so even small timing errors produce large amplitude errors. This is why audio systems can tolerate more jitter than wideband instrumentation systems.
 
-**Jitter budget for audio:** At 20 kHz with 16-bit quality (96 dB SNR), the clock needs < 1 ns RMS jitter. For 24-bit quality (144 dB), the clock needs < 4 ps — which is why 24-bit audio performance is so hard to achieve at the system level.
+**Jitter budget for audio:** At 20 kHz with 16-bit quality (96 dB SNR), the clock needs < 130 ps RMS jitter. For 24-bit quality (144 dB), the clock needs < 0.5 ps — which is why 24-bit audio performance is so hard to achieve at the system level.
 
 ## Clock Sources for Converters
 

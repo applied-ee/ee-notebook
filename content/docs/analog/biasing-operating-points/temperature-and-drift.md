@@ -2,10 +2,10 @@
 title: "Temperature & Drift"
 weight: 30
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Temperature & Drift
@@ -24,7 +24,7 @@ Why yesterday's circuit behaves differently today. Every component in an analog 
 **MOSFETs:**
 - V_th: -2 to -5 mV/C. Threshold voltage decreases with temperature
 - Mobility: decreases with temperature. This partially compensates the V_th shift — at some bias current, the effects cancel (zero temperature coefficient point, ZTC)
-- R_DS(on): increases with temperature (positive tempco). This is actually useful — it provides natural current sharing between paralleled MOSFETs
+- R_DS(on): increases with temperature (positive tempco). This is actually useful — it helps paralleled MOSFETs share current when they are fully on. In linear use the opposite happens: V_th falls as a device heats up, so the hottest one takes more current and can run away. See [MOSFETs]({{< relref "/docs/fundamentals/semiconductors/mosfets" >}})
 
 ### Passive Components
 
