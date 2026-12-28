@@ -1387,6 +1387,13 @@ Found while searching for repeats or settling a lead. Not counted in the pilot r
 | Glossary: *Acid trap* | Says trapped etchant under-etches the copper. It over-etches, as on *Manufacturability Basics* | Wrong | Fixed |
 | Glossary: *Hot chassis*, *Death cap* | Describe a hot chassis as separated from the mains by a capacitor. In a transformerless set the chassis is connected directly; the death cap belongs to transformer sets ([Wikipedia, All American Five](https://en.wikipedia.org/wiki/All_American_Five)) | Unsafe | Fixed |
 | Glossary: *DTE* | Pins 3 and 2 are right for DB-9 only. On DB-25 they are swapped | Misleading | Fixed |
+| *Antenna Tuning Experiments* | Three tables of invented results shown as real: "Experimental data", "Actual (First Build)", and a commercial antenna comparison. Confirmed on 2026-12-28 that nothing in the notebook has been measured yet. The height table is now calculated, and the other two are labeled as examples | Wrong | Logged |
+| *Enclosure Effects on RF Systems* | Invented before and after figures shown as measurements, and advice "based on accumulated experience" | Misleading | Logged |
+| *RF Mistakes & Postmortems* | Six invented failures, with measured values, introduced as "not hypothetical scenarios" | Wrong | Logged |
+| *Lessons for Real Builds* | Says that every rule comes "from real builds and real frustrations". Title changed from *Lessons Learned from Real Builds* | Misleading | Logged |
+| *Practical RF Projects & Case Studies*, *SDR-Based Experiments* | Describe their pages as "actual RF builds", "real before-and-after data", and "discovered through experiments" | Misleading | Logged |
+| *Ground Planes & Counterpoise*, *Power-Up & Reset*, *Cortex-M Interrupts and the NVIC* | First-person claims of measurements that were not made: a USB cable shifting an antenna, supply ramps and startup times, and interrupt jitter | Misleading | Logged |
+| *Formula Reference* | Inline math showed as raw text in 71 places, and one display formula was broken. Hugo removed the backslashes before KaTeX ran. Fixed for the whole site in `hugo.toml`, which also restores percent signs in formulas on four audio pages | Wrong | Logged |
 
 ### Open
 
