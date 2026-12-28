@@ -2,10 +2,10 @@
 title: "Thévenin & Norton Equivalents"
 weight: 40
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Safety content, checked by reasoning only: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Thévenin & Norton Equivalents
@@ -31,9 +31,12 @@ The load sees V_th in series with R_th. That's it.
 
 Method 1 (Source deactivation): Turn off all independent sources. Replace voltage sources with short circuits, current sources with open circuits. Calculate the equivalent resistance seen from the terminals.
 
-Method 2 (Short-circuit current): Find the short-circuit current I_sc at the terminals (wire the terminals together and calculate the current). Then R_th = V_th / I_sc.
+Method 2 (Short-circuit current): Find the short-circuit current I_sc at the terminals, on paper: draw a wire across them and calculate the current. Then R_th = V_th / I_sc.
 
-Method 3 (Test source): Apply a test voltage V_test at the terminals and calculate the resulting current I_test. Then R_th = V_test / I_test. (This is the standard approach when dependent sources are present, since they can't just be "turned off.")
+> [!WARNING]
+> **Don't do this to a real battery or power source.** A shorted battery can deliver hundreds of amps, and burn, vent, or catch fire. On the bench, use a known load and two voltage readings instead, as under *Output Impedance Measurement* below.
+
+Method 3 (Test source): Turn off all independent sources, as in Method 1. Apply a test voltage V_test at the terminals and calculate the resulting current I_test. Then R_th = V_test / I_test. (This is the standard approach when dependent sources are present, since they can't just be "turned off.")
 
 ## Norton Equivalent
 
@@ -65,7 +68,7 @@ Once the Thévenin equivalent is known:
 
 Maximum power to the load occurs when R_load = R_th. The load gets V_th / 2 volts and power = V_th² / (4 × R_th).
 
-This is important in RF (50 Ω matching) and audio (impedance matching). It's generally NOT the goal in power delivery, where maximum efficiency (R_load >> R_th) is preferred over maximum power transfer.
+This is important in RF (50 Ω matching) and for tube amplifier output transformers. Modern audio works the other way: a low-impedance output drives a much higher input impedance, so nearly all the voltage arrives. It's also generally NOT the goal in power delivery, where maximum efficiency (R_load >> R_th) is preferred over maximum power transfer.
 
 ### Output Impedance Measurement
 

@@ -2,10 +2,10 @@
 title: "Node & Loop Analysis"
 weight: 30
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Checked by reasoning only."
+  date: "2026-12-28"
 ---
 
 # Node & Loop Analysis
@@ -82,13 +82,13 @@ In practice, node analysis is more commonly used because voltages are what's usu
 ## Caveats
 
 - Reference direction consistency — The most common source of errors. Pick a convention and stick with it through the entire analysis. If I is defined as flowing left to right, the voltage drop across R is IR with the + on the left
-- Dependent sources — Transistor models and op-amp models include dependent sources (voltage or current controlled by another voltage or current). These add equations but don't add unknowns. Include their controlling variable in the equations
+- Dependent sources — Transistor models and op-amp models include dependent sources (voltage or current controlled by another voltage or current). Each one adds an unknown (its controlling variable) and one equation tying that variable to the node voltages or mesh currents, so the system stays solvable
 - Non-planar circuits — Mesh analysis only works directly for planar circuits (circuits that can be drawn without crossing wires). Non-planar circuits need node analysis or generalized loop analysis
 - Overcounting or undercounting equations — For node analysis: (N-1) equations are needed for N nodes. For mesh analysis: M equations are needed for M independent meshes. Getting the count wrong means an unsolvable or redundant system
 
 ## In Practice
 
 - Calculated node voltages that don't match measured values indicate a modeling error, component fault, or measurement issue
-- A node voltage of exactly 0 V where a non-zero value is expected suggests a short to ground
-- A node voltage equal to the supply where it shouldn't be suggests an open circuit in the path to ground
+- A node voltage of exactly 0 V where a non-zero value is expected suggests a short to ground, or an open circuit between the node and the supply
+- A node voltage equal to the supply where it shouldn't be suggests an open circuit in the path to ground, or a short to the supply. In both cases, a resistance check with the power off tells the two causes apart
 - Sanity-checking results against bench measurements validates the analysis and catches errors in both
