@@ -239,7 +239,7 @@ Run on 2026-12-28. The two pages checked in the pilot are not repeated. 16 of th
 | Section index | 1 | 0 | 0 | 0 | 0 | 0.0 |
 | **Total** | **45** | **2** | **41** | **21** | **20** | **1.9** |
 
-Run on 2026-12-28. The two pages checked in the pilot are not repeated. 30 of the 45 pages had at least one finding.
+Run on 2026-12-28. The two pages checked in the pilot are not repeated. 31 of the 45 pages had at least one finding.
 
 ### Before and After
 
@@ -982,7 +982,7 @@ The order table asks for the 2 appendix files with Fundamentals. That session mi
 | 2026-12-28 | *Faults & Exceptions* | In lockup the CPU holds the reset line active | It stops executing until a reset, an NMI or a debugger halt. A watchdog also ends it | [Arm Cortex-M4 user guide](https://documentation-service.arm.com/static/5f2ac76d60a93e65927bbdc5) | Wrong | Fixed |
 | 2026-12-28 | *Faults & Exceptions* | A DMA access to a bad address triggers a BusFault | The DMA controller sets its own error flag. The CPU takes no fault. The glossary has it too | Reasoning | Wrong | Fixed |
 | 2026-12-28 | *Faults & Exceptions* | Without the MPU configured, MemManage never fires | Running code from an execute-never region fires it, with or without an MPU | [Arm Cortex-M4 user guide](https://documentation-service.arm.com/static/5f2ac76d60a93e65927bbdc5) | Wrong | Fixed |
-| 2026-12-28 | *Faults & Exceptions* | A peripheral with its clock off gives a bus error on most MCUs. Also on *Memory Map* and *Clocks, Reset & Power Modes* | It depends on the vendor. On STM32, reads give zero and writes are ignored, as *Startup & Initialization* says | [ST RM0008](https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf) | Misleading | Fixed |
+| 2026-12-28 | *Faults & Exceptions*, *Memory Map*, *Clocks, Reset & Power Modes* | A peripheral with its clock off gives a bus error on most MCUs | It depends on the vendor. On STM32, reads give zero and writes are ignored, as *Startup & Initialization* says | [ST RM0008](https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf) | Misleading | Fixed |
 | 2026-12-28 | *Faults & Exceptions* | Writes to flash fault | Not everywhere. The STM32F4 sets an error flag in the flash controller | [ST RM0090](https://www.st.com/resource/en/reference_manual/dm00031020.pdf) | Misleading | Fixed |
 | 2026-12-28 | *Faults & Exceptions* | M3 and above allow unaligned access; M7 has 16 MPU regions; DISDEFWRT makes faults precise | LDM, STM, LDRD and STRD always fault. M7 has 8 or 16. The bit is called DISDEFWBUF, and this is the M3 and M4 manual | [Arm Cortex-M4 user guide](https://documentation-service.arm.com/static/5f2ac76d60a93e65927bbdc5); [Wikipedia, ARM Cortex-M](https://en.wikipedia.org/wiki/ARM_Cortex-M) | Imprecise | Fixed |
 | 2026-12-28 | *Power-Up & Reset* | The delay after power-on reset is a few to tens of microseconds | 0.5–3 ms on the STM32F4 and 1–4.5 ms on the F1 | [STM32F407 datasheet](https://www.st.com/resource/en/datasheet/stm32f407vg.pdf) | Wrong | Fixed |
