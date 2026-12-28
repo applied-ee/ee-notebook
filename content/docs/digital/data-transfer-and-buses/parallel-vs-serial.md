@@ -2,10 +2,10 @@
 title: "Parallel vs Serial Interfaces"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Parallel vs Serial Interfaces
@@ -56,16 +56,16 @@ A serial interface transmits data one bit (or a small number of bits) at a time 
 
 **Classic examples:**
 - SPI, I2C, UART — Low-speed serial (kbps to low Mbps)
-- USB — Up to 20 Gbps (USB 3.2 Gen 2x2)
-- PCIe — Up to 64 GT/s per lane (PCIe 6.0), with multiple lanes in parallel
-- Ethernet — 100 Mbps to 400 Gbps
+- USB — Up to 20 Gbps (USB 3.2 Gen 2x2), and 80 Gbps with USB4 version 2
+- PCIe — Up to 64 GT/s per lane (PCIe 6.0) or 128 GT/s (PCIe 7.0), with multiple lanes in parallel
+- Ethernet — 100 Mbps to 800 Gbps
 - HDMI / DisplayPort — Multi-gigabit video serial
 
 ## Where Parallel Still Makes Sense
 
 Despite serial dominance, parallel interfaces persist where their advantages outweigh the costs:
 
-**Memory interfaces (DDR):** DDR4 and DDR5 use 64-bit parallel data buses because the latency of serializing/deserializing memory data would be unacceptable. The skew problem is managed with per-byte clock strobes (DQS) that travel alongside each group of 8 data bits, plus extensive calibration and timing training at boot.
+**Memory interfaces (DDR):** DDR4 and DDR5 modules have 64 parallel data lines (split into two independent 32-bit channels on DDR5) because the latency of serializing/deserializing memory data would be unacceptable. The skew problem is managed with per-byte clock strobes (DQS) that travel alongside each group of 8 data bits, plus extensive calibration and timing training at boot.
 
 **On-chip buses:** Inside an ASIC or FPGA, the wires are short and controlled, so skew is manageable. Internal buses are typically 32, 64, 128, or even 512 bits wide for maximum throughput per clock cycle.
 
@@ -82,19 +82,19 @@ Similarly, DDR uses a parallel data bus but with source-synchronous clocking (ea
 - Choose serial for board-level interconnects where pin count and routing complexity matter
 - Use parallel only where latency is critical and traces can be tightly controlled (memory interfaces, on-chip buses)
 - Consider hybrid approaches (multiple serial lanes) for high throughput with manageable routing
-- Design parallel buses with termination when clock speeds approach 100 MHz
+- Plan termination from edge rate and trace length, not clock speed — it is needed once the round trip along the trace is longer than the rise time
 
 ## Caveats
 
 - **"Parallel is faster" is outdated** — At board level, serial interfaces achieve higher aggregate data rates than practical parallel interfaces because they avoid the skew, crosstalk, and pin count walls. The crossover happened in the early 2000s for most applications
 - **Serial adds latency** — Serialization and deserialization take time. For a 10-byte transfer, a parallel bus delivers the data in 10 clock cycles. A serial link needs 80 bit-times plus framing overhead plus SerDes pipeline latency. For latency-critical applications (like memory), this overhead is significant
-- **Not all serial protocols are equal** — SPI at 10 MHz and PCIe at 32 GT/s are both "serial" but have completely different design challenges. SPI is a simple shift register; PCIe requires equalization, clock recovery, error correction, and protocol negotiation
-- **Parallel buses need termination at speed** — A 50 MHz parallel bus with unterminated traces works fine. At 200 MHz, those same traces need proper termination to prevent reflections. The transition from "just wires" to "transmission lines" sneaks up as clock speeds increase
+- **Not all serial protocols are equal** — SPI at 10 MHz and PCIe at 32 GT/s are both "serial" but have completely different design challenges. SPI is a simple shift register; PCIe requires equalization, clock recovery, error detection with automatic resending (and error correction from 64 GT/s up), and protocol negotiation
+- **Parallel buses need termination at speed** — A slow bus often survives ringing, because the reflections die out before the data is sampled. At a higher clock rate, those same traces need proper termination. The ringing itself depends on edge rate and trace length, so a clock or strobe line can be double-triggered by it at any speed
 - **Mixed parallel/serial systems need buffering** — When a fast serial port feeds a slow parallel bus (or vice versa), FIFOs or elastic buffers are needed to absorb the rate difference and crossing latency
 
 ## In Practice
 
 - Parallel bus errors that appear only at higher clock speeds indicate timing skew between signals — check length matching
 - Serial communication that corrupts data intermittently may have signal integrity issues — examine the eye diagram
-- A parallel bus that works at 50 MHz but fails at 100 MHz likely needs termination
+- A parallel bus that works at 50 MHz but fails at 100 MHz likely needs termination, or has too much skew
 - Data corruption at the boundary between serial and parallel domains suggests buffer underflow or overflow — verify FIFO sizing
