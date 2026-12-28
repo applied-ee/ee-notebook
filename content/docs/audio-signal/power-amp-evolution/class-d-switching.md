@@ -2,10 +2,10 @@
 title: "Class D Switching"
 weight: 70
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Open: self-oscillating sigma-delta."
+  date: "2026-12-28"
 ---
 {{< katex >}}{{< /katex >}}
 
@@ -21,9 +21,9 @@ A PWM (pulse-width modulation) Class D amplifier works in three stages:
 
 The audio input is compared against a high-frequency triangle or sawtooth wave (typically 300kHz-1MHz). When the audio signal is higher than the triangle, the output is high; when it's lower, the output is low. The result is a rectangular wave whose pulse widths encode the audio signal.
 
-- Audio near maximum → wide pulses (long on-time)
-- Audio near zero → narrow pulses (short on-time)
-- Audio at midpoint → 50% duty cycle
+- Audio near its positive peak → wide pulses (long on-time)
+- Audio at zero → 50% duty cycle
+- Audio near its negative peak → narrow pulses (short on-time)
 
 This is analog PWM modulation. The audio information is in the duty cycle variations.
 

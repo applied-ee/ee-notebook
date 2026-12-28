@@ -2,10 +2,10 @@
 title: "Class B Push-Pull"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 {{< katex >}}{{< /katex >}}
 
@@ -25,7 +25,7 @@ At zero crossing — when the signal passes through zero volts — neither trans
 
 $$\eta_{max} = \frac{\pi}{4} \approx 78.5\%$$
 
-Compare this to 25% for Class A with resistive load. The improvement is dramatic because transistors that aren't conducting aren't dissipating power. At idle, with no signal, the amplifier draws essentially zero current. Power dissipation scales with signal level rather than being constant.
+Compare this to 25% for Class A with resistive load. The improvement is dramatic because transistors that aren't conducting aren't dissipating power. At idle, with no signal, the amplifier draws essentially zero current. Dissipation depends on signal level rather than being constant, but it doesn't peak at full power. The worst case for a sine wave is at about 40% of maximum output, where the pair dissipates about 0.4 times the maximum output power. That is the figure to size the heatsink for.
 
 **Idle dissipation.** In Class A, the transistor burns maximum power at idle. In Class B, idle power is near zero. This means smaller heatsinks, smaller power supplies, and less thermal stress on components during quiet passages.
 
@@ -47,7 +47,7 @@ For an amplifier intended to reproduce audio faithfully, crossover distortion is
 
 ## Why Not Just Add More Gain?
 
-A common first instinct: wrap the output stage in a feedback loop with enough gain to linearize it. And feedback does help — but it can't fully eliminate the crossover artifact. The dead zone is a discontinuity, and no amount of linear feedback perfectly corrects a discontinuity. The loop gain would need to be infinite at the crossover point, which isn't achievable.
+A common first instinct: wrap the output stage in a feedback loop with enough gain to linearize it. And feedback does help — but it can't fully eliminate the crossover artifact. Inside the dead zone the output stage has almost no gain, so the loop gain collapses exactly where it's needed. The driver has to jump across more than a volt to reach the other transistor, and it can't do that instantly.
 
 Feedback reduces crossover distortion but doesn't eliminate it. Something more is needed.
 

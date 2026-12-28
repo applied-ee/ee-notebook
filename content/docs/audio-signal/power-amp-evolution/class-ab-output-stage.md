@@ -2,10 +2,10 @@
 title: "Class AB Output Stage"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Class AB Output Stage
@@ -21,7 +21,7 @@ Common bias methods:
 - **Diode bias:** Two silicon diodes in series between the bases, thermally coupled to the output transistors. Each diode drops ~0.65V, providing ~1.3V of bias spread.
 - **V_BE multiplier (rubber diode):** A transistor with a resistive voltage divider between collector and emitter, configured to produce an adjustable voltage drop. More flexible than diodes — the bias voltage can be trimmed precisely.
 
-The quiescent current through the output devices is typically 10-50mA — enough to keep both transistors in their active region through the crossover point, but far less than the full signal current.
+The quiescent current depends on the stage. For emitter followers, a common target is about 26 mV across each emitter resistor, which means roughly 55 mA with 0.47 Ω, 118 mA with 0.22 Ω, and 260 mA with 0.1 Ω. Many designs run cooler than that, at 10-50 mA, and accept more crossover distortion. Either way it is enough to keep both transistors in their active region through the crossover point, but far less than the full signal current.
 
 ## What It Solves
 
@@ -29,9 +29,9 @@ The quiescent current through the output devices is typically 10-50mA — enough
 
 It is not gone. The stage's gain still changes slightly as one transistor hands over to the other, and no practical bias setting removes that completely. Global feedback reduces what remains, though less effectively at high frequencies, where there is less loop gain. [Class AB](https://applied-ee.github.io/audio-power-amplifiers/docs/architectures/class-ab/) in *Audio Power Amplifiers* puts numbers on it.
 
-**Efficiency stays high.** The quiescent current is small — milliamps, not amps. At full power, the efficiency is nearly identical to Class B (approaching 78.5% theoretical). At idle, power dissipation is modest: P_idle = V_CC × I_Q, where I_Q is the small bias current.
+**Efficiency stays high.** The quiescent current is small — milliamps, not amps. With ideal devices, full-power efficiency would be nearly identical to Class B (78.5%). At idle, power dissipation is modest: I_Q times the total supply voltage. With split rails that is P_idle = 2 × V_CC × I_Q, because the current flows from +V_CC through both transistors to −V_CC.
 
-In practice, Class AB amplifiers achieve 50-65% efficiency at full power, which is a massive improvement over Class A.
+In practice, voltage lost in the output devices, emitter resistors, and sagging supply brings full-power efficiency down to 50-65%, which is a massive improvement over Class A.
 
 ## The New Problems
 

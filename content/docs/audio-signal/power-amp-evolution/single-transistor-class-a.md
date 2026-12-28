@@ -2,10 +2,10 @@
 title: "Single-Transistor Class A"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 {{< katex >}}{{< /katex >}}
 
@@ -35,7 +35,7 @@ The transistor is always on, always conducting the quiescent current I_Q. At idl
 
 $$P_{idle} = V_{CC} \times I_Q$$
 
-That's pure waste. The transistor is dissipating energy as heat, doing no useful work. And it gets worse: the maximum theoretical efficiency of a Class A stage with a resistive load is only about **25%**. With an inductive (transformer-coupled) load, you can push this to about **50%** in theory — but real-world circuits with resistive collector loads rarely exceed 20-25%.
+That's pure waste. The transistor is dissipating energy as heat, doing no useful work. And it gets worse: the maximum theoretical efficiency of a Class A stage with a resistive load is only about **25%**. With an inductive (transformer-coupled) load, you can push this to about **50%** in theory — but the 25% figure assumes the speaker itself is the collector load, with the DC bias current flowing through it. Feed the speaker through a coupling capacitor from a collector resistor instead, and the ceiling drops to about 8.6%.
 
 What this means in practice: to deliver 10W to a speaker, the amplifier might be dissipating 30-40W as heat. That's a big heatsink. That's a beefy power supply. And the transistor is under thermal stress *all the time*, not just during loud passages.
 

@@ -2,10 +2,10 @@
 title: "The Fork"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # The Fork
@@ -24,7 +24,7 @@ This path leads to audiophile-grade amplifiers with THD measured in parts per mi
 
 Ask the radical question: what if the output transistors are never in their linear region? What if they're always either fully on (saturated) or fully off (cutoff)?
 
-A transistor that's fully on has very low voltage across it (V_CE(sat) ≈ 0.1-0.3V). A transistor that's fully off has no current through it. In both states, the power dissipated by the transistor is nearly zero. The only time a switching transistor dissipates significant power is during the brief transition between states.
+A transistor that's fully on has very low voltage across it. In the MOSFETs that Class D uses, that is I × R_DS(on): 5 A through 20 mΩ drops 0.1V. A transistor that's fully off has no current through it. In both states, the power dissipated by the transistor is nearly zero. The only time a switching transistor dissipates significant power is during the brief transition between states.
 
 If you can encode the audio signal as a pattern of on/off switching — and then recover the audio from that pattern — you get an amplifier with theoretical efficiency approaching 100%.
 

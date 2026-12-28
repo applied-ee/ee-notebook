@@ -2,10 +2,10 @@
 title: "Lessons and Canonical Structure"
 weight: 80
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass. No findings. Open: self-oscillating sigma-delta."
+  date: "2026-12-28"
 ---
 
 # Lessons and Canonical Structure

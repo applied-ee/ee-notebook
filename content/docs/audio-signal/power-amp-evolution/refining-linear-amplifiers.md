@@ -2,10 +2,10 @@
 title: "Refining Linear Amplifiers"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Refining Linear Amplifiers
@@ -46,7 +46,7 @@ Some high-performance designs cascade two gain stages (with appropriate compensa
 
 ### MOSFET Outputs
 
-Power MOSFETs have a positive temperature coefficient of R_DS(on) at high currents — as they heat up, their resistance increases, naturally limiting current. This makes them inherently resistant to thermal runaway, unlike BJTs.
+MOSFETs are often called immune to thermal runaway because R_DS(on) rises with temperature. That holds for a fully-on switch, not for a linear output stage. Below a certain gate voltage, the drain current at a fixed gate voltage *rises* with temperature, and a part of the die that gets hotter takes still more current ([onsemi AND8199](https://www.onsemi.com/pub/Collateral/AND8199-D.PDF)). Where that crossover sits depends on the device, so check the transfer curves at two temperatures: if the bias current is below it, the stage still needs temperature-compensated bias.
 
 MOSFETs also have very high input impedance (gate is insulated), so they don't load the driver stage. The tradeoff: MOSFETs have higher transfer nonlinearity than BJTs, producing more crossover distortion for a given bias level. Feedback compensates, but the open-loop linearity is worse.
 

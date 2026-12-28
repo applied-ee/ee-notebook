@@ -2,10 +2,10 @@
 title: "The Complete Linear Architecture"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass. Open: whether rails are normally regulated."
+  date: "2026-12-28"
 ---
 {{< katex >}}{{< /katex >}}
 
@@ -65,7 +65,7 @@ where R_f is the feedback resistor from output to inverting input, and R_g is th
 
 **Stable, predictable gain.** The open-loop gain is high and sloppy; the closed-loop gain is precise and stable. This is the fundamental bargain of negative feedback.
 
-**Very low distortion.** All sources of distortion within the loop — transistor nonlinearity, crossover artifacts, VAS clipping — are reduced by the loop gain. A well-designed amplifier achieves THD below 0.01% at rated power.
+**Very low distortion.** All sources of distortion within the loop — transistor nonlinearity, crossover artifacts, VAS curvature — are reduced by the loop gain. Clipping is the exception: a clipped stage has no gain left, so the loop can't correct it. A well-designed amplifier achieves THD below 0.01% at rated power.
 
 **Scalable power.** The architecture separates voltage gain (VAS) from current delivery (output stage). You can scale the output stage — bigger transistors, more parallel devices, higher supply rails — without changing the front end.
 
