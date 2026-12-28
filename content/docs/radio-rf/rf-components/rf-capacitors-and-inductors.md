@@ -79,7 +79,7 @@ Smaller packages have shorter internal connections, which means lower parasitic 
 | 0603 | 0.5-0.9 nH | 5-7 GHz | 1.7-2.3 GHz | 530-710 MHz | 170-230 MHz | 53-71 MHz | 17-23 MHz |
 | 0805 | 0.6-1.05 nH | 5-6.5 GHz | 1.6-2.1 GHz | 490-650 MHz | 160-210 MHz | 49-65 MHz | 16-21 MHz |
 
-I calculated these from SRF = 1 / (2 * pi * sqrt(ESL * C)). AVX [measured](https://kyocera-avx.com/docs/techinfo/CeramicCapacitors/parasitc.pdf) 0.87 nH for 0603 and 1.05 nH for 0805 with a 100 nF part. The lower ends and the smaller packages are my estimates. Capacitance matters far more than package size, and pads and vias add inductance that lowers the in-circuit figure further.
+These are calculated from SRF = 1 / (2 * pi * sqrt(ESL * C)). AVX [measured](https://kyocera-avx.com/docs/techinfo/CeramicCapacitors/parasitc.pdf) 0.87 nH for 0603 and 1.05 nH for 0805 with a 100 nF part. The lower ends and the smaller packages are estimates. Capacitance matters far more than package size, and pads and vias add inductance that lowers the in-circuit figure further.
 
 These values vary by manufacturer. Always check the specific part's impedance vs. frequency plot from the datasheet or manufacturer's simulation tool (Murata SimSurfing, TDK SEAT, etc.).
 

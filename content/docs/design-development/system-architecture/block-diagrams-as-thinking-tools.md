@@ -38,7 +38,7 @@ Each level serves a purpose. Jumping directly to the detailed level skips the sy
 
 ## Drawing Conventions
 
-Consistency in drawing block diagrams makes them easier to read and less likely to hide problems. Some conventions I've found useful:
+Consistency in drawing block diagrams makes them easier to read and less likely to hide problems. Some useful conventions:
 
 - **Signal type differentiation.** Use different line styles or colors for analog signals, digital signals, and power connections. At minimum, distinguish power from signal. A single-color diagram with power and signal mixed together obscures the power architecture.
 - **Direction arrows.** Always show signal direction. Bidirectional interfaces (I2C, SPI with MISO/MOSI) get double arrows or a note. A diagram without arrows is ambiguous.

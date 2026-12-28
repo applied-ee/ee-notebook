@@ -10,7 +10,7 @@ review:
 
 # Determinism & Timing
 
-"Real-time" does not mean fast. It means predictable. A system that produces the correct output one millisecond late has failed just as thoroughly as one that produces the wrong output on time. The distinction matters because most of what we learn about software emphasizes average performance, throughput, and optimization for the common case. Real-time firmware inverts that: the worst case is the only case that counts.
+"Real-time" does not mean fast. It means predictable. A system that produces the correct output one millisecond late has failed just as thoroughly as one that produces the wrong output on time. The distinction matters because most teaching about software emphasizes average performance, throughput, and optimization for the common case. Real-time firmware inverts that: the worst case is the only case that counts.
 
 ## Hard vs Soft Real-Time
 

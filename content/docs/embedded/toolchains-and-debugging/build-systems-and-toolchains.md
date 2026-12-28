@@ -16,7 +16,7 @@ Getting source code into a running microcontroller involves more stages than mos
 
 The target microcontroller has no operating system, no filesystem, and nowhere near enough memory to run a compiler. So the host machine — a laptop or desktop — runs a compiler that emits instructions for the target architecture. For ARM Cortex-M, the standard toolchain is `arm-none-eabi-gcc`: ARM architecture, no operating system, Embedded ABI. The "none" is important. It means no assumptions about a hosted environment — no `printf` that writes to a terminal, no `malloc` backed by an OS heap, no standard I/O.
 
-Installing the toolchain is usually straightforward (package managers, ARM's downloads, or bundled with an IDE), but version mismatches between the compiler, newlib (the embedded C library), and the project's expected ABI can produce linker errors that are genuinely baffling. I keep the toolchain version pinned per project for this reason.
+Installing the toolchain is usually straightforward (package managers, ARM's downloads, or bundled with an IDE), but version mismatches between the compiler, newlib (the embedded C library), and the project's expected ABI can produce linker errors that are hard to interpret. Pinning the toolchain version per project avoids this.
 
 ## The Compilation Pipeline
 
@@ -32,11 +32,11 @@ An error at any stage can masquerade as something else. A missing `volatile` qua
 
 ## Compiler Flags That Matter
 
-Not all flags are equal. These are the ones I find myself reaching for repeatedly on Cortex-M projects:
+Not all flags are equal. These are the most useful ones on Cortex-M projects:
 
 - **`-O0`** — No optimization. Variables live where expected. Stepping in the debugger follows the source line by line. Essential for debugging, but the binary is large and slow. A project that fits in flash at `-Os` may overflow at `-O0` — keep both build configurations working.
 - **`-O2` / `-Os`** — Production optimization. `-Os` optimizes for size, which is often the right choice when flash is tight. The debugger may skip lines, reorder operations, or eliminate variables entirely. If a bug only appears at `-O2`, it is almost certainly a missing `volatile` or an undefined-behavior issue in the code, not a compiler bug.
-- **`-Wall -Wextra`** — Enable the important warnings. I treat warnings as errors (`-Werror`) in CI builds. The compiler catches real bugs here: sign comparison, unused variables, implicit fallthrough in switch statements.
+- **`-Wall -Wextra`** — Enable the important warnings. Treating warnings as errors (`-Werror`) in CI builds keeps them from piling up. The compiler catches real bugs here: sign comparison, unused variables, implicit fallthrough in switch statements.
 - **`-ffunction-sections -fdata-sections`** paired with **`-Wl,--gc-sections`** — Places each function and global variable in its own linker section, then lets the linker discard sections that are never referenced. This is dead code elimination, and it can save significant flash on projects that pull in libraries where only a fraction of functions are used.
 - **`-mthumb`** — Selects Thumb instruction encoding, which is the standard (and often only) mode for Cortex-M. GCC works this out by itself when `-mcpu=cortex-m4` (or similar) is given. Without either flag, `arm-none-eabi-gcc` produces ARM-mode code that the Cortex-M cannot execute.
 - **`-g` / `-gdwarf-4`** — Include debug information in the ELF file. This does not affect the binary flashed to the target (debug info lives in ELF sections that `objcopy` strips out), so there is no reason to omit it even in production builds. Without `-g`, the debugger cannot map addresses to source lines.
@@ -91,7 +91,7 @@ Whichever build system is chosen, the goal is the same: reproducible builds. Giv
 
 The linker's map file (`-Wl,-Map=firmware.map`) is the report card for the build. It shows where every function and variable was placed, how much flash and SRAM are used, and which sections are consuming the most space.
 
-When the build fails with "region FLASH overflowed" or "region SRAM overflowed," the map file shows exactly what filled up. I check the map file periodically even when the build succeeds, to catch memory usage trends before they become emergencies.
+When the build fails with "region FLASH overflowed" or "region SRAM overflowed," the map file shows exactly what filled up. Check the map file periodically even when the build succeeds, to catch memory usage trends before they become emergencies.
 
 Reading a map file for the first time is overwhelming — they are long and dense. It lists sections in address order, with no totals and no ranking. For the totals (flash used, SRAM used), add `-Wl,--print-memory-usage` to the link step, and for a list sorted by size, run `arm-none-eabi-nm --size-sort` on the ELF file. The largest functions and data objects are usually the first candidates for optimization when space runs tight. Tools like `puncover` or `bloaty` analyze the ELF file and present the data more readably, but the raw map file is always available and requires no extra tooling.
 

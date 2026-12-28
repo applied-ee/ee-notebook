@@ -28,7 +28,7 @@ On some parts, the POR threshold has significant hysteresis -- the release volta
 
 The brownout detector (BOD, or BOR on some parts) is a separate comparator that monitors VCC during operation. If VCC sags below a configured threshold -- due to a supply dropout, a heavy load transient, or a failing battery -- the BOD asserts a reset.
 
-Without brownout detection, the consequences are ugly. As VCC drops, flash reads become unreliable first (the charge threshold for reading a 1 vs. 0 shifts), then SRAM, then the CPU logic itself. The MCU does not stop executing; it executes corrupt instructions from misread flash. This can do real damage: writing garbage to EEPROM, driving outputs to incorrect states, or corrupting external peripherals over SPI or I2C. I have seen a system without BOD enabled corrupt its own configuration data during a power sag -- it took weeks to trace.
+Without brownout detection, the consequences are ugly. As VCC drops, flash reads become unreliable first (the charge threshold for reading a 1 vs. 0 shifts), then SRAM, then the CPU logic itself. The MCU does not stop executing; it executes corrupt instructions from misread flash. This can do real damage: writing garbage to EEPROM, driving outputs to incorrect states, or corrupting external peripherals over SPI or I2C. A system without BOD enabled can corrupt its own configuration data during a power sag, and the cause is hard to trace afterward.
 
 Most MCUs allow the BOD threshold to be configured in option bytes or fuse bits. Set it as high as practical for the supply voltage. The tradeoff is that a higher threshold makes the system more sensitive to supply noise, so the power supply needs to be clean.
 
@@ -92,7 +92,7 @@ On some MCUs, multiple reset cause flags can be set simultaneously (e.g., both P
 
 Between POR release and the first line of `main()`, the world is partially initialized. The CPU is running on the internal RC oscillator -- typically 8 MHz and not very accurate. The external crystal is not running yet. No peripherals are configured. The startup code copies `.data`, zeroes `.bss`, and calls `SystemInit()`, all on the internal clock.
 
-This means that any time-sensitive operation in early startup (like configuring a UART for debug output) will run at the internal oscillator frequency, not the final system clock. Baud rate calculations based on the final clock will be wrong until the PLL is configured and switched in. I keep a mental note: nothing time-accurate happens until the clock tree is fully configured.
+This means that any time-sensitive operation in early startup (like configuring a UART for debug output) will run at the internal oscillator frequency, not the final system clock. Baud rate calculations based on the final clock will be wrong until the PLL is configured and switched in. The rule to remember: nothing time-accurate happens until the clock tree is fully configured.
 
 The internal RC oscillator is also only roughly calibrated from the factory -- typically within 1-2% at room temperature, but accuracy degrades at temperature extremes. For protocols with tight timing requirements (like UART, where baud rate error above 3% causes framing errors), the internal oscillator may not be reliable enough even temporarily. This is another reason to bring up the external crystal and PLL early in the initialization sequence.
 

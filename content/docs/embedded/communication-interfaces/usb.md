@@ -25,7 +25,7 @@ Some MCUs support **OTG (On-The-Go)**, which means the same peripheral can opera
 
 For embedded development, the practical reality is: the firmware is building a USB device. The host is a PC (or phone, or SBC) running a full operating system with mature USB host drivers. The firmware's job is to appear as a well-behaved device that the host can enumerate and communicate with.
 
-I have not personally done much with host-mode USB on MCUs. The few times I have seen it used, it was for reading USB mass storage devices (flash drives) in data logging applications. It works, but the host stack consumes significant RAM and flash, and debugging is harder because the developer is now responsible for both sides of the protocol.
+A typical use of host mode on an MCU is reading USB mass storage devices (flash drives) in data logging applications. The host stack consumes significant RAM and flash, and debugging is harder because the developer is now responsible for both sides of the protocol.
 
 ## Speed Grades
 
@@ -57,7 +57,7 @@ USB defines four transfer types, each designed for different use cases. Understa
 
 **Interrupt Transfers** — Despite the name, these are not interrupt-driven in the hardware sense. The host polls the device at a guaranteed interval (1 ms to 255 ms at full speed). HID devices use interrupt transfers — when a key is pressed, the keyboard reports it on the next poll. The guaranteed polling interval means bounded latency, which is why HID feels responsive. The tradeoff is limited bandwidth: at full speed with a 1 ms polling interval and 64-byte packets, the maximum is 64 KB/s.
 
-**Isochronous Transfers** — Fixed bandwidth, guaranteed timing, but no error recovery. If a packet is corrupted, it is lost — there is no retransmission. This is designed for streaming data where a late packet is worse than a lost packet: audio and video. USB audio devices use isochronous transfers to maintain a constant sample rate. Implementing isochronous transfers in firmware is more complex because the timing constraints are hard and the buffer management must be precise. I have not implemented isochronous transfers myself yet, but from what I have read, the interaction between the USB frame timing and the audio sample clock is the tricky part.
+**Isochronous Transfers** — Fixed bandwidth, guaranteed timing, but no error recovery. If a packet is corrupted, it is lost — there is no retransmission. This is designed for streaming data where a late packet is worse than a lost packet: audio and video. USB audio devices use isochronous transfers to maintain a constant sample rate. Implementing isochronous transfers in firmware is more complex because the timing constraints are hard and the buffer management must be precise. The interaction between the USB frame timing and the audio sample clock is a particular difficulty, because the two run from different clocks.
 
 ## What Firmware Must Handle
 
@@ -87,11 +87,11 @@ Device classes define how the device behaves after enumeration. The most common 
 
 **MSC (Mass Storage Class)** — Makes the device appear as a removable drive. Requires a block-level storage backend (SD card, flash). MSC implements the SCSI command set over USB bulk transfers, which sounds intimidating but USB stack libraries handle the protocol layer. The main firmware responsibility is providing read/write block callbacks to the storage medium.
 
-**UAC (USB Audio Class)** — Makes the device appear as a sound card. Uses isochronous transfers to stream audio data. UAC1 is simpler and widely supported; UAC2 supports higher sample rates and bit depths. macOS and Linux support it natively, and Windows has included a driver since Windows 10 release 1703; older versions need a vendor driver. Audio class is significantly more complex than CDC or HID because of the real-time constraints and the clock synchronization between the USB frame rate and the audio sample clock. I have not built a UAC device yet, but it is on my list — it seems like the natural next step for audio DSP projects.
+**UAC (USB Audio Class)** — Makes the device appear as a sound card. Uses isochronous transfers to stream audio data. UAC1 is simpler and widely supported; UAC2 supports higher sample rates and bit depths. macOS and Linux support it natively, and Windows has included a driver since Windows 10 release 1703; older versions need a vendor driver. Audio class is significantly more complex than CDC or HID because of the real-time constraints and the clock synchronization between the USB frame rate and the audio sample clock.
 
 **Vendor-Specific** — A custom protocol where the device does not conform to any standard class. The device uses vendor-specific interface descriptors and defines its own endpoint layout and data format. The downside: the host needs a custom driver (or uses a generic USB library like libusb). This is the right choice when no standard class fits, but the need for host-side software makes it less convenient than using a standard class.
 
-**Composite Devices** — A single USB device that presents multiple classes simultaneously. For example, CDC + MSC (serial console and mass storage on the same device) or CDC + HID. For single-interface functions, the device descriptor sets the class to 0x00 (defined at interface level), and each interface has its own class. A function that spans two interfaces, such as CDC, also needs an Interface Association Descriptor (IAD) to tie them together. The device class must then be 0xEF, subclass 0x02, protocol 0x01, or Windows does not group the interfaces properly. Composite devices require more endpoints and more careful descriptor layout, but USB stack libraries like TinyUSB make this manageable. I have used CDC + MSC composite devices for data loggers where both a serial debug console and the ability to read log files as a mass storage device are needed.
+**Composite Devices** — A single USB device that presents multiple classes simultaneously. For example, CDC + MSC (serial console and mass storage on the same device) or CDC + HID. For single-interface functions, the device descriptor sets the class to 0x00 (defined at interface level), and each interface has its own class. A function that spans two interfaces, such as CDC, also needs an Interface Association Descriptor (IAD) to tie them together. The device class must then be 0xEF, subclass 0x02, protocol 0x01, or Windows does not group the interfaces properly. Composite devices require more endpoints and more careful descriptor layout, but USB stack libraries like TinyUSB make this manageable. A CDC + MSC composite device suits a data logger that needs both a serial debug console and log files readable as a mass storage device.
 
 ### Clock Requirements
 
@@ -103,7 +103,7 @@ If the clock is slightly off, the device may enumerate but then fail intermitten
 
 Nobody writes USB from scratch. The protocol is too complex and too fiddly for hand-rolled implementations to be worthwhile. The practical reality is picking a USB stack library and configuring it for the target device class and MCU.
 
-**TinyUSB** — The current best choice for most new projects. It is portable across many MCU families (STM32, NXP, RP2040, ESP32-S2/S3, and more), well-documented, actively maintained, and supports device and host modes. The API is clean, the examples are practical, and the community is helpful. If I were starting a new USB project today, I would use TinyUSB unless there was a specific reason not to.
+**TinyUSB** — The current best choice for most new projects. It is portable across many MCU families (STM32, NXP, RP2040, ESP32-S2/S3, and more), well-documented, actively maintained, and supports device and host modes. The API is clean, the examples are practical, and the community is helpful. It is a sensible default for a new USB project unless there is a specific reason to use something else.
 
 **STM32 USB Middleware** — ST's own USB stack, generated by STM32CubeMX. It works and integrates with the rest of the HAL ecosystem, but the code is harder to follow than TinyUSB and the documentation is thinner. The generated code tends to be verbose and the abstraction layers can make debugging harder. That said, for projects already deep in the STM32 HAL ecosystem and using CubeMX for everything, it is the path of least resistance.
 
@@ -111,7 +111,7 @@ Nobody writes USB from scratch. The protocol is too complex and too fiddly for h
 
 The common pattern across all these stacks: provide descriptor tables, implement callbacks for class-specific events (data received, data requested, configuration changed), and the stack handles the protocol machinery. Getting the descriptors right is still the developer's problem, but the stack handles the enumeration state machine, endpoint management, and low-level peripheral interaction.
 
-One thing I have learned: read the USB stack's examples first, then modify them for the target use case. Starting from a working CDC example and adapting it is dramatically faster than trying to configure a USB stack from scratch based on the API documentation.
+Read the USB stack's examples first, then modify them for the target use case. Starting from a working CDC example and adapting it is usually faster than trying to configure a USB stack from scratch based on the API documentation.
 
 ## Power Delivery
 

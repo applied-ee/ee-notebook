@@ -12,7 +12,7 @@ review:
 
 Where linear regulators burn the excess as heat, switching regulators convert it. A switching regulator rapidly toggles a transistor on and off, storing energy in an inductor (or capacitor) and delivering it to the output at the desired voltage. Efficiencies of 85-95% are typical — compared to 40-60% for linear regulators with significant input-output differential.
 
-Despite the word "switching," this is not digital logic — it's a feedback control system using switching devices. The switching is a means of energy conversion, not information processing. What we care about here is ripple, transient response, EMI, layout, and loop stability — all analog concerns. The transistor toggles on and off, but the design discipline is analog power electronics.
+Despite the word "switching," this is not digital logic — it's a feedback control system using switching devices. The switching is a means of energy conversion, not information processing. What matters here is ripple, transient response, EMI, layout, and loop stability — all analog concerns. The transistor toggles on and off, but the design discipline is analog power electronics.
 
 The tradeoff: switching regulators are electrically noisy, more complex to design, and require careful component selection and layout. But for any application with significant voltage conversion or moderate-to-high current, they're the only practical choice.
 

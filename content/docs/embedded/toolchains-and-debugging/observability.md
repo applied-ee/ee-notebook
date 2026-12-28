@@ -23,7 +23,7 @@ A powerful and often overlooked debugging technique. Toggle a GPIO pin high at t
 - **Execution frequency** — How often the function runs, and whether it matches the expected rate.
 - **Relative timing** — Use two GPIO pins for two different code paths to see their timing relationship.
 
-The cost is one GPIO pin and two register writes (set high, set low) — a few nanoseconds of overhead. On most Cortex-M parts, writing directly to the BSRR register enables single-cycle atomic GPIO toggling. I keep a couple of header pins broken out on every prototype board specifically for this purpose.
+The cost is one GPIO pin and two register writes (set high, set low) — a few nanoseconds of overhead. On most Cortex-M parts, writing directly to the BSRR register enables single-cycle atomic GPIO toggling. It is worth breaking out a couple of header pins on every prototype board for this purpose.
 
 This technique works when nothing else does. Before the UART is initialized, before the debug probe is configured, before the ITM clock is set up — a GPIO toggle and an oscilloscope will reveal whether the code is running and how long it takes.
 

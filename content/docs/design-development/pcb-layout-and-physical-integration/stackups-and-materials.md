@@ -31,7 +31,7 @@ Two copper layers — top and bottom — are the simplest and cheapest option. T
 
 The main limitation of 2-layer boards is the lack of dedicated ground and power planes. Ground return current must flow through traces rather than a continuous plane, which means higher inductance, less effective decoupling, and more EMI. For anything involving signals above a few megahertz, or anything sensitive to noise, 2-layer boards require careful layout discipline — wide ground traces, ground pours on unused areas, and short signal paths.
 
-I've used 2-layer boards successfully for simple sensor breakouts, LED drivers, and low-speed microcontroller projects. Once a design includes high-speed signals, switching regulators, or sensitive analog circuits, the fight to make 2 layers work usually isn't worth the cost savings.
+Two-layer boards suit simple sensor breakouts, LED drivers, and low-speed microcontroller projects. Once a design includes high-speed signals, switching regulators, or sensitive analog circuits, the fight to make 2 layers work usually isn't worth the cost savings.
 
 ## 4-Layer Boards
 

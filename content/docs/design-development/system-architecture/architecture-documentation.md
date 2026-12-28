@@ -85,7 +85,7 @@ For personal projects, a practical approach is: maintain a living block diagram 
 
 The best documentation tool is the one that actually gets used. Some options:
 
-**Plain text and markdown.** Simple, version-controllable, searchable, and tool-independent. A `design-notes.md` file in the project repository captures decisions in a format that survives any tool change. This is what I use most.
+**Plain text and markdown.** Simple, version-controllable, searchable, and tool-independent. A `design-notes.md` file in the project repository captures decisions in a format that survives any tool change.
 
 **Schematic annotations.** Many EDA tools allow text notes on schematic sheets. Putting design rationale directly on the schematic keeps it co-located with the design it describes. The downside: annotations don't capture system-level decisions that span multiple sheets.
 

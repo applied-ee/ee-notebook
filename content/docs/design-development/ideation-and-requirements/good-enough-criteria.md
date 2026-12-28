@@ -14,7 +14,7 @@ Perfection is the enemy of completion, and in electronics design, it's also the 
 
 ## Defining "Done" Before Starting
 
-The single most effective practice I've found for avoiding over-engineering is to define what "done" looks like before beginning the design. This means writing acceptance criteria — specific, testable conditions that determine whether the design is complete.
+An effective way to avoid over-engineering is to define what "done" looks like before beginning the design. This means writing acceptance criteria — specific, testable conditions that determine whether the design is complete.
 
 Without acceptance criteria, "done" becomes "when I can't think of anything else to improve," which is never. Every circuit can be tweaked, optimized, or extended. Without a defined stopping point, projects stretch indefinitely.
 

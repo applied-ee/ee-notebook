@@ -53,7 +53,7 @@ But for power amplification — driving loudspeakers at useful volumes — the e
 
 ## The Engineering Pressure
 
-The question becomes obvious: can we build an amplifier where the output transistor isn't wasting power during the parts of the signal cycle when it isn't needed?
+The question becomes obvious: can an amplifier be built where the output transistor isn't wasting power during the parts of the signal cycle when it isn't needed?
 
 If the signal is positive, maybe only one transistor needs to conduct. If the signal is negative, a different transistor handles it. Each device works only half the time, and neither is burning power while idle.
 

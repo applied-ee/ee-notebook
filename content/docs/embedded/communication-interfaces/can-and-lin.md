@@ -58,7 +58,7 @@ The bus must be properly terminated with 120 ohm resistors at each physical end.
 
 ### Error Handling
 
-CAN includes sophisticated built-in error management that I find genuinely impressive compared to other embedded buses. Each node maintains transmit and receive error counters. As errors accumulate, a node progresses through three states:
+CAN includes sophisticated built-in error management, more than most other embedded buses offer. Each node maintains transmit and receive error counters. As errors accumulate, a node progresses through three states:
 
 1. **Error active** — Normal operation. The node can transmit error flags that disrupt invalid frames.
 2. **Error passive** — The node has accumulated significant errors. It can still transmit and receive, but it sends passive error flags that do not disturb other nodes, and it must wait an extra delay before retransmitting.
@@ -82,7 +82,7 @@ CAN is everywhere in vehicles, and increasingly in industrial systems. A few of 
 
 **DBC files** are the de facto standard for describing CAN message layouts — which signals live in which message ID, their bit positions, scaling factors, and units. When working with vehicle CAN data, DBC files will eventually come up, and tools like Vector CANdb++, SavvyCAN, or the Python cantools library can parse them. Working with raw CAN without a DBC file (or equivalent documentation) means reverse-engineering message contents byte by byte, which is educational but slow.
 
-I am not going deep on any of these protocols here — each one is its own rabbit hole. The point is that the CAN peripheral on the MCU handles the bus-level mechanics, but any real application involves a higher-layer protocol that defines what the messages mean and how nodes interact.
+These protocols are not covered in depth here, because each one is a large topic of its own. The point is that the CAN peripheral on the MCU handles the bus-level mechanics, but any real application involves a higher-layer protocol that defines what the messages mean and how nodes interact.
 
 ## LIN
 
@@ -121,7 +121,7 @@ A LIN frame consists of:
 
 ### MCU Connection: UART Plus Transceiver
 
-Here is something I found initially surprising: most MCUs do not have a dedicated LIN peripheral. Instead, LIN is implemented using a standard UART peripheral connected to a LIN transceiver. The LIN frame format maps onto UART bytes — the sync byte is 0x55, the PID and data are regular UART bytes at the configured baud rate. The sync break is the main exception: it is longer than a normal UART frame and requires special handling.
+It may be surprising that most MCUs do not have a dedicated LIN peripheral. Instead, LIN is implemented using a standard UART peripheral connected to a LIN transceiver. The LIN frame format maps onto UART bytes — the sync byte is 0x55, the PID and data are regular UART bytes at the configured baud rate. The sync break is the main exception: it is longer than a normal UART frame and requires special handling.
 
 For a LIN master, generating the sync break means either:
 - Temporarily switching the UART to a lower baud rate to produce a longer "byte" that looks like a break

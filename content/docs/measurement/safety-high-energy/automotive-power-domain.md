@@ -86,7 +86,7 @@ Source ─── Fuse ─ wire ─┬── Reverse Protection ─── LC Filt
 
 **Fuse** — at the battery or the vehicle fuse box, not at the device connector; sized for wire capacity.
 
-**TVS diode** — at the device input; bidirectional, because it sits ahead of the reverse protection. A unidirectional part would conduct forward and short a reversed battery through the fuse. Its breakdown voltage must be above a 24V jump start (two batteries in series), and above 35V if the vehicle already suppresses load dump. TI's [LM74700-Q1 design example](https://www.ti.com/document-viewer/lit/html/SNOSD17G/GUID-289C3604-723B-4C0E-83EF-113386470530) uses an SMBJ33CA there. Taking an *unsuppressed* dump is a much bigger job: by my calculation, 24–76 joules at a 36V clamp for pulses of 79–101V, which needs a dedicated load-dump part.
+**TVS diode** — at the device input; bidirectional, because it sits ahead of the reverse protection. A unidirectional part would conduct forward and short a reversed battery through the fuse. Its breakdown voltage must be above a 24V jump start (two batteries in series), and above 35V if the vehicle already suppresses load dump. TI's [LM74700-Q1 design example](https://www.ti.com/document-viewer/lit/html/SNOSD17G/GUID-289C3604-723B-4C0E-83EF-113386470530) uses an SMBJ33CA there. Taking an *unsuppressed* dump is a much bigger job: roughly 24–76 joules (calculated, not from a datasheet) at a 36V clamp for pulses of 79–101V, which needs a dedicated load-dump part.
 
 **Reverse protection** — P-MOSFET or series Schottky; placed after the TVS so the TVS can clamp positive transients regardless of FET state.
 

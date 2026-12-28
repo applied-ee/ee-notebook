@@ -14,7 +14,7 @@ Embedded systems are inherently stateful. A UART driver is idle, receiving, or i
 
 ## Why Explicit State Machines
 
-The alternative is implicit state: a combination of boolean flags, counters, and control flow that together determine what the system is "doing." Implicit state works until the system grows. Then certain flag combinations were never anticipated, transitions happen in wrong orders, and debugging requires mentally simulating every possible interleaving. I have spent hours tracing through firmware that had no state machine — just layers of conditionals — trying to reconstruct what state the system was actually in when it failed. An explicit state machine replaces that mental model with code. The current state is a variable. The transitions are visible. The structure is the documentation.
+The alternative is implicit state: a combination of boolean flags, counters, and control flow that together determine what the system is "doing." Implicit state works until the system grows. Then certain flag combinations were never anticipated, transitions happen in wrong orders, and debugging requires mentally simulating every possible interleaving. In firmware with no state machine, only layers of conditionals, it is hard to reconstruct what state the system was actually in when it failed. An explicit state machine replaces that mental model with code. The current state is a variable. The transitions are visible. The structure is the documentation.
 
 ## Switch-Case State Machines
 
@@ -124,7 +124,7 @@ void scheduler_run(void) {
 }
 ```
 
-"Cooperative" because tasks voluntarily yield by returning. No task is forcibly preempted. This is simpler than an RTOS but requires discipline: every task must return quickly, and there is no mechanism to enforce the contract. I have found cooperative schedulers useful for organizing firmware with several periodic activities at different rates — reading sensors at 100 Hz, updating a display at 10 Hz, checking input at 50 Hz. The scheduler makes timing requirements explicit.
+"Cooperative" because tasks voluntarily yield by returning. No task is forcibly preempted. This is simpler than an RTOS but requires discipline: every task must return quickly, and there is no mechanism to enforce the contract. Cooperative schedulers are useful for organizing firmware with several periodic activities at different rates — reading sensors at 100 Hz, updating a display at 10 Hz, checking input at 50 Hz. The scheduler makes timing requirements explicit.
 
 ## When Cooperative Breaks Down
 

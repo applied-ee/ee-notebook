@@ -69,7 +69,9 @@ The process:
 
 This approach connects directly to [Second-Source Strategies]({{< relref "/docs/design-development/part-selection-and-sourcing/second-source-strategies" >}}) and ensures that supply chain flexibility is built into the design from the start, not retrofitted during a crisis.
 
-## Real-World Examples
+## Examples
+
+These are invented examples, to show how the tradeoffs play out.
 
 **The unavailable regulator.** A power supply was designed around a specific low-noise LDO that had excellent PSRR and was available in a tiny DFN package. By the time the design was ready for prototyping, the part had gone to a 26-week lead time. The redesign took a week: different LDO, different footprint, different output capacitor requirements. Had an alternate been identified during the initial design, the switch would have taken an afternoon.
 

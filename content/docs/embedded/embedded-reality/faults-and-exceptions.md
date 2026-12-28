@@ -46,7 +46,7 @@ UsageFault covers illegal instruction execution and certain arithmetic errors:
 
 - **Undefined instruction** -- the CPU fetched something that does not decode as a valid Thumb instruction. This often means the program counter has been corrupted (wild jump) or the code was compiled for the wrong architecture (e.g., ARM instructions on a Thumb-only core)
 - **Unaligned access** -- accessing a 32-bit value at a non-4-byte-aligned address. The default behavior on Cortex-M3+ is to allow unaligned access (with a performance penalty), but the UNALIGN_TRP bit in the CCR can be set to trap on it. Load/store-multiple and doubleword instructions (LDM, STM, LDRD, STRD) always fault on an unaligned address, and the compiler may generate them from ordinary C code
-- **Division by zero** -- by default, integer division by zero on Cortex-M3+ returns zero without faulting. Setting the DIV_0_TRP bit in the CCR makes it trigger a UsageFault instead. I always enable this trap; a silent zero from a divide-by-zero masks bugs
+- **Division by zero** -- by default, integer division by zero on Cortex-M3+ returns zero without faulting. Setting the DIV_0_TRP bit in the CCR makes it trigger a UsageFault instead. Enabling this trap is worthwhile, because a silent zero from a divide-by-zero masks bugs
 - **Invalid state** -- attempting to execute in ARM state on a Thumb-only processor, or attempting to use a coprocessor instruction without the coprocessor enabled (common when using floating-point on M4F without enabling the FPU)
 
 ## MemManage Fault

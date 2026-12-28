@@ -36,7 +36,7 @@ The rule is simple: keep critical sections as short as possible. Copy the shared
 
 The C keyword `volatile` tells the compiler that a variable can change outside the current execution flow -- modified by an ISR, a DMA controller, or a hardware register. Without `volatile`, the compiler may optimize away repeated reads, caching the value in a register. A `while (!data_ready) { }` loop can become an infinite loop if the compiler reads `data_ready` once and never re-checks memory. Adding `volatile` forces the compiler to re-read from memory on every access.
 
-Here is what `volatile` does NOT do: it does not provide atomicity. A `volatile uint64_t` on a 32-bit MCU still requires two load instructions to read, and an ISR can fire between them. It also does not keep the compiler from moving ordinary memory accesses across a `volatile` one. `volatile` controls how the compiler treats that one variable; it does not prevent race conditions. I see this confusion regularly, and it leads to subtle bugs.
+Here is what `volatile` does NOT do: it does not provide atomicity. A `volatile uint64_t` on a 32-bit MCU still requires two load instructions to read, and an ISR can fire between them. It also does not keep the compiler from moving ordinary memory accesses across a `volatile` one. `volatile` controls how the compiler treats that one variable; it does not prevent race conditions. Confusing the two leads to subtle bugs.
 
 ## Atomic Operations
 
@@ -82,7 +82,7 @@ Semaphores serve two purposes in embedded systems, and the distinction matters:
 
 **Resource counting** -- a counting semaphore tracks the number of available resources (buffers, DMA channels, pool slots). Each consumer takes one count; each producer gives one back.
 
-Binary semaphores look like mutexes but lack priority inheritance. This means using a binary semaphore for mutual exclusion in a priority-sensitive system can lead to unbounded priority inversion. FreeRTOS documentation explicitly warns against this, but I have seen it in production code. Use mutexes for mutual exclusion; use semaphores for signaling.
+Binary semaphores look like mutexes but lack priority inheritance. This means using a binary semaphore for mutual exclusion in a priority-sensitive system can lead to unbounded priority inversion. FreeRTOS documentation explicitly warns against this. Use mutexes for mutual exclusion; use semaphores for signaling.
 
 ## Queues
 

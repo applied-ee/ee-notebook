@@ -18,7 +18,7 @@ A reference design is a proof that a chip or topology works under specific condi
 
 Treating a reference design as a finished product is like treating a recipe as a restaurant. The recipe provides the ingredients and steps, but the oven runs hot, the altitude affects baking, and the guests have different preferences. Understanding the recipe well enough to adapt it is essential.
 
-I've seen projects where a reference design was copied verbatim into a production schematic with zero modifications. Sometimes it works. More often, there are subtle mismatches: the reference design assumed a 4-layer board but the product uses 2 layers, the reference assumed a bench supply but the product has a noisy switching regulator upstream, or the reference design's layout was optimized for a form factor completely different from the product.
+Copying a reference design verbatim into a production schematic sometimes works, but subtle mismatches are easy to miss: the reference design may assume a 4-layer board when the product uses 2 layers, it may assume a bench supply when the product has a noisy switching regulator upstream, or its layout may be optimized for a form factor completely different from the product.
 
 ## What Reference Designs Get Right
 
@@ -45,7 +45,7 @@ Here's where uncritical copying causes problems:
 
 The most dangerous mode of using reference designs is copying them without understanding why each component is present. Every passive in a well-designed circuit serves a purpose: setting a frequency, providing compensation for stability, limiting current, filtering noise, or protecting against transients. Copying without understanding removes the ability to evaluate whether a modification is safe.
 
-I've caught myself copying a reference design's output filter capacitor value without checking whether the capacitor I selected (different manufacturer, different dielectric) has the same ESR characteristics that the original design required for stability. The schematic looked identical, but the circuit behavior was different because the component's parasitic properties had changed.
+One example is copying a reference design's output filter capacitor value without checking whether the selected capacitor (different manufacturer, different dielectric) has the same ESR characteristics that the original design required for stability. The schematic looks identical, but the circuit can behave differently because the component's parasitic properties have changed.
 
 The antidote is straightforward but requires discipline: for every component in a reference design intended for reuse, understand its function. Not "it's a capacitor on the output" but "it's a 22uF output capacitor providing output voltage hold-up during load transients, and its ESR must be below 10 milliohms for regulator stability." That level of understanding makes it possible to evaluate substitutions and modifications safely.
 

@@ -59,7 +59,7 @@ What is learned:
 - **Doppler shift**: As the satellite approaches, its signal is shifted higher in frequency (about +3 kHz at 137 MHz). As it recedes, the frequency shifts lower. This is observable in real time on the SDR waterfall display. The software must track this shift for clean decoding.
 - **Signal strength profile**: The signal starts weak as the satellite appears above the horizon, grows to maximum at maximum elevation, and fades as it drops below the horizon. The shape of this curve depends on the maximum elevation angle — a pass directly overhead (90 degrees) produces a strong, sustained signal; a low-elevation pass (20 degrees) is weaker and shorter.
 - **Antenna polarization**: These satellites transmit right-hand circular polarization (RHCP). A linearly polarized antenna (like a dipole) loses 3 dB compared to a matched RHCP antenna (like a turnstile or QFH). Testing this by comparing a dipole to a purpose-built QFH antenna reveals the difference in image quality.
-- **The reward is tangible**: Receiving an image of the local geographic region from a satellite 850 km above using $25 of equipment is genuinely thrilling and deeply motivating for further RF learning.
+- **The reward is tangible**: Receiving an image of the local geographic region from a satellite 850 km above using $25 of equipment makes a good motivation for further RF learning.
 
 ## ISM Band Observation
 

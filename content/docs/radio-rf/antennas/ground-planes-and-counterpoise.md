@@ -10,7 +10,7 @@ review:
 
 # Ground Planes & Counterpoise
 
-The concept of "ground" in antenna work is one of the most misunderstood topics I've encountered. It is not the same as safety ground, not the same as DC return, and not the same as the chassis ground on an oscilloscope. In antenna terms, a ground plane is the "other half" of a monopole antenna -- the missing half of the dipole. Without it, the antenna does not work properly. Understanding what the ground plane actually does clears up a lot of confusion about why antenna performance changes when wires are moved, PCBs are resized, or a hand is brought near the device.
+The concept of "ground" in antenna work is easy to misunderstand. It is not the same as safety ground, not the same as DC return, and not the same as the chassis ground on an oscilloscope. In antenna terms, a ground plane is the "other half" of a monopole antenna -- the missing half of the dipole. Without it, the antenna does not work properly. Understanding what the ground plane actually does clears up a lot of confusion about why antenna performance changes when wires are moved, PCBs are resized, or a hand is brought near the device.
 
 ## Why Monopoles Need Ground Planes
 

@@ -55,7 +55,7 @@ Common probes:
 - **ST-Link** — Bundled on every STM32 Nucleo and Discovery board. Good enough for most STM32 development. Open-source alternatives like `stlink` and `OpenOCD` support it. Newer versions (ST-Link V3) are significantly faster.
 - **CMSIS-DAP** — ARM's open standard for debug probes. Any vendor can build one. Performance varies. DAPLink is a common open-source firmware implementing this protocol. Useful when a vendor-neutral solution is needed or when building a custom probe.
 
-The probe selection matters less than expected for basic debugging. Where it matters is speed (flash programming throughput, single-step responsiveness) and advanced features (trace capture, real-time transfer). I started with the ST-Link on a Nucleo board and did not feel limited for months.
+The probe selection matters less than expected for basic debugging. Where it matters is speed (flash programming throughput, single-step responsiveness) and advanced features (trace capture, real-time transfer). The ST-Link built into a Nucleo board is enough to start with.
 
 ## Breakpoints
 
@@ -79,7 +79,7 @@ In practice, 4-8 breakpoints are available. This is enough most of the time, but
 
 Watchpoints (also called data breakpoints) halt the CPU when a specific memory address is read from or written to. The Cortex-M Data Watchpoint and Trace (DWT) unit provides 2-4 watchpoint comparators.
 
-Watchpoints are invaluable for a specific class of bugs: "something is corrupting this variable, and I do not know what." Set a watchpoint on the variable's address, and the CPU halts right after the write. The halt is not exact: the instruction responsible is usually one or a few before the one the debugger shows. Without watchpoints, the alternative is to audit every pointer access and every array bounds check manually. I have spent hours tracking down a corruption bug that a watchpoint found in seconds.
+Watchpoints are invaluable for a specific class of bugs: "something is corrupting this variable, and I do not know what." Set a watchpoint on the variable's address, and the CPU halts right after the write. The halt is not exact: the instruction responsible is usually one or a few before the one the debugger shows. Without watchpoints, the alternative is to audit every pointer access and every array bounds check manually. A watchpoint can find in seconds what that audit takes hours to find.
 
 Watchpoints can trigger on read, write, or both. They can also trigger on a specific data value on some implementations: on the Cortex-M3, one of the comparators can do this.
 

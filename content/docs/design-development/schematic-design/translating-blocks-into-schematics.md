@@ -18,7 +18,7 @@ The block diagram created during [system architecture]({{< relref "/docs/design-
 
 The key decision is granularity. Too few sheets and each one becomes a dense, unreadable wall of components. Too many sheets and all the time goes to navigating between them, losing sight of how signals flow through the system. A reasonable guideline: if a sheet requires scrolling or zooming to see the whole thing, it's too dense. If a sheet has fewer than a dozen components, it's probably too sparse and should be combined with related circuitry.
 
-For most projects I've worked on, organizing by function works well: one sheet for power supply and distribution, one for the microcontroller and its immediate support circuitry (crystal, decoupling, reset), one for each major peripheral interface (sensor front end, communication, motor drive), and one for connectors and mechanical interface. This keeps related circuits together and makes it natural to hand off sections for review or parallel development.
+Organizing by function suits most projects: one sheet for power supply and distribution, one for the microcontroller and its immediate support circuitry (crystal, decoupling, reset), one for each major peripheral interface (sensor front end, communication, motor drive), and one for connectors and mechanical interface. This keeps related circuits together and makes it natural to hand off sections for review or parallel development.
 
 ## Hierarchical vs Flat Schematics
 
@@ -28,7 +28,7 @@ Flat schematics are simpler to manage and work well for most projects up to mode
 
 Hierarchical schematics add a top-level sheet that looks like the block diagram, with each block expanding into a detailed sub-sheet. This is powerful for large designs — it makes navigation intuitive and preserves the architectural view. But it adds complexity to the design tool workflow. Ports on hierarchical blocks must be carefully maintained, and changes to interfaces between blocks require editing both the top-level sheet and the sub-sheets. For small-to-medium projects, the overhead often isn't worth it.
 
-My current approach: use flat schematics for most projects, but organize the sheets in a sequence that mirrors the block diagram. The first sheet is typically a title page or system overview, followed by power, then signal path from input to output. This gives the reader a logical flow without the structural overhead of hierarchy.
+A workable default: use flat schematics for most projects, but organize the sheets in a sequence that mirrors the block diagram. The first sheet is typically a title page or system overview, followed by power, then signal path from input to output. This gives the reader a logical flow without the structural overhead of hierarchy.
 
 ## Multi-Sheet Organization
 
@@ -62,15 +62,15 @@ These aren't rigid rules, and sometimes circuit topology makes strict left-to-ri
 
 Net names are the primary mechanism connecting signals across schematic sheets. Every net that leaves a sheet should have an explicit, meaningful name. Unnamed nets that happen to connect because the tool auto-assigned the same number are a maintenance disaster waiting to happen.
 
-Good net naming follows predictable patterns. Power rails should include their voltage: `VCC_3V3`, `VCC_5V`, `VIN_12V`. Signal names should indicate function: `SPI_CLK`, `I2C_SDA`, `ADC_CH0`. Active-low signals need a consistent prefix or suffix: `nRESET`, `nCS`, `nIRQ` (I prefer the `n` prefix, but some teams use `_B` suffix or an overbar).
+Good net naming follows predictable patterns. Power rails should include their voltage: `VCC_3V3`, `VCC_5V`, `VIN_12V`. Signal names should indicate function: `SPI_CLK`, `I2C_SDA`, `ADC_CH0`. Active-low signals need a consistent prefix or suffix: `nRESET`, `nCS`, `nIRQ` (an `n` prefix here; some teams use a `_B` suffix or an overbar).
 
 Bus signals benefit from consistent numbering: `DATA[0]`, `DATA[1]`, ... `DATA[7]`, or `ADDR[0:15]`. Most schematic tools support bus notation that allows drawing a single thick line representing all signals in the bus, with individual signals breaking out where they connect to pins. This dramatically cleans up schematics with wide parallel buses.
 
-One naming trap I've fallen into: using the same signal name for logically different nets. If two separate I2C buses exist in the design, naming them both `SDA` and `SCL` creates a short circuit. Use `I2C0_SDA`/`I2C1_SDA` or `SENSOR_SDA`/`DISPLAY_SDA` to distinguish them.
+One naming trap: using the same signal name for logically different nets. If two separate I2C buses exist in the design, naming them both `SDA` and `SCL` creates a short circuit. Use `I2C0_SDA`/`I2C1_SDA` or `SENSOR_SDA`/`DISPLAY_SDA` to distinguish them.
 
 ## Common Mistakes
 
-Even experienced designers make organizational errors that cause problems downstream. A few I've encountered or learned about the hard way:
+Organizational errors in a schematic cause problems downstream. A few to watch for:
 
 **Orphaned nets.** A net name on one sheet with no matching name anywhere else. The designer intended a connection, but a typo or copy-paste error means the signal goes nowhere. Most ERC (Electrical Rules Check) tools catch this, but only if they are actually run — and only if the warnings are not dismissed.
 

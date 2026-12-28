@@ -18,11 +18,11 @@ Signal names are the primary language of schematic communication. Looking at a s
 
 This matters most when the reader is not the one who named the signals. During a design review, a peer reviewer needs to understand the design quickly. During layout, the PCB designer needs to know which signals are critical. During debug, the engineer probing the board needs to identify signals without constantly referencing the schematic. Clear names make all of these interactions faster and less error-prone.
 
-Even for solo projects, naming discipline matters because the future reader of the schematic is effectively a different person. I've opened schematics I designed six months earlier and been unable to determine what certain signals were for, because I used vague names like `CTRL` or `SIG_IN` that made sense in the moment but carried no lasting meaning.
+Even for solo projects, naming discipline matters because the future reader of the schematic is effectively a different person. Vague names like `CTRL` or `SIG_IN` make sense in the moment but carry no lasting meaning, so six months later even the original designer may not be able to tell what a signal was for.
 
 ## Naming Convention Patterns
 
-A consistent convention eliminates ambiguity and makes names predictable. Here are the patterns I've settled on after trying several approaches:
+A consistent convention eliminates ambiguity and makes names predictable. These patterns work together:
 
 **Power rails include their voltage:** `VCC_3V3`, `VCC_1V8`, `VCC_5V0`, `VIN_12V`. This eliminates any confusion about which supply a component is connected to. For multiple instances of the same voltage (analog and digital 3.3V), add a qualifier: `VCC_3V3_ANALOG`, `VCC_3V3_DIGITAL`.
 
@@ -38,7 +38,7 @@ A consistent convention eliminates ambiguity and makes names predictable. Here a
 
 This deserves special attention because it causes real wiring errors on real boards. When a UART connects an MCU to a GPS module, the MCU's TX pin connects to the GPS module's RX pin, and vice versa. If both nets are simply called `TX` and `RX`, which is which?
 
-The clearest approach: name signals from one device's perspective and document that choice. I use the MCU's perspective since it's typically the "center" of the design: `MCU_UART1_TX` is the line carrying data FROM the MCU, which connects to the peripheral's RX pin. Alternatively, name by function: `GPS_DATA_TO_MCU` and `MCU_CMD_TO_GPS`.
+The clearest approach: name signals from one device's perspective and document that choice. The MCU's perspective is a natural choice, since it's typically the "center" of the design: `MCU_UART1_TX` is the line carrying data FROM the MCU, which connects to the peripheral's RX pin. Alternatively, name by function: `GPS_DATA_TO_MCU` and `MCU_CMD_TO_GPS`.
 
 Whatever convention is chosen, document it once and apply it uniformly. The worst outcome is inconsistency — some signals named from the MCU's perspective and others from the peripheral's perspective, with no way to tell which is which without tracing every connection.
 

@@ -26,7 +26,7 @@ This process introduces several layers of abstraction:
 
 ## Datasheet Specs vs Database Values
 
-The parametric database is a summary, not a replacement for the datasheet. I've seen designers make part selections entirely from parametric search results without opening a single datasheet. This works for generic, non-critical components (a 10k pull-up resistor, a bulk decoupling capacitor) but leads to bad choices for anything where performance matters.
+The parametric database is a summary, not a replacement for the datasheet. It is possible to select a part entirely from parametric search results without opening a single datasheet. This works for generic, non-critical components (a 10k pull-up resistor, a bulk decoupling capacitor) but leads to bad choices for anything where performance matters.
 
 The disconnect between database and datasheet manifests in several ways:
 
@@ -84,7 +84,7 @@ A better approach: start with loose filters (component type, approximate voltage
 
 No single distributor carries everything, and stock levels and pricing vary significantly between distributors. A part that's out of stock at Digi-Key might be available at Mouser, and the price at Newark might be 30% lower than either.
 
-Aggregator sites like Octopart and FindChips search across multiple distributors simultaneously, showing stock levels and pricing in one view. These are useful for initial availability checks, but I always verify availability directly at the distributor before placing an order — aggregator data can be delayed by hours or days.
+Aggregator sites like Octopart and FindChips search across multiple distributors simultaneously, showing stock levels and pricing in one view. These are useful for initial availability checks, but verify availability directly at the distributor before placing an order — aggregator data can be delayed by hours or days.
 
 For critical components, check at least two or three distributors. If stock is low everywhere, that's a warning sign of a supply problem. If stock is high at one distributor and zero at others, it might indicate a regional distribution arrangement or a recent allocation event.
 
