@@ -2,10 +2,10 @@
 title: "Field-Expedient RF Measurement"
 weight: 70
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Field-Expedient RF Measurement
@@ -19,7 +19,7 @@ A software-defined radio receiver (RTL-SDR at $25, or an Airspy/SDRplay at $100-
 What an SDR can do:
 
 - **Show what is there**: Tune to a frequency range and see what signals are present. Identify transmitter output, harmonics, interference sources, and ambient signals.
-- **Relative power comparison**: Compare antenna performance by switching antennas and observing the signal level change. If antenna A shows a signal at -35 dB on the SDR display and antenna B shows it at -29 dB, antenna B is roughly 6 dB better — regardless of the SDR's absolute calibration.
+- **Relative power comparison**: Compare antenna performance by switching antennas and observing the signal level change. If antenna A shows a signal at -35 dB on the SDR display and antenna B shows it at -29 dB, antenna B is roughly 6 dB better — regardless of the SDR's absolute calibration, as long as automatic gain control (AGC) is off and the gain is the same for both. With AGC on, the receiver hides the difference.
 - **Frequency identification**: SDRs use a synthesized local oscillator with reasonable frequency accuracy (1-2 ppm with a TCXO). They can identify signal frequencies to within a few hundred Hz at VHF.
 - **Modulation analysis**: Observe AM, FM, SSB, and digital modulation in real time. Listen to audio, examine the spectral shape of the modulation.
 - **Time-domain events on the waterfall**: The waterfall display shows frequency vs time, revealing intermittent signals, frequency hopping, and periodic interference.
@@ -68,7 +68,7 @@ A crude but genuinely useful transmitter test: connect an LED in series with a s
 
 This reveals nothing about frequency, spectral purity, or exact power — but it immediately answers the most basic question: "Is the transmitter producing any RF power at all?" During initial bring-up of a transmitter project, this is the first test. If the LED does not light, there is no point reaching for the spectrum analyzer.
 
-For higher power levels, a small incandescent lamp (like a #47 pilot lamp rated for 6.3 V, 150 mA) works as a dummy load and visual power indicator. At 1 watt, it glows dimly. At 5 watts, it is bright. This gives a rough, hands-on feel for power output.
+For higher power levels, a small incandescent lamp (like a #47 pilot lamp rated for 6.3 V, 150 mA) works as a rough load and visual power indicator. That rating is just under 1 watt, so at 1 watt it is at full brightness. Several watts will burn it out, leaving the transmitter with no load. Use a larger lamp, or several, for more power. A lamp is also far from 50 ohms when cold, so the transmitter sees a poor match. This gives a rough, hands-on feel for power output.
 
 ## Dummy Loads
 
@@ -96,7 +96,7 @@ The most powerful technique available to the modestly-equipped bench is comparis
 
 Examples:
 
-- Antenna comparison: Record the SDR signal level from a known broadcast station with antenna A. Switch to antenna B. The difference in signal level is the gain difference between the antennas — no calibrated receiver needed.
+- Antenna comparison: Record the SDR signal level from a known broadcast station with antenna A. Switch to antenna B, with AGC off and the gain unchanged. The difference in signal level is the gain difference between the antennas — no calibrated receiver needed.
 - Filter testing: Measure the signal through a direct connection (bypass the filter). Then measure through the filter. The difference is the filter's insertion loss at that frequency.
 - Cable loss: Compare the signal at the beginning and end of a cable at the same frequency.
 
