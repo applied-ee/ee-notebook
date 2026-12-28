@@ -2,10 +2,10 @@
 title: "Safe Smoke Testing"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Safe Smoke Testing
@@ -18,7 +18,7 @@ A current-limited bench power supply is the single most important tool for first
 
 **Setting the current limit:**
 - Calculate the expected board current at idle (no load, all regulators running, MCU in reset or low-power mode). This is typically in the tens to hundreds of milliamps for most small designs.
-- Set the current limit to 1.5x to 2x the expected idle current. This provides enough margin for normal inrush current (capacitor charging) while limiting fault current.
+- Set the current limit to 1.5x to 2x the expected idle current. This limits fault current. The supply may still limit briefly while capacitors charge, which is harmless if it recovers. If a converter keeps trying to start and failing, raise the limit in small steps.
 - If the expected current is unknown, start with a low limit (50-100 mA) and increase gradually.
 
 **What the current reading indicates:**
@@ -33,7 +33,7 @@ For boards with uncertain behavior, or for high-power designs where a fault coul
 
 1. **Start at zero volts.** Set the bench supply to 0V with the current limit set low.
 2. **Increase voltage slowly.** Turn the voltage up in steps — 0.5V, 1V, 2V — pausing at each step to observe the current reading.
-3. **Watch for discontinuities.** Current should increase smoothly as voltage rises (capacitors charging, regulator quiescent current increasing). A sudden jump in current at a specific voltage often indicates a component's breakdown voltage being reached — which shouldn't happen during normal ramp-up.
+3. **Watch for discontinuities.** Current should increase smoothly as voltage rises (capacitors charging, regulator quiescent current increasing). A jump in current at a specific voltage is usually a regulator starting up. Buck converters also draw more current at low input voltage and may stutter near their turn-on threshold. A jump that no regulator explains, or that comes with heat, deserves a stop: it can be a reversed part or a component's breakdown voltage being reached.
 4. **Stop at the operating voltage.** Once the supply voltage reaches the design's nominal input voltage, let the current stabilize and compare it to expectations.
 
 This approach is especially valuable for designs with multiple voltage regulators that cascade (a 12V input feeds a 5V regulator, which feeds a 3.3V regulator). As the input ramps up, each regulator comes online in sequence, and each one's startup can be observed.
@@ -63,6 +63,9 @@ The bench supply is the right tool for first power-on, every time. After the boa
 
 ## What to Watch For
 
+> [!WARNING]
+> **Wear eye protection for first power-on.** Reversed or overvolted electrolytic capacitors can burst, and tantalum capacitors can catch fire. Keep your face away from the board, ventilate the room, and clear the bench of anything flammable. Do the first power-on from a bench supply, not from a lithium battery, which can deliver enough current to start a fire.
+
 During the first few seconds of power-on:
 
 - **Current spike at turn-on.** A brief current spike (milliseconds) as input capacitors charge is normal. The current should then settle to a steady-state value. If the spike doesn't settle — current stays high — something is drawing continuous excess current.
@@ -76,7 +79,7 @@ During the first few seconds of power-on:
 Safe smoke testing is easier when the board itself has been designed with protection in mind:
 
 - **Polarity protection.** A series diode or reverse-polarity MOSFET on the power input prevents damage from reversed connections. The voltage drop of a diode (0.3-0.7V) is worth the protection during development.
-- **Fuses.** A fuse on the power input limits fault current to the fuse rating. Fuses are slow (they take time to blow), so they don't protect against short transients, but they prevent sustained high-current faults from destroying traces. PTC (resettable) fuses are useful during development because they reset after the fault is removed.
+- **Fuses.** A fuse on the power input disconnects a sustained fault. It does not limit the current to its rating: it can carry that rating forever, and may need twice as much to open within a second. Fuses don't protect against short transients, but they prevent sustained high-current faults from destroying traces, as long as the source can deliver enough current to blow them. PTC (resettable) fuses are useful during development because they reset after the fault is removed.
 - **Current sense resistors.** Small-value resistors in series with power rails allow current measurement without breaking the circuit. Monitoring the voltage across these resistors during bring-up provides per-rail current data.
 - **Load switches with enable control.** Power distribution through load switches or enable-controlled regulators allows bringing up sections of the board independently. This isolates faults to specific subsystems.
 
@@ -86,7 +89,7 @@ See [Design for Test]({{< relref "/docs/design-development/schematic-design/desi
 
 Despite precautions, sometimes a component fails. The response procedure:
 
-1. **Disconnect power immediately.** Turn off the bench supply. Don't try to diagnose while the board is still powered.
+1. **Disconnect power immediately.** Turn off the bench supply. Don't try to diagnose while the board is still powered. Don't breathe the smoke. If a lithium battery is smoking, hissing, or swelling, get away from it and call the fire service; don't try to unplug it.
 2. **Identify the failed component.** Look for visual damage: charred marks, cracked packages, discolored PCB. Smell can also be diagnostic — burnt resin smells different from burnt silicon.
 3. **Analyze why.** Was the component reversed? Was it overloaded? Did a design error put the wrong voltage on it? Is the footprint wrong, connecting the wrong pins? Understanding the cause is more important than replacing the component — if the failure isn't understood, the replacement will fail too.
 4. **Check for collateral damage.** A failed component may have stressed others. If a regulator shorted, the downstream ICs may have been exposed to the unregulated input voltage. If a capacitor failed short, the components sharing its power rail may have been current-starved.
@@ -99,24 +102,27 @@ Do not apply power again until the failure is understood. "Maybe it was just a b
 After the initial bring-up validates basic functionality, a thermal soak test reveals marginal issues:
 
 - Power the board at its normal operating conditions.
-- Leave it running for 8-24 hours.
+- Run it for 8-24 hours in total, with someone in the room. Several attended sessions are fine.
 - Check it periodically (or continuously, with data logging) for: voltage drift, increased current draw, increased temperature, communication errors, or output degradation.
 
 Components that are marginally within their operating range — a regulator running near its thermal limit, a capacitor with too little voltage margin, a solder joint that's barely making contact — will fail during an extended test. Finding these issues in a controlled test is far better than finding them in the field.
 
-A simple version of this test is to leave the board running on the bench while doing other work, glancing at it occasionally. A more rigorous version uses automated monitoring: log supply current, board temperature, and key output parameters over time.
+A simple version of this test is to leave the board running on the bench while doing other work nearby, and check it often. A more rigorous version uses automated monitoring: log supply current, board temperature, and key output parameters over time.
+
+> [!WARNING]
+> **Don't leave an unproven board running overnight or in an empty room.** A part that fails after hours can start a fire. Keep the current limit just above normal draw, put the board on a non-flammable surface with nothing burnable nearby, and never soak-test an unattended board with a lithium battery connected. Logging alone doesn't make it safe: the supply must also shut off by itself on overcurrent or overheating.
 
 ## Tips
 
 - Always use a current-limited bench supply for first power-on — set the limit to 1.5-2x the expected idle current and ramp the voltage up gradually
 - Watch the current reading at each voltage step during ramp-up; a sudden jump or failure to settle reveals problems before they become destructive
 - Design boards with protection features (polarity protection, fuses, load switches) from the start to make smoke testing safer and fault isolation easier
-- After initial bring-up succeeds, run an extended thermal soak test (8-24 hours) to catch marginal components that pass short-duration testing
+- After initial bring-up succeeds, run an extended, attended thermal soak test (8-24 hours in total) to catch marginal components that pass short-duration testing
 
 ## Caveats
 
 - **Current limit set too low prevents startup.** Switching regulators and MCUs with large decoupling capacitance need a brief inrush current that may exceed the idle current by 5-10x — if the current limit is too aggressive, the board will never start
-- **Wall adapters can deliver destructive fault current.** A 12V / 2A wall adapter will happily deliver 2A into a shorted board, which is enough to vaporize a thin trace; never use a wall adapter for first power-on
+- **Wall adapters can deliver destructive fault current.** A 12V / 2A wall adapter will happily deliver 2A into a shorted board, which is enough to overheat a thin trace (a 6 mil trace rises by well over 100C) and destroy the shorted part; never use a wall adapter for first power-on
 - **Smoke doesn't always mean the board is dead.** Sometimes only one component fails, and the rest of the board is fine — a careful diagnosis before declaring the board dead can save a week of waiting for a new PCB
 - **Not all failures produce smoke.** A reversed zener diode might quietly clamp a signal to the wrong voltage, or a misplaced feedback resistor might set a regulator to 4.2V instead of 3.3V; silent failures are harder to find than dramatic ones
 - **Current-limited supplies can cause confusing behavior.** If the supply is in current limiting during operation, the board is getting less voltage than expected, which can cause erratic behavior that looks like a firmware bug or a design error; always check whether the supply is in regulation before investigating other issues

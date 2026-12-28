@@ -2,10 +2,10 @@
 title: "Power-First Validation"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Power-First Validation
@@ -64,9 +64,12 @@ If sequencing is wrong, the consequences range from "nothing noticeable" to "ins
 After the power rails are verified and stable, leave the board powered for five minutes, then check the temperature of every component — or at least every power component, every voltage regulator, and every IC.
 
 **Methods:**
-- **Finger test.** If all voltages are safe to touch (below ~50V), carefully touch each component. Anything too hot to touch (above ~60C) is running hotter than it should for most applications. This is crude but effective for catching gross problems.
+- **Finger test (last resort).** Use only on a board where every voltage is below ~50V and nothing is connected to mains. Bring a dry finger close first and feel for heat before a brief touch. Anything too hot to keep a finger on (above ~60C) deserves a proper measurement.
 - **IR thermometer (non-contact).** A spot pyrometer gives a temperature reading without touching the component. Good for quick surveys but not accurate for small components (the measurement spot may be larger than the part).
-- **Thermal camera.** The best tool for thermal assessment. An IR camera shows the temperature distribution across the entire board in a single image, making it immediately obvious which components are hot and which are normal. Even an inexpensive USB thermal camera (like the FLIR ONE or Seek Thermal) is useful.
+- **Thermal camera.** The best tool for thermal assessment. An IR camera shows the temperature distribution across the entire board in a single image, making it immediately obvious which components are hot and which are normal. Even an inexpensive USB thermal camera (like the FLIR ONE or Seek Thermal) is useful. Shiny metal such as tabs, cans, and bare copper reads much colder than it is; a piece of matte tape on the surface fixes that.
+
+> [!WARNING]
+> **A failed part can burn a finger instantly.** Shorted components pass 100C within seconds. Never use touch on a board with a mains supply, a non-isolated converter, or charged high-voltage capacitors, even to check a low-voltage part: heatsinks and tabs can be live. See [Can I Probe This Safely?]({{< relref "/docs/measurement/safety-high-energy/can-i-probe-safely" >}}).
 
 What to look for:
 - **Components that are unexpectedly hot.** A voltage regulator running at 80C might be normal (check the thermal design). A bypass capacitor running at 80C is not normal — it indicates either excess current through the capacitor or proximity to a heat source.
@@ -95,7 +98,7 @@ A subtle but important test: does the circuit's behavior change when the supply 
 
 This test reveals circuits that are sensitive to supply noise or supply variation:
 - **Vary the input voltage by +/-10%** from the nominal value. If the circuit uses a regulated supply, the output should be independent of the input (within the regulator's line regulation specification). If behavior changes, the regulator may not be providing adequate rejection, or the circuit may be sensitive to a rail that isn't regulated.
-- **Add noise to the supply.** A function generator in series with the supply (using a coupling capacitor or a series resistor) can inject known disturbances. Measuring the output while sweeping the injection frequency reveals the power supply rejection ratio (PSRR) at each frequency.
+- **Add noise to the supply.** An injection transformer or a line injector in series with the supply can add known disturbances. Don't wire a function generator straight in series: its output is usually earthed, has 50 ohms in series, and can be damaged by the supply current. Measuring the output while sweeping the injection frequency reveals the power supply rejection ratio (PSRR) at each frequency.
 
 This test is especially important for analog circuits, precision measurement systems, and audio equipment — anywhere that power supply contamination affects the output.
 
@@ -109,7 +112,7 @@ This test is especially important for analog circuits, precision measurement sys
 ## Caveats
 
 - **Multimeter readings hide ripple.** A multimeter shows the average DC voltage — a supply rail with 3.3V average and 500 mV peak-to-peak ripple reads "3.3V" on the meter but is far from a clean 3.3V
-- **Probe ground lead inductance distorts ripple measurements.** The standard 6-inch scope probe ground lead adds enough inductance to ring at the switching frequency, making ripple look worse than it is; use the probe's ground spring (tip-and-barrel measurement) for accurate ripple readings
+- **Probe ground lead inductance distorts ripple measurements.** The standard 6-inch scope probe ground lead adds enough inductance to ring at tens to hundreds of MHz on every switching edge, making ripple look worse than it is; use the probe's ground spring (tip-and-barrel measurement) for accurate ripple readings
 - **Current limiting can mask startup problems.** If the bench supply's current limit is set too low, a regulator may not start up properly — it needs a brief inrush current to charge the output capacitors
 - **Sequencing violations don't always cause immediate damage.** A device that survives incorrect power sequencing today may develop latent damage that causes failure later — a working board doesn't guarantee correct sequencing
 - **Cold solder joints on power pads cause intermittent behavior.** A regulator with a poorly soldered input or output pad may work at low current and fail under load; if a rail droops under load, check the solder joints before suspecting the component

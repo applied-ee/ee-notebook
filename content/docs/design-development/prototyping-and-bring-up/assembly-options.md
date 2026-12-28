@@ -2,10 +2,10 @@
 title: "Assembly Options"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Assembly Options
@@ -60,6 +60,9 @@ For boards with many SMD components, reflowing the entire board at once is far m
 - **Hot plates and skillets** provide bottom-only heating, which works for single-sided boards. Less even than an oven, but adequate for prototyping.
 - **Hot air** can reflow an entire small board when applied slowly across the whole board area.
 
+> [!WARNING]
+> **Never cook food again in an oven or skillet used for soldering.** Solder and flux residue stays behind. Reflow in a ventilated space, not a kitchen, keep flammable things away, and stay with it until it has cooled. Fitting a controller to a toaster oven means working on mains wiring: buy a finished controller or a purpose-built oven unless that kind of work is familiar.
+
 The stencil is critical. A well-cut stainless steel stencil (available from the same companies that make PCBs — often for $5-$15 with a board order) deposits precise solder paste volumes on each pad. Without a stencil, the alternatives are dispensing paste from a syringe (slow and inconsistent) or spreading it by hand (very inconsistent).
 
 ## Pick-and-Place Services
@@ -69,7 +72,7 @@ For more than a handful of boards, or for boards with components that are diffic
 **Common services:**
 - **JLCPCB** — Low-cost assembly from their parts inventory. Fast turnaround, limited component selection (their in-stock parts only, though extended libraries are improving). Best for designs using common jellybean parts.
 - **PCBWay** — Broader component sourcing options, including customer-supplied parts. More flexibility but higher cost and longer turnaround.
-- **MacroFab, Tempo Automation, Advanced Assembly** — North American services with faster turnaround, better communication, and higher prices. Better for complex or time-critical builds.
+- **MacroFab, Advanced Assembly** — North American services with faster turnaround, better communication, and higher prices. Better for complex or time-critical builds.
 - **Local assembly houses** — Worth finding for fast iteration. Being able to visit the factory, review the first board, and make adjustments is invaluable.
 
 **Required deliverables:**
@@ -129,4 +132,4 @@ For a single prototype, hand assembly is almost always faster in wall-clock time
 - **Assembly services have component constraints.** JLCPCB's "basic" parts list is limited — if the design uses parts not in their inventory, "extended" parts cost extra, or components must be supplied separately, adding time and cost
 - **First-article inspection saves money.** When using an assembly service for the first time, requesting a first-article inspection means one board is built and photographed before assembling the full batch — catching a rotated IC on one board is cheaper than finding it on fifty
 - **ESD precautions apply during hand assembly.** An ESD wrist strap and grounded mat cost $20; replacing a static-damaged IC on a finished board costs hours — ESD protection is essential, especially when handling CMOS devices and sensitive analog parts
-- **Clean the flux.** Flux residue is conductive when wet and can be corrosive over time — for any board that needs to be reliable, cleaning the flux after soldering with isopropyl alcohol and a brush is adequate for most no-clean fluxes, despite the name
+- **Clean the flux.** Flux residue is conductive when wet and can be corrosive over time — for any board that needs to be reliable, remove it completely: scrub with isopropyl alcohol and a brush, then rinse and wipe the dissolved flux away before it dries. No-clean flux is the exception. Leave it alone or remove all of it, because partial cleaning spreads the residue and can be worse than none
