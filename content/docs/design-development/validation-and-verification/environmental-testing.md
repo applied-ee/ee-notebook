@@ -2,10 +2,10 @@
 title: "Environmental Testing"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Environmental Testing
@@ -49,7 +49,7 @@ Formal vibration testing requires a shaker table, which is expensive equipment. 
 
 Electrostatic discharge is a real-world threat that's easy to ignore on the bench, where the operator wears a wrist strap and works on a grounded mat. Users don't have ESD protection. They touch buttons, plug in cables, and walk across carpets in dry winter air.
 
-The IEC 61000-4-2 standard defines ESD test levels: contact discharge at 2, 4, 6, and 8 kV, and air discharge at 2, 4, 8, and 15 kV. For consumer products, surviving level 2 (4 kV contact, 8 kV air) is a common target. Every external connector, button, switch, and exposed metal surface is a potential ESD entry point.
+The IEC 61000-4-2 standard defines ESD test levels: contact discharge at 2, 4, 6, and 8 kV, and air discharge at 2, 4, 8, and 15 kV. For consumer products, surviving 4 kV contact (level 2) and 8 kV air (level 3) is a common target. Every external connector, button, switch, and exposed metal surface is a potential ESD entry point.
 
 ESD protection starts at the schematic level — TVS diodes, series resistors, and proper grounding at every external interface. But it's validated through testing, and testing often reveals paths that the schematic analysis missed: unexpected coupling through enclosure gaps, sneak paths through internal wiring, or protection components that don't respond fast enough.
 
@@ -69,7 +69,10 @@ The sweet spot is a prototype that's physically representative of the final desi
 
 ## Budget-Friendly Environmental Testing
 
-Professional environmental test chambers cost thousands to tens of thousands of dollars. For small-scale and learning projects, creative alternatives work for initial screening:
+Professional environmental test chambers cost thousands to tens of thousands of dollars. For small-scale and learning projects, creative alternatives work for initial screening.
+
+> [!WARNING]
+> **Take lithium batteries out before any heat test.** Overheating a cell can start a fire that can't be put out easily. Power the board from a bench supply outside the oven instead. Don't charge lithium cells below 0C either, which damages them permanently. Don't cook food in an oven used for electronics, stay with any heated test, and let a board from the freezer dry completely before powering it, unless condensation is what is being tested.
 
 - **Cold testing**: A household freezer reaches -18C to -20C. Not -40C, but enough to catch many cold-start problems.
 - **Hot testing**: A heat gun with a thermocouple for monitoring. Apply heat carefully to avoid localized hot spots. An oven set to a known temperature works for soak testing.

@@ -2,10 +2,10 @@
 title: "Margin Testing"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Margin Testing
@@ -48,7 +48,7 @@ For digital outputs, the load includes both DC current and capacitive loading. A
 
 For designs with clock signals or oscillators, varying the clock frequency reveals timing margin problems. A digital system that works at 16 MHz might fail at 17 MHz, indicating that the timing margins are thin. If the design is supposed to work at 16 MHz with a 50 ppm oscillator, testing at 16.1 MHz and 15.9 MHz verifies that the tolerance is actually accommodated.
 
-Clock margin testing is especially important for communication interfaces. SPI, I2C, UART, and other serial protocols have timing specifications that must be met at both ends of the link. Running the clock slightly faster than nominal reveals setup time violations; slightly slower reveals hold time violations. Both are bugs waiting to happen.
+Clock margin testing is especially important for communication interfaces. SPI, I2C, UART, and other serial protocols have timing specifications that must be met at both ends of the link. Running the clock slightly faster than nominal reveals setup time violations. Hold time violations don't depend on the clock frequency, so slowing the clock neither reveals nor fixes them. Varying supply voltage and temperature does reveal them. Both are bugs waiting to happen.
 
 ## The "Works on My Bench" Problem
 
@@ -88,7 +88,7 @@ Creating a shmoo plot requires automated testing or a lot of patience. For criti
 ## Caveats
 
 - **Nominal testing proves nothing.** Passing at 3.3V and 25C means the circuit works under ideal conditions. It says nothing about real-world robustness. Margin testing is where real confidence comes from
-- **Self-heating eats margin.** A device that runs at 50C ambient might reach 70C internally due to power dissipation. The margin from the 85C spec is 15 degrees, not 35. Measure junction or case temperature, not ambient
+- **Self-heating eats margin.** A device that runs at 50C ambient might reach 70C internally due to power dissipation. Check what the 85C in the datasheet refers to. If it is a case temperature, the margin is 15 degrees, not 35. If it is an ambient rating, as on most industrial parts, the junction has its own higher limit, and both must be met
 - **Component tolerances stack.** Each component in a signal chain contributes its own error. The total error is the combination of all tolerances — and it's always worse than any single component's tolerance suggests
 - **Transient loads are worse than steady state.** A power supply that regulates cleanly at 1A may overshoot badly when the load steps from 100 mA to 1A in microseconds. Test the transitions, not just the endpoints
 - **The first failure is the margin boundary.** When margin testing reveals a failure at 3.0V but the spec says 3.15V minimum, the margin is 150 mV. Is that enough? It depends on the application — but now the number is known instead of guessed
