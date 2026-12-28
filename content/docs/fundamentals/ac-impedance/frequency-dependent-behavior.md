@@ -2,10 +2,10 @@
 title: "Frequency-Dependent Behavior"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Frequency-Dependent Behavior
@@ -38,7 +38,7 @@ At the SRF, the capacitive reactance and inductive reactance from ESL are equal 
 
 Typical SRF values:
 - Large electrolytic (100 µF): SRF might be 10-100 kHz
-- 100 nF MLCC (0805 package): SRF around 20-30 MHz
+- 100 nF MLCC (0805 package): SRF around 15-25 MHz
 - 100 pF C0G (0402 package): SRF might be 500 MHz to 1 GHz+
 
 ### The Impedance Curve
@@ -53,7 +53,7 @@ Reading these curves is one of the most practical skills for selecting bypass an
 
 ### Why "10 µF" Isn't 10 µF Everywhere
 
-Beyond DC bias effects (covered in [Capacitors]({{< relref "../passive-components/capacitors" >}})), the effective impedance of a capacitor changes dramatically with frequency. A 10 µF electrolytic might have minimum impedance around 50 kHz. At 10 MHz, it's fully inductive and essentially useless as a capacitor. This is why decoupling strategies use multiple capacitor values in parallel — each one covers a different frequency range.
+Beyond DC bias effects (covered in [Capacitors]({{< relref "../passive-components/capacitors" >}})), the effective impedance of a capacitor changes dramatically with frequency. A 10 µF aluminum electrolytic stops acting like a capacitor above roughly 10 kHz, where its ESR takes over. From there to tens of megahertz it behaves like a resistor of an ohm or two, and beyond that like an inductor. Instead of a sharp V, its curve is a wide, flat-bottomed U. This is why decoupling strategies use multiple capacitor values in parallel — each one covers a different frequency range.
 
 ## Inductors at Frequency
 
@@ -89,13 +89,13 @@ A filter's real-world response diverges from the ideal as component parasitics k
 
 ### Signal Integrity
 
-Fast digital edges contain frequency content well above the fundamental clock rate. A bypass cap that's fine for a 10 MHz clock might be useless for the 1 ns edges on that same clock (which contain energy into the GHz range). This is where ESL and package inductance become the dominant design constraints.
+Fast digital edges contain frequency content well above the fundamental clock rate. A bypass cap that's fine for a 10 MHz clock might be useless for the 1 ns edges on that same clock (which contain strong content up to about 350-500 MHz). This is where ESL and package inductance become the dominant design constraints.
 
 ## Tips
 
 - **Always check impedance curves, not just capacitance or inductance values** — The impedance vs. frequency plot tells you what the component actually does at your operating frequency. The nominal value alone is misleading
 - **Smaller packages have lower ESL and higher SRF** — An 0402 cap reaches higher frequencies than an 0805 of the same value. When high-frequency performance matters, package size is as important as capacitance
-- **Parallel capacitors of the same value beat a single larger cap for high-frequency performance** — Two 100 nF caps in parallel have half the ESR and half the ESL of a single one, with the same total capacitance. The SRF stays roughly the same but the impedance minimum is lower
+- **Parallel capacitors of the same value beat a single larger cap for high-frequency performance** — Two 100 nF caps in parallel give 200 nF with half the ESR and half the ESL of one of them. Their SRF stays that of a single 100 nF part, while a single 200 nF cap in the same package has a lower SRF and a higher impedance above it
 - **Wire-wound resistors are inductors at high frequency** — Use film or thin-film resistors when frequency behavior matters. Carbon composition resistors have lower parasitic inductance than wire-wound
 
 ## Caveats

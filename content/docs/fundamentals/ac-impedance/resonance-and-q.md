@@ -2,10 +2,10 @@
 title: "Resonance & Q Factor"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Resonance & Q Factor
@@ -168,11 +168,11 @@ A resonant circuit at 1 MHz with Q = 100 has a 3 dB bandwidth of 10 kHz. The hig
 
 ### What Q Values Mean in Practice
 
-- **Q < 1** — Overdamped. No real resonance, just a gentle roll-off. This is what many power supply filters look like intentionally
-- **Q = 0.5 to 1** — Critically damped to slightly underdamped. Often the design target for maximally flat (Butterworth) filter responses
+- **Q < 0.5** — Overdamped. No real resonance, just a gentle roll-off. This is what many power supply filters look like intentionally
+- **Q = 0.5 to 1** — Critically damped (exactly 0.5) to slightly underdamped. Often the design target: a maximally flat (Butterworth) second-order filter has Q = 0.707
 - **Q = 5 to 50** — Moderate Q. Typical of practical LC filters, tuned amplifier stages, and IF transformers
-- **Q = 100 to 1000+** — High Q. Quartz crystals, ceramic resonators, cavity resonators. Very narrow bandwidth and sharp frequency selection
-- **Q > 10,000** — Extremely high Q. Found in high-quality quartz crystals used for frequency standards and precision oscillators
+- **Q = 100 to several thousand** — High Q. Good air-core RF coils, ceramic resonators, cavity resonators. Very narrow bandwidth and sharp frequency selection
+- **Q > 10,000** — Extremely high Q. Found in quartz crystals, with the best ones used for frequency standards and precision oscillators
 
 ## Loaded vs. Unloaded Q
 
@@ -202,7 +202,7 @@ This matters a lot in practice. A high-Q inductor in a tank circuit might have Q
 
 ### Crystal Operation
 
-Quartz crystals are mechanical resonators with extremely high Q (typically 10,000 to 100,000+). They have both a series and parallel resonant frequency very close together. The series resonant frequency is where the crystal impedance is minimum (acts like a very low resistance). The parallel resonant frequency — slightly higher — is where the impedance is maximum. Crystal oscillator circuits are designed to operate at one or the other, and the crystal specification (series vs. parallel cut) must match the circuit type.
+Quartz crystals are mechanical resonators with extremely high Q (typically 10,000 to 100,000+). They have both a series and parallel resonant frequency very close together. The series resonant frequency is where the crystal impedance is minimum (acts like a very low resistance). The parallel resonant frequency — slightly higher — is where the impedance is maximum. Oscillators below about 30 MHz usually run between the two, where the crystal looks inductive, and the load capacitance sets the exact frequency. Others run at series resonance. The crystal specification (series resonant, or parallel resonant with a stated load capacitance) must match the circuit type.
 
 ## Why Every Real Circuit Has Unintended Resonances
 
@@ -219,7 +219,7 @@ Identifying and damping unwanted resonances is a recurring theme in EMC work, po
 ## Tips
 
 - **Use f₀ = 1/(2π√LC) as a diagnostic tool** — When you see ringing on a scope, measure the frequency. Then work backwards to figure out what L and C are resonating. The frequency often points directly to the culprit
-- **Damping resistors kill unwanted resonance** — A small resistor in series with an inductor (or parallel with a capacitor) lowers Q and suppresses ringing. The tradeoff is reduced filter performance or increased losses, but in many cases a controlled low-Q response is better than an unpredictable high-Q one
+- **Damping resistors kill unwanted resonance** — A small resistor in series with the inductor lowers Q and suppresses ringing. So does a resistor across the capacitor, but that one has to be near the ringing impedance √(L/C), usually with a larger capacitor in series so it doesn't load the DC. The tradeoff is reduced filter performance or increased losses, but in many cases a controlled low-Q response is better than an unpredictable high-Q one
 - **Check component SRF against operating frequency** — If a capacitor's SRF is below the operating frequency, it's an inductor at that frequency. If an inductor's SRF is below the operating frequency, it's a capacitor. Neither is doing its intended job
 - **Higher Q means more sensitivity to component tolerance** — A high-Q filter needs tighter component values. A 5% tolerance on L or C shifts f₀ by up to 2.5%, which might be a large fraction of the bandwidth if Q is high
 
