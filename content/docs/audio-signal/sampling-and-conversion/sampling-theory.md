@@ -2,10 +2,10 @@
 title: "Sampling Theory"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Sampling Theory
@@ -76,7 +76,7 @@ The sampling theorem assumes ideal conditions that real systems don't provide:
 ## Caveats
 
 - **Aliasing is not always obvious** — An aliased signal looks perfectly legitimate in the sampled data. Without knowing the original signal content, there's no way to tell that a frequency component is aliased. This is why anti-alias filters are designed for worst-case, not typical conditions
-- **Nyquist applies to signal bandwidth, not to the center frequency** — Bandpass sampling (undersampling) deliberately aliases a high-frequency signal to a lower frequency. A 10 MHz signal with 1 MHz bandwidth can be sampled at 2+ MHz, not 20+ MHz — but the anti-alias filter must be a bandpass filter that rejects all unwanted alias bands
+- **Nyquist applies to signal bandwidth, not to the center frequency** — Bandpass sampling (undersampling) deliberately aliases a high-frequency signal to a lower frequency. A 10 MHz signal with 1 MHz bandwidth can be sampled at just over 2 MHz, not 20+ MHz. Only certain rates work (here 2.10-2.11 MHz, 2.33-2.38 MHz, and so on), because at the others the band folds onto itself. Also, the anti-alias filter must be a bandpass filter that rejects all unwanted alias bands
 - **"44.1 kHz can capture 22.05 kHz" is misleading** — Technically true, but the anti-alias filter must achieve full rejection between 20 kHz and 22.05 kHz — a transition band of only 2.05 kHz. This requires a very steep filter, which is why 44.1 kHz was a challenging design target for early CD players
 - **Higher sample rates don't always help** — Sampling at 192 kHz for content that only contains energy below 20 kHz wastes storage and processing with no audible benefit. The advantage of higher rates is relaxed anti-alias filter requirements and lower latency, not extended frequency response
 - **Aliasing affects noise too** — Broadband noise above Nyquist aliases back into the signal band. An anti-alias filter that only filters the signal and ignores wideband noise will have a higher-than-expected noise floor after sampling
