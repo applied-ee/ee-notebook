@@ -2,15 +2,15 @@
 title: "Balanced vs Unbalanced"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Balanced vs Unbalanced
 
-Every signal needs a go path and a return path. How those two paths are arranged — one conductor referenced to ground, or two conductors carrying equal and opposite voltages — determines how much noise the link picks up, how far the signal can travel, and what it costs. This is one of the most fundamental structural decisions in any signal chain.
+Every signal needs a go path and a return path. How those two paths are arranged — one conductor referenced to a shared ground, or two matched conductors — determines how much noise the link picks up, how far the signal can travel, and what it costs. This is one of the most fundamental structural decisions in any signal chain.
 
 ## Unbalanced (Single-Ended)
 
@@ -55,7 +55,7 @@ The vulnerability: any noise voltage on the ground return path adds directly to 
 
 ## Balanced (Differential)
 
-The signal is split across two conductors as equal and opposite voltages. The receiver measures the difference between them, ignoring anything that appears equally on both.
+Two conductors carry the signal, and both have the **same impedance to ground**. That match is what makes a line balanced. Usually they also carry equal and opposite voltages, as shown here, but the noise rejection comes from the matched impedances, not from the opposite voltages. The receiver measures the difference between the two, ignoring anything that appears equally on both.
 
 {{< graphviz >}}
 digraph balanced {
@@ -94,7 +94,7 @@ digraph balanced {
 }
 {{< /graphviz >}}
 
-The source drives two conductors with equal and opposite voltages: when one is +1 V, the other is -1 V. The signal information is entirely in the difference between them. Noise from external sources — electromagnetic interference, ground potential differences, capacitive coupling — tends to affect both conductors equally, because they run physically close together (twisted pair, parallel traces, or conductors in the same cable).
+The source usually drives the two conductors with equal and opposite voltages: when one is +1 V, the other is -1 V. The signal information is entirely in the difference between them. Noise from external sources — electromagnetic interference, ground potential differences, capacitive coupling — tends to affect both conductors equally, because they run physically close together (twisted pair, parallel traces, or conductors in the same cable).
 
 The receiver takes the difference: (+V + noise) - (-V + noise) = 2V. The noise cancels.
 
@@ -174,7 +174,7 @@ Converting between balanced and unbalanced signals is common and requires a devi
 
 **Balun (balanced-to-unbalanced).** The name literally describes the function. Baluns come in transformer and active forms:
 
-- **Transformer balun** — A winding with a center tap (or two separate windings) converts between a single-ended signal referenced to ground and a differential signal on two conductors. Provides galvanic isolation. Common in RF (antenna feedpoints) and audio (DI boxes).
+- **Transformer balun** — A winding with a center tap (or two separate windings) converts between a single-ended signal referenced to ground and a differential signal on two conductors. Provides galvanic isolation if the windings are separate. Common in RF (antenna feedpoints) and audio (DI boxes). Many RF baluns are transmission-line or autotransformer types, which have a DC path through them and don't isolate.
 - **Active balun** — An op-amp or dedicated IC splits a single-ended signal into differential, or combines differential into single-ended. No isolation, but can provide gain and wider bandwidth. Common in high-speed digital and video.
 
 **DI box (Direct Injection)** — An audio-specific balun, typically transformer-based, that converts a high-impedance unbalanced source (guitar, keyboard) to a low-impedance balanced output for a mixing console. Often includes a ground lift switch.
@@ -240,16 +240,16 @@ The choice is almost always a noise-vs-cost tradeoff. Unbalanced is simpler, che
 
 ## Tips
 
-- **Ground the shield at one end for audio, both ends for RF.** Audio practice grounds one end to avoid ground loops. RF practice grounds both ends for continuous high-frequency shielding. Using the wrong convention in either domain degrades performance
+- **Bond a balanced cable's shield to the chassis at both ends.** This is the AES48 method for audio, and RF needs it too. It works when the shield goes to the metal chassis right at the connector, not to signal ground on the board. Much equipment gets that wrong, and then shield current causes hum. Disconnecting the shield at one end is the common workaround, at the cost of weaker protection against radio interference
 - **Check that the expected common-mode voltage stays within the receiver's rated range.** A differential receiver rated for ±10 V common-mode will saturate or sustain damage beyond that limit — including ground potential differences and noise peaks
-- **Use a proper balun when converting between balanced and unbalanced, rather than floating or grounding one leg.** Improvised connections break the symmetry that makes common-mode rejection work. A transformer balun also provides galvanic isolation, which eliminates ground loops entirely
+- **Use a proper balun when converting between balanced and unbalanced, rather than floating or grounding one leg.** Improvised connections break the symmetry that makes common-mode rejection work. A transformer with separate windings also provides galvanic isolation, which breaks the ground loop
 - **Test balance by comparing impedance to ground on each leg.** A significant difference indicates asymmetry that will degrade CMRR — a fast diagnostic before looking at the signal itself
 
 ## Caveats
 
 - **Balanced is not the same as shielded.** A balanced cable can be unshielded (like Cat5e Ethernet UTP), and an unbalanced cable can be shielded (like coax). The shield provides electrostatic screening; balance provides common-mode rejection. They address different noise mechanisms and are often used together, but one does not imply the other
 - **The shield on a balanced cable is not a signal conductor.** In a shielded balanced cable (like XLR audio cable), the shield is separate from the two signal conductors. The signal is the difference between the two inner conductors; the shield handles electrostatic interference. Connecting the shield as a signal return defeats the balanced topology
-- **Driving a balanced input with an unbalanced source loses CMRR.** Connecting a single-ended source to one leg of a differential input and grounding the other leg removes the balance — noise on the ground appears on one input but not the other, and CMRR drops to near zero. A balun or proper differential drive is needed to maintain rejection
+- **Driving a balanced input with an unbalanced source can lose the CMRR.** It depends on where the other leg is grounded. Grounded at the receiver, the noise between the two grounds appears on one input but not the other, and rejection is lost. Run as a second wire all the way back to the source's ground, the input still rejects much of that noise, limited by the mismatch between the source impedance on one leg and a plain wire on the other. A transformer does better still
 - **"Balanced" in RF mixer terminology is related but distinct.** A "balanced mixer" or "double-balanced mixer" refers to the internal topology of the mixer (how the diodes or transistors are arranged for port-to-port isolation), not to balanced signal transmission. The concepts share the idea of symmetry and cancellation, but the context is different
 
 ## In Practice

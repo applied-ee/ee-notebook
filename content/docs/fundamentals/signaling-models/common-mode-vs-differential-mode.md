@@ -2,10 +2,10 @@
 title: "Common-Mode vs Differential-Mode"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Common-Mode vs Differential-Mode
@@ -88,7 +88,7 @@ No real receiver has infinite Common-Mode Rejection Ratio. CMRR is limited by as
 
 **Input impedance imbalance.** If the two inputs have slightly different impedances (from parasitic capacitance, PCB trace mismatch, or connector asymmetry), common-mode current flows unequally, creating a differential voltage from a common-mode source.
 
-**Frequency dependence.** At DC, CMRR can be very high (120+ dB for precision instrumentation amps). As frequency increases, parasitic capacitances create asymmetric paths and CMRR degrades — often at 20 dB per decade. An amp with 100 dB CMRR at DC might have only 60 dB at 1 kHz and 40 dB at 100 kHz.
+**Frequency dependence.** At DC, CMRR can be very high (120+ dB for precision instrumentation amps). As frequency increases, parasitic capacitances create asymmetric paths and CMRR degrades — often at 20 dB per decade. An amp with 100 dB CMRR at DC might have only 80 dB at 1 kHz and 40 dB at 100 kHz.
 
 | Frequency | Typical CMRR (instrumentation amp) | Common-mode attenuation |
 |-----------|-----------------------------------|------------------------|
@@ -131,7 +131,7 @@ digraph conversion {
   rcv [shape=plain label=<
     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="2" CELLPADDING="6" BGCOLOR="#2a3a2a" COLOR="#66aa66">
       <TR><TD><B><FONT COLOR="#cccccc">Receiver sees:</FONT></B></TD></TR>
-      <TR><TD BGCOLOR="#3e5a3e"><FONT COLOR="#88cc88"> V_dm = Vcm × (Z₁−Z₂)/(Z₁+Z₂) </FONT></TD></TR>
+      <TR><TD BGCOLOR="#3e5a3e"><FONT COLOR="#88cc88"> V_dm ≈ Vcm × (Z₁−Z₂)/Zin </FONT></TD></TR>
       <TR><TD BGCOLOR="#5a3e3e"><FONT COLOR="#cc8888"> (noise became signal!) </FONT></TD></TR>
     </TABLE>
   >]
@@ -142,6 +142,8 @@ digraph conversion {
   b -> rcv [color="#cc8888"]
 }
 {{< /graphviz >}}
+
+Here Z₁ and Z₂ are the impedances in series with each conductor, and Zin is each receiver input's impedance to ground. A 10 Ω mismatch into 20 kΩ inputs converts about 1/2000 of the common-mode voltage (−66 dB). This is why a high input impedance helps: it makes the same mismatch matter less.
 
 Sources of asymmetry that cause conversion:
 
@@ -177,6 +179,9 @@ Because the two noise modes have different sources and different behaviors, they
 | **Filtered by** | Common-mode choke, Y-capacitors (line to ground) | Series inductor + capacitor across the line (X-capacitor) |
 | **Ferrite on cable** | Effective (ferrite acts on common-mode current) | No effect (differential currents cancel in the ferrite core) |
 
+> [!WARNING]
+> **On mains, these must be certified safety capacitors.** X-class goes across the line, Y-class from line to ground. Y-capacitors also pass a small leakage current into the ground wire, so equipment that uses them needs a working safety earth: without it, the metal case floats up to a voltage that can be felt.
+
 A common-mode choke is an inductor wound on a single core with two windings carrying the two signal conductors. Differential-mode current creates opposing magnetic fields that cancel — the choke is invisible to the signal. Common-mode current creates reinforcing fields — the choke presents high impedance and blocks it. This makes common-mode chokes an elegant filter: they suppress common-mode noise without affecting the differential signal.
 
 ## Why "Fixes" Often Just Move the Problem
@@ -195,7 +200,7 @@ Similarly: adding shielding to a cable might reduce noise pickup, but if the shi
 
 ## Tips
 
-- **If adding a ferrite clamp to a cable has no effect, the noise is likely differential-mode.** Ferrites only attenuate common-mode current; differential currents cancel in the core and pass through unimpeded. A ferrite that does nothing is diagnostic information, not a failed fix
+- **If adding a ferrite clamp to a cable has no effect, the noise may be differential-mode.** Ferrites only attenuate common-mode current; differential currents cancel in the core and pass through unimpeded. First rule out the other causes: too little impedance at the noise frequency (try several turns, or another material), or a clamp too far from the source. A current probe around the whole cable settles it
 - **Separating conducted emissions into common-mode and differential-mode components identifies which filter topology is needed.** A LISN measures total conducted emissions; separating them into CM and DM prevents wasting effort with the wrong filter type — CM chokes for common-mode, X-capacitors and series inductors for differential-mode
 - **A current probe clamped around both conductors of a pair reads only common-mode current.** Differential currents flow in opposite directions and cancel in the probe. Any current the probe registers is common-mode — a fast way to quantify CM noise without breaking into the circuit
 - **When selecting a common-mode choke, check its impedance at the noise frequency, not just its DC or low-frequency rating.** A choke rated at 1 kΩ at 100 MHz may present only 10 Ω at 1 MHz. The impedance-vs-frequency curve determines whether the choke actually attenuates the noise that matters
@@ -203,7 +208,7 @@ Similarly: adding shielding to a cable might reduce noise pickup, but if the shi
 
 ## Caveats
 
-- **Common-mode noise is invisible to a standard oscilloscope measurement.** Connecting a scope probe between the two conductors of a differential pair measures differential-mode voltage only. To see common-mode voltage, measure each conductor individually against earth ground, or use a current probe clamped around both conductors (any current the probe reads is common-mode)
+- **Common-mode noise is invisible to a standard oscilloscope measurement.** A differential probe across the pair shows the differential-mode voltage only. (Don't use an ordinary probe for this: its ground clip is connected to earth and would short one of the conductors.) To see common-mode voltage, measure each conductor individually against earth ground, or use a current probe clamped around both conductors (any current the probe reads is common-mode)
 - **CMRR specifications at DC are misleading.** Many amplifiers and receivers are specified at DC or low frequency where CMRR is highest. Always check the CMRR vs frequency curve for the frequencies where the noise exists
 - **A "balanced" cable with poor balance is worse than advertised.** The cable's balance (symmetry) determines how much common-mode noise converts to differential-mode. A damaged cable, a cable with a broken twist lay, or a cable with mismatched connectors may have 20 dB worse balance than specification — converting 10× more common-mode noise into signal
 - **Common-mode range limits are hard limits.** A differential receiver with a ±10 V common-mode range will clip, distort, or be damaged if the common-mode voltage exceeds that range. CMRR only applies within the specified common-mode range. Ground offsets, noise peaks, and transients must all stay within bounds

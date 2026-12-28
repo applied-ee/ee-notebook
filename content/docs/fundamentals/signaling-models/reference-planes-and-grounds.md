@@ -2,10 +2,10 @@
 title: "Reference Planes & Grounds"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Reference Planes & Grounds
@@ -77,10 +77,15 @@ An earth-referenced system has its ground connected to the building's earth grou
 | **Ground reference** | Internal (battery, isolated supply) | Earth ground via mains wiring |
 | **Noise immunity** | Immune to earth ground noise | Susceptible to ground potential differences |
 | **Safety** | No automatic fault path to earth | Safety earth provides fault protection |
-| **Measurement** | Can measure across any two points without constraint | One probe terminal is always at earth potential |
+| **Measurement** | Not tied to earth, but the instrument's exposed metal takes on the voltage of whatever its common touches | One probe terminal is always at earth potential |
 | **EMI** | May accumulate static charge; needs defined reference for EMC | Defined reference aids EMC compliance |
 
-**Why it matters for measurement:** An earth-referenced oscilloscope has its ground clip tied to earth through the power cord. Connecting the ground clip to anything other than circuit ground creates a short through earth. A floating oscilloscope (battery-powered, or with an isolation adapter) doesn't have this constraint. Understanding whether the instruments on the bench are floating or earth-referenced prevents the most common source of accidental shorts during measurement.
+**Why it matters for measurement:** An earth-referenced oscilloscope has its ground clip tied to earth through the power cord. Connecting the ground clip to anything other than circuit ground creates a short through earth. A battery-powered oscilloscope with insulated, rated inputs doesn't have this constraint, up to its voltage rating.
+
+> [!WARNING]
+> **Floating an ordinary scope doesn't make it safe.** On an isolation transformer, or with the earth pin defeated, its case, connectors, and every other ground clip rise to the voltage the clip touches. Use a differential probe instead. See [Isolation or Differential]({{< relref "/docs/measurement/safety-high-energy/isolation-differential" >}}).
+
+Understanding whether the instruments on the bench are floating or earth-referenced prevents the most common source of accidental shorts during measurement.
 
 ## The Ground Symbol in Schematics
 
@@ -101,8 +106,9 @@ Schematics use several ground symbols, and the conventions are not always consis
   <g transform="translate(360, 10)">
     <line x1="0" y1="0" x2="0" y2="40" stroke="#cccc88" stroke-width="2.5"/>
     <line x1="-30" y1="40" x2="30" y2="40" stroke="#cccc88" stroke-width="2.5"/>
-    <line x1="-30" y1="52" x2="30" y2="52" stroke="#cccc88" stroke-width="2.5"/>
-    <line x1="-30" y1="64" x2="30" y2="64" stroke="#cccc88" stroke-width="2.5"/>
+    <line x1="-30" y1="40" x2="-42" y2="62" stroke="#cccc88" stroke-width="2.5"/>
+    <line x1="0" y1="40" x2="-12" y2="62" stroke="#cccc88" stroke-width="2.5"/>
+    <line x1="30" y1="40" x2="18" y2="62" stroke="#cccc88" stroke-width="2.5"/>
     <text x="0" y="95" text-anchor="middle" fill="#cccccc" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold">Chassis Ground</text>
     <text x="0" y="115" text-anchor="middle" fill="#999999" font-family="Helvetica, Arial, sans-serif" font-size="12">Connection to</text>
     <text x="0" y="132" text-anchor="middle" fill="#999999" font-family="Helvetica, Arial, sans-serif" font-size="12">equipment enclosure</text>
@@ -141,10 +147,10 @@ In an unfamiliar schematic, ground symbols may not all refer to the same net. It
   | Signal / 0 V | Local reference node | Assuming it's earth |
 
 - **Ground planes have impedance.** A ground plane is not 0 V everywhere — it has resistance and inductance that create voltage gradients when current flows through it. At DC, the voltage drop is often negligible. At high frequencies or with large transient currents, ground plane voltage variations matter
-- **Safety earth is non-negotiable.** Disconnecting the safety earth ground to fix a noise problem removes the fault protection that prevents electric shock. The correct solutions are balanced connections, isolation transformers, or differential measurement — approaches that address noise without compromising the safety path
+- **Safety earth is non-negotiable.** Disconnecting the safety earth ground to fix a noise problem removes the fault protection that prevents electric shock. The correct solutions are balanced connections, signal isolation transformers (in the audio or data line, not in the mains feed), or differential measurement — approaches that address noise without compromising the safety path
 
 > [!IMPORTANT]
-> **An earth-referenced scope's ground clip is a direct short waiting to happen.** On a mains-powered oscilloscope, the ground clip is connected to earth through the power cord. Clipping it to any node that is not at earth potential forces current through the building wiring — potentially blowing a PCB trace, damaging the scope's input, or destroying the circuit under test. This is not a measurement error; it is a hard short circuit with a low-impedance path. A differential probe or battery-powered isolated scope eliminates the risk entirely.
+> **An earth-referenced scope's ground clip is a direct short waiting to happen.** On a mains-powered oscilloscope, the ground clip is connected to earth through the power cord. Clipping it to any node that is not at earth potential forces current through the building wiring — potentially blowing a PCB trace, damaging the scope's input, or destroying the circuit under test. This is not a measurement error; it is a hard short circuit with a low-impedance path. A differential probe, or a scope with isolated and insulated inputs, avoids it, within its rated voltage.
 
 - **Isolated power supplies don't guarantee floating operation.** An isolated DC-DC converter provides galvanic isolation at the power supply — but if the output ground connects to earth through any other path (a USB cable, a signal cable, a chassis connection), the system is no longer floating
 
