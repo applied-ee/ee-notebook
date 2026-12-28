@@ -27,6 +27,12 @@ enableGitInfo = true
 
 [markup]
   [markup.goldmark]
+    # Pass math through untouched, so that KaTeX sees the backslashes
+    [markup.goldmark.extensions.passthrough]
+      enable = true
+      [markup.goldmark.extensions.passthrough.delimiters]
+        block = [['$$', '$$']]
+        inline = [['\(', '\)']]
     [markup.goldmark.renderer]
       unsafe = true
   [markup.tableOfContents]
