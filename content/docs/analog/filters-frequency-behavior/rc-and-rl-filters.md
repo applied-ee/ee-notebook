@@ -2,10 +2,10 @@
 title: "RC & RL Filters"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # RC & RL Filters
@@ -54,13 +54,13 @@ Below f_c, the output rolls off at +20 dB/decade. Above f_c, the output follows 
 - AC coupling (blocking DC, passing signal). This is a high-pass filter whether recognized as one or not
 - Audio coupling between stages
 - Removing DC offset before a measurement
-- Tilt correction in pulse circuits
+- Turning edges into short pulses (differentiating)
 
 ### AC Coupling Is a High-Pass Filter
 
 Every AC coupling capacitor forms a high-pass filter with the impedance it sees. The -3 dB point is f_c = 1 / (2 x pi x C x R_load).
 
-For audio: to pass down to 20 Hz into a 10 kohm load, the requirement is C > 1 / (2 x pi x 20 x 10000) = 0.8 uF. A 1 uF cap is the standard choice.
+For audio: to pass down to 20 Hz into a 10 kohm load, the requirement is C > 1 / (2 x pi x 20 x 10000) = 0.8 uF. That only puts the -3 dB point at 20 Hz. With 1 uF, 20 Hz is still down by about 2 dB. For flat response at 20 Hz, use 4.7 uF (0.1 dB down) or more.
 
 The low-frequency roll-off causes droop on square waves and tilt on pulses. The coupling cap needs to be large enough that the droop is negligible at the lowest frequency of interest.
 
@@ -85,7 +85,7 @@ This impedance-divider perspective connects directly to the [Voltage Dividers & 
 
 ## Cascading Filters
 
-Two identical RC low-pass filters in series give -40 dB/decade roll-off (second-order), but the -3 dB point shifts to a lower frequency (about 0.64 x f_c of a single stage).
+Two identical RC low-pass filters in series give -40 dB/decade roll-off (second-order), but the -3 dB point shifts to a lower frequency (about 0.64 x f_c of a single stage, with a buffer between them). Two equal stages connected directly load each other, and the -3 dB point falls to about 0.37 x f_c.
 
 Important: cascading without interaction only works if each stage doesn't load the previous one. If the second filter loads the first (because its input impedance is comparable to the first filter's output impedance), the combined response is not simply the product of the two individual responses.
 
@@ -96,16 +96,16 @@ Solutions:
 
 ## Tips
 
-- Size AC coupling capacitors for a cutoff frequency at least a decade below the lowest signal frequency to minimize phase shift and tilt
+- Size AC coupling capacitors for a cutoff frequency at least a decade below the lowest signal frequency to keep phase shift under 6°. For square waves go to two decades: one decade still leaves 27% droop, two leave 3%
 - Use buffers between cascaded passive filter stages to prevent loading interactions
-- For precision filtering, use 1% tolerance components or switch to active filter designs
+- For precision filtering, use tight-tolerance components, or trim. An active filter doesn't help here, since the same kind of resistors and capacitors set its cutoff
 - Consider the total series resistance (source + filter) when calculating the actual cutoff frequency
 
 ## Caveats
 
 - **Source impedance matters** — The filter's cutoff frequency depends on the total series resistance, including the source impedance. A 1 kΩ filter driven by a 1 kΩ source has an effective R of 2 kΩ, halving the cutoff frequency
 - **Load impedance matters** — The load appears in parallel with the filter's output element (C or R), changing the response. High-impedance loads have minimal effect; low-impedance loads shift the cutoff
-- **Component tolerances** — A 10% capacitor tolerance means 10% cutoff frequency uncertainty. For precise filtering, use tight-tolerance components or active filters with gain-set feedback
+- **Component tolerances** — A 10% capacitor tolerance means 10% cutoff frequency uncertainty. For precise filtering, use tight-tolerance components, or a switched-capacitor or digital filter, where a clock sets the frequency
 - **Parasitic behavior** — At high frequencies, resistors become inductive and capacitors become inductive above their self-resonant frequency. A "low-pass" filter with a 100 nF ceramic cap stops being a low-pass above 10-50 MHz depending on the package
 - **Phase shift** — A first-order filter introduces up to 90° of phase shift. At the cutoff frequency, the phase shift is 45°. In feedback loops, this phase shift can affect stability
 - **The same topology can serve different functions** — an RC network is a filter, a delay element, or a snubber depending on where it sits and what problem it solves
