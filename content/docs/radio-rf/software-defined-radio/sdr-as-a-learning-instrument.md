@@ -2,10 +2,10 @@
 title: "SDR as a Learning Instrument"
 weight: 70
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # SDR as a Learning Instrument
@@ -33,9 +33,9 @@ One of the best first exercises with an SDR is to survey the local RF environmen
 
 **Aircraft ADS-B (1090 MHz):** Nearly every commercial aircraft transmits its position, altitude, speed, and identification on 1090 MHz. With an RTL-SDR and the dump1090 decoder, aircraft can be tracked in real time on a map. This is one of the most satisfying first SDR projects — within minutes of setup, real aircraft start appearing.
 
-**NOAA weather satellites (137 MHz):** NOAA 15, 18, and 19 transmit APT (Automatic Picture Transmission) weather imagery as they pass overhead. With an RTL-SDR, a simple antenna (even a V-dipole made from wire), and decoding software like SatDump, actual satellite imagery can be received. The passes are predictable (several per day), the signals are moderately strong, and the result — a weather image directly from space — is deeply satisfying.
+**Weather satellites (137 MHz):** For decades the NOAA satellites sent APT (Automatic Picture Transmission) images that were the classic first project. NOAA 15 and 19, the last two, were shut down in August 2025, so older guides no longer work. The Russian Meteor-M satellites send digital images (LRPT) in the same band; check that one is currently active. With an RTL-SDR, a simple antenna (even a V-dipole made from wire), and decoding software like SatDump, actual satellite imagery can be received. The passes are predictable, and the result — a weather image directly from space — is deeply satisfying.
 
-**Pagers (around 152 or 930 MHz, varies by region):** POCSAG and FLEX pagers still operate in many areas. The signals are easy to receive and decode with multimon-ng. Messages are unencrypted in many jurisdictions, making them readable directly — a vivid demonstration of why encryption matters.
+**Pagers (around 152 or 930 MHz, varies by region):** POCSAG and FLEX pagers still operate in many areas. The signals are easy to receive and decode with multimon-ng. Messages are often sent unencrypted — a vivid demonstration of why encryption matters. Reading them may be illegal, though: US law protects pager messages (other than tone-only pages) sent through a carrier, even when they are not encrypted.
 
 **ISM band devices (433 MHz, 915 MHz):** Weather stations, car key fobs, tire pressure monitors, wireless doorbells, and hundreds of other devices transmit in the ISM bands. The rtl_433 tool can decode many of these automatically, identifying the device type and displaying the data (temperature, humidity, tire pressure, etc.).
 
@@ -57,10 +57,10 @@ Textbooks describe modulation with equations and block diagrams. SDR shows what 
 
 SDR makes antenna comparison immediate and visual. Connect different antennas and observe:
 
-- **Signal strength changes:** A dipole tuned for 137 MHz will show dramatically stronger NOAA satellite signals than a random-wire antenna
+- **Signal strength changes:** A dipole tuned for 137 MHz will show dramatically stronger weather satellite signals than a random-wire antenna
 - **Bandwidth effects:** A wideband discone antenna receives everything but nothing especially well. A tuned Yagi lights up one band and is quiet elsewhere
 - **Directionality:** Rotate a directional antenna and watch signal strengths change on the waterfall. The antenna pattern becomes literally visible in the received signal levels
-- **Polarization:** Compare vertical and horizontal antenna orientations. Some signals (FM broadcast, most VHF communications) are vertically polarized. Others (NOAA APT satellites, some amateur modes) are circularly polarized. The mismatch is visible as reduced signal strength
+- **Polarization:** Compare vertical and horizontal antenna orientations. Some signals (most VHF two-way radio) are vertically polarized. Others (weather satellites, many US FM broadcast stations) are circularly polarized or a mix. The mismatch is visible as reduced signal strength
 
 This hands-on comparison teaches antenna concepts faster than any amount of reading. The difference between a proper antenna and a poor one is immediately obvious on the screen.
 
@@ -82,9 +82,9 @@ Moving beyond listening to analog audio, SDR enables decoding of digital data:
 
 **AIS (161.975 / 162.025 MHz):** Automatic Identification System for ships. Near a coast or waterway, AIS provides ship identification, position, course, and speed. Similar concept to ADS-B but for maritime vessels.
 
-**POCSAG pagers:** Decode pager messages with multimon-ng. A lesson in why unencrypted communication is a security problem.
+**POCSAG pagers:** multimon-ng decodes the format. A lesson in why unencrypted communication is a security problem, but check the law first (see Caveats). Decoding a test signal of one's own teaches the same thing.
 
-**Weather satellite imagery (137 MHz APT, 1.7 GHz LRPT):** NOAA APT is the easiest satellite signal to decode. Meteor-M LRPT provides higher-resolution images but requires more careful setup. Both demonstrate satellite communication principles.
+**Weather satellite imagery (137 MHz LRPT, 1.7 GHz HRPT):** Meteor-M LRPT works with a simple antenna. HRPT gives higher-resolution images but needs a dish that tracks the satellite. Both demonstrate satellite communication principles.
 
 **ISM devices (433/915 MHz):** rtl_433 decodes weather stations, tire pressure monitors, and hundreds of other devices. A demonstration of how many "invisible" RF devices surround us.
 
@@ -109,9 +109,9 @@ For someone starting with an RTL-SDR:
 1. **Receive FM broadcast** — verify the hardware works, learn the software interface
 2. **Decode ADS-B aircraft** — immediate, rewarding, works almost anywhere
 3. **Survey the ISM bands** — tune to 433 MHz and 915 MHz, see what local devices are transmitting
-4. **Receive a NOAA satellite pass** — plan the pass, build a simple antenna, decode the image
+4. **Receive a weather satellite pass** — plan the pass, build a simple antenna, decode the image
 5. **Compare antennas** — switch between the supplied antenna and a DIY dipole, observe the difference
-6. **Decode pager messages** — if POCSAG is active in the area, decode and read the messages
+6. **Identify digital signals** — find a pager or data signal on the waterfall and work out its type from its bandwidth and timing (reading other people's messages may be illegal)
 7. **Explore amateur radio** — listen to 2 m and 70 cm to hear voice and digital modes
 8. **Record and replay I/Q data** — capture a signal, then process it offline with different settings
 
@@ -126,7 +126,7 @@ For someone starting with an RTL-SDR:
 
 - **Do not start with GNU Radio** — Start with SDR# or SDR++ and known, strong signals; build confidence and intuition before diving into signal processing frameworks; GNU Radio is powerful but frustrating for beginners
 - **The antenna matters more than the software** — A poor antenna connected to the best software still receives poorly; investing time in building or buying an appropriate antenna for the frequency of interest comes before optimizing software settings
-- **Not everything decoded is legal to act on** — Receiving is generally legal (varies by jurisdiction), but some decoded information (medical pager data, law enforcement communications) has legal restrictions on dissemination; knowing the local laws is essential
+- **Not everything that can be received is legal to receive** — Broadcast, amateur, aircraft, and marine signals are generally fine in the US. Phone calls and carrier pager messages are not, encrypted or not, and passing on what was heard can be a separate offense. Other countries can be stricter; knowing the local laws is essential
 - **SDR makes everything look easy** — Receiving a well-known signal with mature decoder software is easy; designing, building, and certifying a real wireless product is enormously harder; SDR is the beginning of RF understanding, not the end
 - **Unrecognized signals are common** — The spectrum is full of signals that do not correspond to any obvious source; many are digital protocols, utility systems, or harmonics; identifying unknown signals is a skill that takes time to develop, and resources like sigidwiki.com catalog the visual signatures of hundreds of signal types
 - **Phase noise and spurious responses look like signals** — Inexpensive SDR hardware produces artifacts that can be mistaken for real signals; learning to recognize the center DC spike, I/Q mirror images, and LO harmonics avoids wasted time chasing phantom signals
@@ -135,5 +135,5 @@ For someone starting with an RTL-SDR:
 
 - Switching from the supplied rubber duck antenna to a tuned dipole for a specific frequency produces a dramatic and immediate change on the waterfall — this is the most visceral demonstration of antenna importance
 - A signal that appears at a fixed offset from the center frequency regardless of where the SDR is tuned is almost certainly an internal spurious product or LO harmonic, not a real transmission
-- When a NOAA satellite pass produces a recognizable weather image, every stage of the signal chain — antenna, front end, demodulation, and decoding — is confirmed to be working correctly
+- When a weather satellite pass produces a recognizable weather image, every stage of the signal chain — antenna, front end, demodulation, and decoding — is confirmed to be working correctly
 - Visible modulation bandwidth changes on the waterfall during an FM broadcast (widening with louder audio) directly demonstrate frequency deviation in real time

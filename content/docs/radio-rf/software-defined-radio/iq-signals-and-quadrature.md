@@ -2,10 +2,10 @@
 title: "I/Q Signals & Quadrature"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # I/Q Signals & Quadrature
@@ -25,7 +25,7 @@ The solution is to capture two versions of the signal that are 90 degrees apart 
 In a quadrature receiver, the incoming RF signal is multiplied by two copies of the local oscillator signal:
 
 - **I (In-phase):** The RF signal multiplied by cos(2*pi*f_LO*t). This is the "reference" component — in phase with the local oscillator.
-- **Q (Quadrature):** The RF signal multiplied by sin(2*pi*f_LO*t). This is the component 90 degrees behind the local oscillator.
+- **Q (Quadrature):** The RF signal multiplied by -sin(2*pi*f_LO*t), the same oscillator shifted by 90 degrees. The minus sign matters: with +sin, frequencies above and below the center swap places. Software that shows a mirrored spectrum often has a "swap I/Q" setting for this.
 
 After low-pass filtering to remove the sum-frequency products, the result is two baseband signals that together represent the original RF signal as a complex number:
 
@@ -64,7 +64,7 @@ The hardware that produces I and Q from an RF signal is called a quadrature mixe
 5. Two low-pass filters to remove the sum-frequency products
 6. Two ADCs to digitize the I and Q baseband signals
 
-In practice, many SDR front-end chips integrate all of this into a single IC. The RTL-SDR's R820T tuner performs quadrature downconversion internally. Higher-end SDRs use dedicated quadrature demodulator ICs (like the ADL5380) or perform the mixing digitally after a high-speed ADC.
+In practice, many SDR front-end chips integrate all of this into a single IC. The RTL-SDR does it in two steps: its R820T tuner produces a single low IF, and the RTL2832U digitizes that and creates I and Q digitally. Higher-end SDRs use dedicated quadrature demodulator ICs (like the ADL5380) or perform the mixing digitally after a high-speed ADC.
 
 ## I/Q Imbalance
 
@@ -86,7 +86,7 @@ Digital communication systems map data bits to specific I/Q values:
 
 **BPSK (Binary Phase Shift Keying):** Two constellation points — (+1, 0) and (-1, 0). Each symbol carries 1 bit. Robust, used for control channels and low-SNR situations.
 
-**QPSK (Quadrature Phase Shift Keying):** Four points — (+1,+1), (+1,-1), (-1,+1), (-1,-1), normalized. Each symbol carries 2 bits. Used extensively in satellite communication, early LTE, and GPS.
+**QPSK (Quadrature Phase Shift Keying):** Four points — (+1,+1), (+1,-1), (-1,+1), (-1,-1), normalized. Each symbol carries 2 bits. Used extensively in satellite communication and in LTE and 5G. (The civil GPS signal on L1 uses BPSK.)
 
 **16-QAM:** 16 points in a 4x4 grid. Each symbol carries 4 bits. Used in WiFi and LTE for moderate SNR conditions.
 
@@ -108,14 +108,14 @@ Even without designing a quadrature mixer, I/Q understanding is essential becaus
 
 - When first connecting an SDR, enable the DC removal or DC offset correction feature in the software to suppress the center-frequency spike before looking for real signals
 - Use the I/Q plane or constellation display to diagnose modulation quality — tight clusters indicate a clean signal, while smeared clusters point to noise, interference, or I/Q imbalance
-- To check for I/Q imbalance artifacts, slightly retune the center frequency; real signals shift smoothly while mirror-image artifacts jump discontinuously
+- To check for I/Q imbalance artifacts, slightly retune the center frequency; real signals keep their true frequency while mirror-image artifacts move the opposite way, by twice the change
 - Start with BPSK and QPSK constellation displays before moving to higher-order QAM — the simpler constellations make I/Q impairments easier to identify and understand
 
 ## Caveats
 
 - **I/Q data is complex, so bandwidth equals sample rate** — This is different from real-valued sampling where bandwidth is half the sample rate (Nyquist); with I/Q, a 2.4 MSPS rate gives 2.4 MHz of bandwidth because the complex representation has no negative-frequency aliasing
 - **The center spike is not a signal** — The DC offset in the I/Q data creates a spurious signal at the tuned center frequency; most SDR applications offer DC removal or allow offsetting the center frequency slightly so the spike does not obscure signals of interest
-- **I/Q imbalance creates mirror images** — A weak mirror image of a strong signal on the opposite side of the center frequency is probably an I/Q imbalance artifact, not a real signal; checking by slightly retuning confirms this — the real signal moves smoothly, the artifact jumps
+- **I/Q imbalance creates mirror images** — A weak mirror image of a strong signal on the opposite side of the center frequency is probably an I/Q imbalance artifact, not a real signal; checking by slightly retuning confirms this — the real signal stays at its true frequency, and the artifact moves by twice the retuning step
 - **Phase noise in the LO smears the I/Q data** — A noisy local oscillator adds phase uncertainty to every sample, appearing as a skirt of noise around every signal in the spectrum display; cheap oscillators in inexpensive SDR hardware contribute visible phase noise
 - **Not all SDR software handles I/Q byte ordering the same way** — Some tools expect I first then Q; others expect interleaved or specific data types (8-bit unsigned, 16-bit signed, 32-bit float); getting the format wrong produces noise or garbage, so always verify documentation for the specific hardware and software combination
 - **Higher-order QAM is extremely sensitive to I/Q quality** — 256-QAM requires I/Q balance, phase noise, and linearity far beyond what inexpensive SDR hardware can provide; if constellation points look smeared, the problem may be hardware limitations rather than a poor signal
@@ -125,4 +125,4 @@ Even without designing a quadrature mixer, I/Q understanding is essential becaus
 - A persistent bright line at the exact center of the waterfall display confirms DC offset in the I/Q path — enabling DC removal should suppress it without affecting real signals
 - A weak ghost signal mirrored across the center frequency from a strong real signal indicates I/Q gain or phase imbalance in the front end; the image suppression ratio (typically 30-50 dB on inexpensive hardware) determines how visible this artifact is
 - Noise skirts extending symmetrically around every signal on the spectrum display indicate local oscillator phase noise — switching to an SDR with a better TCXO should narrow or eliminate them
-- When a constellation diagram shows point clusters stretched into ellipses rather than circles, the cause is typically I/Q gain imbalance; enabling I/Q correction in the SDR software should restore circular clusters
+- When a constellation diagram is stretched as a whole, a square grid turned into a rectangle, the cause is typically I/Q gain imbalance, and phase imbalance skews it into a diamond; enabling I/Q correction in the SDR software should restore the square. Clusters smeared along an arc around the center point to phase noise instead
