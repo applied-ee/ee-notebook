@@ -2,10 +2,10 @@
 title: "Is Voltage Present?"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # Is Voltage Present?

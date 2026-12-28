@@ -3,10 +3,10 @@ title: "Probing & Measurement Technique"
 weight: 20
 bookCollapseSection: true
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # Probing & Measurement Technique

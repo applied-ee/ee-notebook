@@ -2,10 +2,10 @@
 title: "Is My Ground Connection Adding Artifacts?"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is My Ground Connection Adding Artifacts?
@@ -24,7 +24,7 @@ The ground lead's inductance resonates with the probe capacitance at a frequency
 | Short clip lead | 75 mm (3") | ~75 nH | ~150 MHz |
 | Spring-tip / barrel ground | 3–5 mm | ~3–5 nH | ~580–750 MHz |
 
-At the resonant frequency, the ground lead's impedance peaks, and any fast edge excites this resonance. The result is a damped oscillation (ringing) superimposed on the actual signal.
+This is a series resonance: at that frequency the scope's response peaks, and any fast edge excites it. The result is a damped oscillation (ringing) superimposed on the actual signal.
 
 On a fast edge (5 ns rise time), the standard 6-inch ground clip adds 20–50% overshoot on the rising edge and damped ringing at ~100 MHz that decays over 2–5 cycles. This looks exactly like real impedance-mismatch ringing — and that's what makes it dangerous.
 
@@ -69,7 +69,7 @@ The ringing artifact only matters when the signal has frequency content near the
 
 - Ringing that disappears or significantly reduces when switching from long ground clip to spring-tip ground is a measurement artifact, not circuit behavior
 - Ringing that remains at the same frequency and amplitude with both ground configurations is real circuit behavior
-- Ringing that changes frequency when the ground lead is changed indicates a mix — some real, some probe-induced
+- Ringing that changes frequency when the ground lead is changed is probe-induced — the lead's inductance sets the frequency, about 106 MHz for a 6" lead and 150 MHz for a 3" one. If a second ringing stays at a fixed frequency through the change, that part is real
 - Ringing frequency matching the calculated LC resonance of the ground lead (~100 MHz for 6" clip) strongly suggests probe artifact
 - Overshoot of 20–50% on fast edges with the standard ground clip that drops to < 10% with spring-tip indicates ground lead inductance was the dominant contributor
 - **A measurement that changes depending on which ground point is used for the oscilloscope probe** commonly appears when the device's internal ground has significant impedance — different probe ground locations see different effective ground potentials, revealing that the device boundary's ground reference is not a single equipotential surface.

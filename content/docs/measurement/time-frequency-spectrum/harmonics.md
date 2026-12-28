@@ -2,10 +2,10 @@
 title: "What Harmonics Are Present?"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # What Harmonics Are Present?
@@ -17,7 +17,7 @@ Moving from the time domain to the frequency domain. An FFT turns an oscilloscop
 Capture the signal in the time domain with a stable trigger. Set the record length as long as practical — more samples give better frequency resolution. Enable FFT and set the window type:
 
 - **Hann (Hanning):** Good general-purpose, good frequency resolution, moderate amplitude accuracy
-- **Flat-top:** Best amplitude accuracy, wider frequency bins
+- **Flat-top:** Best amplitude accuracy, but wider peaks, so close frequencies merge
 - **Rectangular (none):** Best frequency resolution but severe spectral leakage — only use for signals that are exactly periodic within the record
 
 Set the vertical scale to dBV or dBm for meaningful amplitude readings. Adjust the frequency span and center frequency to focus on the region of interest.
@@ -36,7 +36,7 @@ Set the vertical scale to dBV or dBm for meaningful amplitude readings. Adjust t
 
 **Switching converter noise:** Look for peaks at the switching frequency and its harmonics (2×, 3×, 4×...). These show up on the output rail and can couple into sensitive analog signals. Compare to the converter datasheet's switching frequency to confirm identification.
 
-**Mains hum:** 50/60 Hz fundamental with harmonics at 100/120 Hz, 150/180 Hz, etc. Strong 50/60 Hz indicates magnetic coupling (ground loop, transformer leakage). Strong 100/120 Hz indicates full-wave rectifier ripple. Harmonics extending to kHz range indicate SCR/triac dimmer, nonlinear load, or power supply with high ripple current.
+**Mains hum:** 50/60 Hz fundamental with harmonics at 100/120 Hz, 150/180 Hz, etc. Strong 50/60 Hz indicates a ground loop, a transformer's leakage field, or electric-field pickup on a high-impedance node. Strong 100/120 Hz indicates full-wave rectifier ripple. Harmonics extending to kHz range indicate SCR/triac dimmer, nonlinear load, or power supply with high ripple current.
 
 **Clock crosstalk:** Digital clocks coupling into analog signals appear as peaks at the clock frequency and its odd harmonics (square waves have primarily odd harmonics). Amplitude decreases with frequency as 1/f (-20 dB/decade) for an ideal square wave.
 
@@ -71,5 +71,5 @@ For most bench debugging, the scope FFT is sufficient. When dynamic range beyond
 - Harmonics of the fundamental frequency indicate distortion — compare relative amplitude to fundamental to quantify THD
 - Peaks at unrelated frequencies indicate interference coupling in from external sources
 - Peaks at switching frequency and harmonics confirm switching converter is coupling noise into the signal path
-- Strong 50/60 Hz and harmonics indicate mains-related coupling — either ground loop or magnetic pickup
+- Strong 50/60 Hz and harmonics indicate mains-related coupling — ground loop, magnetic pickup, or electric-field pickup on a high-impedance node
 - Noise floor that's higher than expected limits the dynamic range of the signal chain

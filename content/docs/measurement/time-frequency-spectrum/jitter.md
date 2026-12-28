@@ -2,10 +2,10 @@
 title: "Is There Jitter, and Where Is It From?"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is There Jitter, and Where Is It From?
@@ -29,7 +29,7 @@ Timing variation on clocks and data signals. A perfect clock has edges at exactl
 
 ## Measuring Jitter
 
-**Persistence method:** Trigger on the rising edge of the clock and enable infinite persistence. Let the display accumulate — edges spread into a "band" showing the jitter distribution. The width of the band at the threshold crossing is the peak-to-peak jitter.
+**Persistence method:** Trigger on the rising edge of the clock and enable infinite persistence. The edge that triggers always looks clean, because the scope lines it up on every sweep. Look at the next rising edge for period jitter, or many cycles later for accumulated jitter. Let the display accumulate — that edge spreads into a "band" showing the jitter distribution. The width of the band at the threshold crossing is the peak-to-peak jitter.
 
 **Statistical measurement method:** Set up the scope to measure period (or frequency) on the signal and enable statistics (mean, standard deviation, min, max). Let the scope accumulate thousands of measurements.
 - Period jitter (peak-to-peak) = max - min
@@ -48,7 +48,7 @@ Timing variation on clocks and data signals. A perfect clock has edges at exactl
 ## Tips
 
 - Use infinite persistence to visualize the jitter distribution — where the band is thickest indicates the most probable edge position
-- Trigger on the immediately preceding edge to see cycle-to-cycle jitter — triggering on one edge and observing subsequent edges accumulates jitter
+- Trigger on one edge and look at the next to see period jitter; edges further away show accumulated jitter. Cycle-to-cycle jitter compares neighboring periods, so it needs a statistics or jitter function, not persistence
 - RMS jitter converges with more measurements; peak-to-peak keeps growing — always report measurement count when quoting peak-to-peak
 
 ## Caveats
@@ -58,7 +58,7 @@ Timing variation on clocks and data signals. A perfect clock has edges at exactl
 - Peak-to-peak jitter keeps growing as more measurements accumulate (because random jitter is unbounded)
 - Multiple jitter sources can be present simultaneously — deterministic jitter adds linearly, random jitter adds in RSS
 - Temperature changes cause frequency drift, which looks like very low-frequency jitter on short measurements — this is wander, not jitter
-- A PLL cleans up input jitter within its loop bandwidth but adds its own jitter (VCO phase noise) outside its loop bandwidth
+- A PLL follows its input inside the loop bandwidth, so slow input jitter passes straight through; it filters out input jitter faster than that. Its own VCO noise is the reverse: suppressed inside the loop bandwidth, dominant outside it. That is why jitter cleaners use a narrow loop and a quiet VCO
 
 ## In Practice
 

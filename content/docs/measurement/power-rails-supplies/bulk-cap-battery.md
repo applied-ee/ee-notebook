@@ -2,10 +2,10 @@
 title: "Bulk Capacitance & Battery Behavior"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Bulk Capacitance & Battery Behavior
@@ -28,10 +28,12 @@ Dedicated ESR meter or LCR meter at 100 kHz measures the resistive component of 
 - **Elevated ESR:** Capacitor is drying out — common failure mode for aluminum electrolytics near heat sources
 - **Very high ESR or open:** Capacitor has failed
 
-**ESR reference values (approximate):**
+**ESR reference values (approximate, low-impedance series at 100 kHz):**
 - 1000 µF / 16V: expect < 0.05 Ω
 - 100 µF / 25V: expect < 0.2 Ω
 - 10 µF / 50V: expect < 1 Ω
+
+General-purpose parts can be several times higher and still be healthy.
 
 Always check specific part's datasheet for actual ESR spec.
 
@@ -43,6 +45,9 @@ Oscilloscope in single-shot mode to measure how long bulk capacitance holds up t
 2. Monitor input power (before regulator) on a second channel
 3. Trigger on input power dropping (falling edge)
 4. Interrupt input power and measure how long the rail stays within regulation
+
+> [!WARNING]
+> **On a mains-powered supply, don't clip an ordinary scope probe to the input side.** The primary is at mains potential and the probe's ground clip is earthed. Use a high-voltage differential probe rated for it, or trigger on the falling output instead.
 
 This reveals whether bulk capacitance is sufficient for the load and how the regulator behaves as input drops toward dropout.
 

@@ -2,10 +2,10 @@
 title: "What's the Actual Bandwidth Here?"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # What's the Actual Bandwidth Here?
@@ -40,6 +40,8 @@ Apply a square wave at a frequency low enough that the output fully settles betw
 If the input edge isn't infinitely fast, subtract the input's contribution:
 
 **t_circuit = sqrt(t_out² - t_in²)**
+
+Keep the step small. If the output is limited by slew rate, the rise time says nothing about bandwidth: at 0.3 V/µs, a 5V step takes 13 µs from 10% to 90%, which would suggest 26 kHz whatever the real figure. To check, halve the amplitude. If the rise time halves too, that is slewing.
 
 This assumes a single-pole (first-order) rolloff. Higher-order systems have a different relationship — the 0.35 constant changes (0.34–0.45 depending on filter type and order).
 

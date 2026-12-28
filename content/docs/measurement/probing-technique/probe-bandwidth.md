@@ -2,10 +2,10 @@
 title: "Is My Probe Bandwidth Sufficient?"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is My Probe Bandwidth Sufficient?
@@ -21,9 +21,9 @@ Bandwidth is the frequency at which output amplitude drops to 70.7% of the input
 | 1/5th of BW (e.g., 20 MHz signal, 100 MHz BW) | < 2% | Excellent — edges and details preserved |
 | 1/3rd of BW | ~5% | Good — minor softening of fast edges |
 | At BW (1:1) | 30% | Poor — significant amplitude loss, edges rounded |
-| 2x BW | > 60% | Bad — signal barely visible, shape is wrong |
+| 2x BW | > 55% | Bad — signal barely visible, shape is wrong |
 
-**Rule of thumb (5x):** For accurate amplitude measurements, system bandwidth should be at least 5x the signal's highest significant frequency component.
+**Rule of thumb (5x):** For accurate amplitude on a sine wave, system bandwidth should be at least 5x its frequency. For a clock whose edges are unknown, 5x the clock frequency is a starting point. When the rise time is known, use it instead, as below.
 
 ## Rise Time and Bandwidth
 
@@ -31,7 +31,13 @@ For digital signals, the highest significant frequency component relates to rise
 
 **f_knee ≈ 0.5 / t_rise**
 
-A 10 MHz square wave with 5 ns rise time has frequency content up to ~100 MHz. Accurate measurement requires 500 MHz of bandwidth — not 50 MHz.
+A 10 MHz square wave with 5 ns rise time has frequency content up to ~100 MHz, so the clock-rate rule's 50 MHz isn't enough. The knee already accounts for the edge, so it doesn't need another factor of 5. For a scope with a Gaussian response, Keysight gives:
+
+| Rise time error | Bandwidth needed | For a 5 ns edge |
+|-----------------|------------------|-----------------|
+| 20% | 1.0 × f_knee | 100 MHz |
+| 10% | 1.3 × f_knee | 130 MHz |
+| 3% | 1.9 × f_knee | 190 MHz |
 
 The relationship between bandwidth and rise time: **t_rise ≈ 0.35 / BW** (for single-pole, Gaussian response)
 
@@ -77,8 +83,8 @@ A 200 MHz probe on a 100 MHz scope gives about 89 MHz of system bandwidth — th
 
 ## Tips
 
-- Use the 5x rule: system bandwidth should be at least 5x the highest frequency of interest
-- For rise time measurements, calculate the signal's f_knee (0.5 / t_rise) and ensure 5x that bandwidth
+- Use the 5x rule for sine waves: system bandwidth should be at least 5x the frequency of interest
+- For rise time measurements, calculate the signal's f_knee (0.5 / t_rise) and aim for about 2x that bandwidth
 - Always compensate probes before bandwidth-critical measurements — adjust the trimmer cap on the scope's cal output
 - Match probe bandwidth to scope bandwidth to avoid wasting capability
 

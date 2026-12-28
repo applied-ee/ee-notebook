@@ -2,10 +2,10 @@
 title: "Is Voltage Correct Under Load?"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is Voltage Correct Under Load?
@@ -17,7 +17,7 @@ A rail can measure perfectly at no load and sag badly when the circuit draws cur
 Measure rail voltage with circuit idle (minimal load), then again with circuit running its heaviest load (transmitting, motors running, LEDs on). The difference is load regulation error.
 
 - **Small drop (< 1–2% of nominal):** Regulation is healthy
-- **Noticeable drop:** Regulator may be near dropout, trace resistance may be high, or bulk capacitance insufficient
+- **Noticeable drop:** Regulator may be near dropout, or trace resistance may be high. Too little bulk capacitance shows here only if rectifier ripple dips into dropout
 - **Rail collapses:** Supply can't handle the load, or a fault is drawing excess current
 
 ## Load Transient Response

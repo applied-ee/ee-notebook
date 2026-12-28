@@ -2,10 +2,10 @@
 title: "Are Rails Sequencing Correctly?"
 weight: 50
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # Are Rails Sequencing Correctly?

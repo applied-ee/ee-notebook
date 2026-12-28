@@ -23,7 +23,7 @@ CAT ratings (IEC 61010) describe where in an electrical installation a meter can
 | CAT III | Distribution level, fixed installation | Breaker panels, junction boxes, bus bars, hardwired equipment | High — short runs from transformer, high fault current |
 | CAT IV | Origin of installation | Low-voltage service entrance, meter base, outdoor low-voltage conductors | Highest — essentially unlimited fault energy from utility |
 
-A CAT III-600V meter can withstand higher transient energy than a CAT II-1000V meter, even though the voltage rating is lower. The CAT category matters more than the voltage number for safety.
+A CAT III-600V meter can withstand higher transient energy than a CAT II-1000V meter, even though the voltage rating is lower. So voltage alone is a poor guide, but it still counts: the meter must meet both the category and the voltage. A CAT III-300V meter is not safe on a 480V panel.
 
 ### Practical Application
 

@@ -2,10 +2,10 @@
 title: "Is Current Draw Expected?"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is Current Draw Expected?
@@ -41,7 +41,7 @@ DC/AC clamps (Hall sensor) can see DC but have limited bandwidth (< 100 kHz) and
 
 ## Caveats
 
-- DMM current shunt adds resistance (often 0.1–1 Ω on low ranges) — this drops voltage and can affect circuit behavior
+- DMM current shunt adds resistance (about 2 Ω on mA ranges and 100 Ω on µA ranges for a typical handheld) — this drops voltage and can affect circuit behavior
 - **Never connect a DMM in current mode across a voltage source** — this is a dead short through the meter's low-impedance shunt and will blow the fuse or damage the meter
 - Current clamp probes need a single conductor — supply and return in the same cable cancel out
 - Hall sensor clamps have DC drift — zero frequently

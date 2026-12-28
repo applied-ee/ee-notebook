@@ -2,10 +2,10 @@
 title: "Is This Clock at the Right Frequency?"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Is This Clock at the Right Frequency?
@@ -14,7 +14,7 @@ Frequency measurement is one of the most fundamental checks on any periodic sign
 
 ## Oscilloscope Frequency Measurement
 
-Probe the signal and get a stable, triggered display. Use the scope's auto-measurement for frequency or period. For better accuracy, measure period (scope counts time between edges) and calculate frequency: **f = 1 / T**. Measure over multiple cycles if the scope allows — averaging reduces noise in the measurement.
+Probe the signal and get a stable, triggered display. Use the scope's auto-measurement for frequency or period. Frequency and period are the same measurement: **f = 1 / T**. What improves accuracy is timing many cycles at once, because the error in placing each end is spread over a longer interval.
 
 | Scope timebase accuracy | Typical frequency accuracy |
 |------------------------|---------------------------|
@@ -34,7 +34,7 @@ DMM frequency bandwidth is limited — typically a few hundred kHz to 10 MHz dep
 
 ## Checking Specific Oscillator Types
 
-**Crystal oscillators** should be within ±50 ppm of marked frequency at room temperature. If way off (> 1000 ppm), the crystal may have been damaged or load capacitors are wrong values. Probing the crystal pins with a scope can stop oscillation due to capacitive loading — probe the oscillator's output buffer instead.
+**Crystal oscillators** should be within ±50 ppm of marked frequency at room temperature. Wrong load capacitors shift the frequency by tens to a few hundred ppm: going from 18 pF to 8 pF moves a typical crystal by about 170 ppm. If it is way off (> 1000 ppm), suspect a wrong or damaged crystal, or a chip running from its internal RC oscillator instead. Probing the crystal pins with a scope can stop oscillation due to capacitive loading — probe the oscillator's output buffer instead.
 
 **RC oscillators** have frequency determined by R and C values with tolerances of ±1–20%. A 555 or RC relaxation oscillator at ±10% of expected frequency is probably fine — the components are within tolerance.
 
@@ -42,7 +42,7 @@ DMM frequency bandwidth is limited — typically a few hundred kHz to 10 MHz dep
 
 ## Tips
 
-- For better accuracy, measure period and calculate frequency — scope counts time between edges directly
+- For better accuracy, fit many cycles on the screen and time across all of them
 - Watch the measurement over time to detect drift as oscillators warm up
 - Use hardware frequency counter function if available for highest accuracy
 
@@ -56,7 +56,7 @@ DMM frequency bandwidth is limited — typically a few hundred kHz to 10 MHz dep
 
 ## In Practice
 
-- Frequency off by a large amount (>1%) on a crystal oscillator indicates wrong crystal, wrong load capacitors, or crystal damage
+- Frequency off by a large amount (>1%) on a crystal oscillator indicates wrong crystal, crystal damage, or a fallback to an internal RC oscillator — load capacitors can't pull a crystal that far
 - Frequency drifting continuously indicates oscillator hasn't stabilized or has a temperature problem
 - Wildly fluctuating frequency on a PLL indicates it can't achieve lock — check reference clock, loop filter, and VCO supply
 - Frequency exactly half or double expected may indicate trigger on wrong edge or divided/doubled clock

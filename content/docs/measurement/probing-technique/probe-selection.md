@@ -2,10 +2,10 @@
 title: "Which Probe Type for This Situation?"
 weight: 40
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Which Probe Type for This Situation?
@@ -27,7 +27,7 @@ The default probe isn't always the right probe. Each probe type makes trade-offs
 
 ## Passive 10x Probe
 
-**Bandwidth:** 100–500 MHz | **Input:** 10 MΩ ‖ ~12–15 pF | **Max voltage:** ~300V CAT I
+**Bandwidth:** 100–500 MHz | **Input:** 10 MΩ ‖ ~12–15 pF | **Max voltage:** often ~300V, falling at high frequency — check the probe's rating and category
 
 The default for almost everything: digital logic, analog signals, power rail checks. Uses a compensated RC divider — a 9 MΩ resistor in series with the tip, combined with the scope's 1 MΩ input, gives 10:1 attenuation. A trimmer capacitor compensates for cable capacitance so the divider ratio is flat across frequency.
 
@@ -35,7 +35,10 @@ The 10:1 attenuation means the scope's vertical noise is 10x more significant re
 
 ## Passive 1x Probe
 
-**Bandwidth:** 6–15 MHz | **Input:** 1 MΩ ‖ ~100+ pF | **Max voltage:** ~300V CAT I
+**Bandwidth:** 6–15 MHz | **Input:** 1 MΩ ‖ ~100+ pF | **Max voltage:** often lower than the same probe at 10x
+
+> [!WARNING]
+> **Switching a probe from 10x to 1x can halve its voltage rating.** A Tektronix P2220 is rated 300V CAT II at 10x but 150V CAT II at 1x. The scope input also sees the full voltage instead of a tenth of it.
 
 For audio-frequency signals where sensitivity matters, or low-level DC/slow AC where millivolts need to be seen without 10x attenuation noise. The high capacitance (~100 pF) loads the circuit significantly at high frequencies — this probe is effectively a low-pass filter on high-impedance nodes.
 
@@ -57,7 +60,12 @@ Both types work best above 100 mA–1A. Position conductor in center of clamp fo
 
 ## Differential Probes
 
-**Bandwidth:** 25 MHz – 1 GHz+ | **Common-mode:** 600V – 1500V
+| Type | Bandwidth | Common-mode range |
+|------|-----------|-------------------|
+| High-voltage | 25–200 MHz | 600V – 1500V |
+| High-speed | 500 MHz – 1 GHz+ | Tens of volts or less (±35V on a Tektronix TDP1000) |
+
+No single probe offers both. Never use a high-speed differential probe on mains or a high-voltage bus.
 
 For measuring voltage across two nodes that are both not at earth ground — high-side current sense resistors, motor phase voltages, bridge circuits, any measurement where connecting a scope ground clip would create a short.
 

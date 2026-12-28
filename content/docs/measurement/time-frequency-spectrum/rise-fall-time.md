@@ -2,10 +2,10 @@
 title: "What's the Rise/Fall Time?"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # What's the Rise/Fall Time?
@@ -42,7 +42,7 @@ To estimate true signal rise time: **t_signal = sqrt(t_displayed² - t_system²)
 
 ## Rise Time and EMI
 
-The -3 dB "knee" frequency of a digital signal is: **f_knee ≈ 0.5 / t_rise**
+The "knee" frequency of a digital signal, above which its spectrum falls off faster, is: **f_knee ≈ 0.5 / t_rise**. This is a little higher than the -3 dB bandwidth of a system with the same rise time, 0.35 / t_rise. Some texts, and some pages here, use 0.35 for both; either is good enough for judging which band is at risk.
 
 | Rise time | Knee frequency | EMI concern |
 |-----------|---------------|-------------|

@@ -2,10 +2,10 @@
 title: "Am I Loading the Circuit?"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Am I Loading the Circuit?
@@ -21,9 +21,10 @@ A DMM's input impedance (typically 10 MΩ) forms a voltage divider with the sour
 | 100 Ω (power rail) | 0.001% | Negligible |
 | 10 kΩ (resistive divider) | 0.1% | Rarely matters |
 | 1 MΩ (high-Z sensor, feedback divider) | 9.1% | Reading is ~91% of actual |
-| 10 MΩ (piezo, pH probe) | 50% | Reading is half of actual |
+| 10 MΩ (some piezo sensors) | 50% | Reading is half of actual |
+| 100 MΩ (typical range for a pH probe) | 91% | Reading is ~9% of actual — needs a high-impedance buffer |
 
-**Rule of thumb:** Source impedance should be less than 1/10th of the meter's input impedance for < 1% loading error. For a 10 MΩ DMM, that means source Z < 1 MΩ.
+**Rule of thumb:** Source impedance should be less than 1/100th of the meter's input impedance for < 1% loading error. For a 10 MΩ DMM, that means source Z < 100 kΩ. At 1/10th, the error is already 9%.
 
 ## Oscilloscope Loading
 
@@ -38,7 +39,7 @@ The probe capacitance forms a low-pass filter with the source impedance:
 | 50 Ω | 15 pF | 212 MHz | Negligible — probe bandwidth is the limit |
 | 1 kΩ | 15 pF | 10.6 MHz | Starting to matter for fast digital |
 | 10 kΩ | 15 pF | 1.06 MHz | Significant — rolls off above 1 MHz |
-| 100 kΩ | 15 pF | 106 kHz | Severe — audio frequencies and above are attenuated |
+| 100 kΩ | 15 pF | 106 kHz | Severe — rolls off above 100 kHz (audio is still fine: 0.15 dB at 20 kHz) |
 
 ## Current Measurement Burden Voltage
 
@@ -53,7 +54,7 @@ A DMM measures current by inserting a low-value shunt resistor in series with th
 
 ## Tips
 
-- For source impedance < 1/10th of meter input impedance, loading error is < 1%
+- For source impedance < 1/100th of meter input impedance, loading error is < 1%
 - When a reading seems low or unstable on a high-impedance node, loading is a likely cause
 - Use two meters with different input impedances to check for loading — if they agree, loading isn't a factor; if they disagree, the higher-impedance reading is closer to truth
 - For high-impedance nodes at high frequency, use an active probe (sub-pF input capacitance)
