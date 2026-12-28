@@ -3,10 +3,10 @@ title: "🎵 Audio & Signal Processing"
 weight: 6
 bookCollapseSection: true
 review:
-  status: unreviewed
+  status: in-progress
   method: []
-  notes: ""
-  date: ""
+  notes: "Model-led first pass. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # Audio & Signal Processing
