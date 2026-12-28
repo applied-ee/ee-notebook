@@ -36,7 +36,7 @@ USB as a power source (separate from its data role) is increasingly common for p
 - **Before enumeration** — a device may only draw 100 mA from a USB 2.0 port until it has enumerated and requested more. Exceeding this can cause the host to shut off the port
 - **Not all ports deliver rated current** — cheap hubs, long cables, and older laptops may current-limit below spec. Design for the minimum you can tolerate, not the maximum the spec allows
 - **When USB power is enough** — microcontroller projects, sensor nodes, small displays, LED strips (short ones). When it isn't — motors, high-power RF, heating elements, anything that needs more than a few watts continuously
-- **USB-C and PD negotiation** — drawing more than 5 V / 3 A requires PD negotiation with a PD controller IC. Without negotiation, you get 5 V only
+- **USB-C and PD negotiation** — drawing more than 5 V / 3 A requires PD negotiation with a PD controller IC. Without negotiation, you get 5 V only, and a USB-C device needs a 5.1 kΩ resistor from each CC pin to ground (two separate resistors) to get even that from a USB-C source. Read the CC voltage before drawing more than 500 mA: below about 0.66 V only default USB power is allowed, up to 1.23 V means 1.5 A, and above that 3 A
 
 ## Batteries
 

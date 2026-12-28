@@ -2,10 +2,10 @@
 title: "Constraints: Size, Power, Cost & Environment"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Constraints: Size, Power, Cost & Environment
@@ -120,7 +120,7 @@ The design space is the region where all constraints are simultaneously satisfie
 
 - **Hidden constraints appear late.** The enclosure designer mentions a height limit after the PCB is laid out with tall electrolytic capacitors — always ask about physical constraints before component selection
 - **Constraints propagate through the supply chain.** A component that meets the technical constraints but has a 16-week lead time violates the schedule constraint — availability is a constraint, not just a logistics inconvenience
-- **Temperature derating is not optional.** A capacitor rated for 85 C at full voltage is only rated for a fraction of that voltage at higher temperatures — datasheet maximum ratings assume ideal conditions that the actual design may not provide
+- **Temperature derating is not optional.** A capacitor rated for full voltage at 85 C must not be used above 85 C at all, unless its datasheet gives a derating curve (some tantalum and film types allow a reduced voltage up to 105 C or 125 C). Datasheet maximum ratings also assume ideal conditions that the actual design may not provide
 - **"Low cost" and "reliable" are in tension.** Cheap components have wider tolerances, fewer screening steps, and less consistent supply chains — understand what is being traded away
 - **The constraint not written down is the one that bites.** If the device must survive being dropped, that's a constraint; if it must be assembled by someone with no soldering experience, that's a constraint — make them explicit
 - **Environmental constraints compound over time.** A device that survives thermal cycling for a week may fail after a year of daily cycling due to solder fatigue and material degradation — short-term testing may not reveal long-term environmental failures

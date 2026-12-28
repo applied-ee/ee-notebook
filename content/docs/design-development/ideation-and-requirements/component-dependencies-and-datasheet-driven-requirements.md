@@ -2,10 +2,10 @@
 title: "Component Dependencies & Datasheet-Driven Requirements"
 weight: 25
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [reasoning]
+  notes: "Model-led first pass. Read in full, no findings."
+  date: "2026-12-28"
 ---
 
 # Component Dependencies & Datasheet-Driven Requirements
