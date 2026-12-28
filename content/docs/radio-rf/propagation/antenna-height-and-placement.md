@@ -2,10 +2,10 @@
 title: "Antenna Height & Placement Effects"
 weight: 60
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked, calculated]
+  notes: "Model-led first pass. Safety content: still needs approval by a working engineer."
+  date: "2026-12-28"
 ---
 
 # Antenna Height & Placement Effects
@@ -86,6 +86,15 @@ When multiple antennas are mounted nearby — common on commercial buildings and
 
 **Isolation requirements:** Two co-located transmitters on nearby frequencies need enough isolation between their antennas to prevent one from overloading the other's receiver. Required isolation is typically 30-50 dB, which may need several meters of separation plus directional antennas or band-pass filtering.
 
+## Before Putting an Antenna Up
+
+> [!WARNING]
+> **An antenna, mast or ladder that touches an overhead power line can kill everyone holding it.** Look for power lines before raising anything, including the thin service line to the house. The minimum clearance for work near lines up to 50 kV is 10 feet (3 m), and more for higher voltages. Plan for the whole length falling the wrong way: keep at least the full height of mast plus antenna away from any line, with a margin. If it does start to fall toward a line, let go.
+
+- **Lightning and static** — Outdoor masts and coax shields need to be bonded to the building's grounding system, with a surge arrester on the coax where it enters. A separate ground rod that is not bonded to the building's ground makes things worse. Local electrical codes cover this. Grounding does not make it safe to operate or touch the antenna in a storm.
+- **RF exposure** — A transmitting antenna needs distance from people. In the US, amateur stations must check that they meet the FCC exposure limits. Never touch an antenna that could be transmitting: the ends carry enough voltage to burn.
+- **Falls** — Roof and tower work needs fall protection and a second person.
+
 ## Practical Placement Advice
 
 Based on patterns seen over many installations:
@@ -100,21 +109,21 @@ Based on patterns seen over many installations:
 
 - Calculate the Fresnel zone radius for the specific link distance and frequency before finalizing antenna height — the required clearance is often much larger than expected
 - When a link is marginal, try adjusting antenna height by 10-30 cm before swapping hardware; at UHF frequencies, moving half a wavelength can convert a null into a peak
-- Keep cable runs as short as possible and use low-loss cable — a 15-meter run of RG-58 at 2.4 GHz costs 12 dB, which is more than the difference between many antenna upgrades
+- Keep cable runs as short as possible and use low-loss cable — a 15-meter run of RG-58 at 2.4 GHz costs about 15 dB, which is more than the difference between many antenna upgrades
 - Match polarization at both ends of a link; a 20+ dB mismatch penalty from crossed polarization dwarfs most other optimization efforts
 
 ## Caveats
 
 - **Visual line of sight does not guarantee RF line of sight** — Fresnel zone clearance is required, not just an unobstructed view; a link that visually clears a hill by 2 meters may still lose 10-15 dB if the Fresnel zone is partially blocked
 - **Ground reflections create height-dependent nulls** — Moving an antenna up or down by as little as half a wavelength can change a null into a peak; if a link is marginal, try adjusting antenna height by 10-30 cm before making larger changes
-- **Cable loss is often the biggest loss in the system** — A 15-meter run of RG-58 at 2.4 GHz loses about 12 dB; that is more than the difference between a 3 dBi and a 15 dBi antenna; use the shortest cable possible and the lowest-loss cable available
+- **Cable loss is often the biggest loss in the system** — A 15-meter run of RG-58 at 2.4 GHz loses about 15 dB; that is more than the difference between a 3 dBi and a 15 dBi antenna; use the shortest cable possible and the lowest-loss cable available
 - **The building itself is part of the antenna environment** — A metal roof, HVAC equipment, or a parapet wall near the antenna affects the radiation pattern; do not assume the antenna's datasheet pattern matches what is actually achieved once it is installed on a real structure
 - **Nearby antennas can detune each other** — Two antennas mounted close together on the same frequency band will couple and shift each other's resonant frequency and impedance; if adding a second antenna degrades the first, separation is insufficient
 - **Do not forget about snow and ice** — An antenna designed for summer conditions may detune or degrade significantly when covered in ice; radomes help, but ice on a radome still adds loss and changes the electrical environment
 
 ## In Practice
 
-- Measuring RSSI while slowly raising an antenna on a telescoping mast reveals the height-dependent null pattern — signal strength oscillates as the antenna moves through ground-reflection nulls and peaks
+- Measuring RSSI while slowly raising an antenna on a telescoping mast (well clear of any power line) reveals the height-dependent null pattern — signal strength oscillates as the antenna moves through ground-reflection nulls and peaks
 - A VNA sweep of an antenna's return loss that shifts noticeably when the antenna is moved from a test jig to its final mounting location shows the effect of nearby metal and building structures on tuning
 - Comparing signal strength readings at both ends of a coax run against the manufacturer's specified loss-per-meter at the operating frequency confirms whether cable loss matches expectations or whether a connector is faulty
 - Installing a second antenna on the same mast and watching the first antenna's SWR change on a VNA demonstrates mutual coupling — increasing separation until the SWR stabilizes reveals the minimum safe spacing

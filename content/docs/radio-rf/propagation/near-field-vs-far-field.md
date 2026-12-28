@@ -2,10 +2,10 @@
 title: "Near-Field vs Far-Field"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [calculated]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Near-Field vs Far-Field
@@ -20,19 +20,19 @@ The space around any antenna divides into three regions, each with different phy
 
 **Radiating near-field (Fresnel region):** Extends from the reactive boundary to roughly 2*D^2/lambda, where D is the largest dimension of the antenna. In this region, energy does radiate outward, but the field pattern changes shape with distance. The wavefront is not yet planar — it is still curved and varies in both amplitude and phase across the aperture.
 
-**Far-field (Fraunhofer region):** Beyond 2*D^2/lambda, the fields propagate as plane waves. The radiation pattern is stable — it does not change shape with distance. The electric and magnetic fields are in phase, perpendicular to each other and to the direction of propagation, and the wave impedance settles to approximately 377 ohms. This is the region where free-space path loss formulas apply.
+**Far-field (Fraunhofer region):** Beyond 2*D^2/lambda, and at least a few wavelengths from the antenna, the fields propagate as plane waves. The radiation pattern is stable — it does not change shape with distance. The electric and magnetic fields are in phase, perpendicular to each other and to the direction of propagation, and the wave impedance settles to approximately 377 ohms. This is the region where free-space path loss formulas apply.
 
 ## Boundary Distances at Common Frequencies
 
 | Frequency | Wavelength | Reactive boundary (lambda/2*pi) | Far-field boundary (example) |
 |-----------|-----------|-------------------------------|------------------------------|
 | 13.56 MHz (NFC) | 22.1 m | 3.5 m | Antenna-dependent |
-| 433 MHz | 69 cm | 11 cm | ~1.5 m (for 10 cm antenna) |
-| 915 MHz | 33 cm | 5.2 cm | ~1.2 m (for 15 cm antenna) |
-| 2.4 GHz | 12.5 cm | 2.0 cm | ~2 m (for 10 cm patch array) |
-| 5.8 GHz | 5.2 cm | 0.8 cm | ~8 m (for 30 cm dish) |
+| 433 MHz | 69 cm | 11 cm | ~1.4 m (10 cm antenna: 2 wavelengths; 2*D^2/lambda is only 3 cm) |
+| 915 MHz | 33 cm | 5.2 cm | ~0.7 m (15 cm antenna: 2 wavelengths; 2*D^2/lambda is only 14 cm) |
+| 2.4 GHz | 12.5 cm | 2.0 cm | ~0.25 m (10 cm patch array: 2 wavelengths; 2*D^2/lambda is 16 cm) |
+| 5.8 GHz | 5.2 cm | 0.8 cm | ~3.5 m (30 cm dish: 2*D^2/lambda) |
 
-The far-field boundary (2*D^2/lambda) depends on antenna size. A small dipole at 2.4 GHz has its far-field within centimeters. A 30 cm dish antenna at 5.8 GHz does not reach the far-field until about 8 meters. This distinction matters whenever antennas are tested or measured.
+For antennas bigger than a wavelength, antenna size sets the far-field boundary (2*D^2/lambda). For small ones that formula gives a distance still inside the near field, so use a couple of wavelengths instead. A small dipole at 2.4 GHz reaches its far-field within about 25 cm. A 30 cm dish antenna at 5.8 GHz does not reach it until about 3.5 meters. This distinction matters whenever antennas are tested or measured.
 
 ## What Happens in the Near-Field
 
@@ -85,7 +85,7 @@ This works precisely because near-field coupling is localized. A far-field measu
 
 ## Caveats
 
-- **Far-field distance depends on antenna size, not just frequency** — A small chip antenna at 2.4 GHz reaches the far-field within centimeters; a large antenna array at the same frequency may not reach the far-field for several meters; always calculate 2*D^2/lambda for the specific antenna
+- **Far-field distance depends on antenna size, not just frequency** — A small chip antenna at 2.4 GHz reaches the far-field within a few tens of centimeters; a large antenna array at the same frequency may not reach the far-field for several meters; always calculate 2*D^2/lambda for the specific antenna, and never go below a couple of wavelengths
 - **Near-field measurements do not predict far-field performance** — A strong near-field reading does not necessarily mean strong far-field radiation; near-field probing is useful for finding emission sources, but compliance testing requires far-field or calibrated near-field measurements
 - **Objects in the near-field change the antenna** — A hand near an NFC antenna detunes it; a metal case touching a 2.4 GHz antenna shifts its resonance; near-field loading is mutual — the antenna and the environment are coupled; this is why antenna placement on a PCB requires careful consideration of nearby components and enclosure walls
 - **RFID "near-field" and "far-field" are not just about distance** — HF RFID (13.56 MHz) uses near-field inductive coupling; UHF RFID (900 MHz) uses far-field backscatter; these are fundamentally different mechanisms with different range, antenna, and protocol characteristics; the frequency choice dictates the physics
