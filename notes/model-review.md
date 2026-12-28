@@ -232,12 +232,12 @@ Run on 2026-12-28. The two pages checked in the pilot are not repeated. 16 of th
 | Embedded Reality | 4 | 1 | 4 | 3 | 2 | 2.5 |
 | Firmware Structure | 5 | 0 | 5 | 3 | 3 | 2.2 |
 | MCU Architecture | 4 | 0 | 2 | 2 | 2 | 1.5 |
-| MPU & SBC Architecture | 11 | 0 | 3 | 2 | 3 | 0.7 |
+| MPU & SBC Architecture | 11 | 0 | 3 | 3 | 3 | 0.8 |
 | Peripherals & I/O | 4 | 1 | 5 | 1 | 2 | 2.2 |
 | Real-Time Concepts | 3 | 0 | 1 | 0 | 2 | 1.0 |
 | Toolchains & Debugging | 4 | 0 | 6 | 4 | 1 | 2.8 |
 | Section index | 1 | 0 | 0 | 0 | 0 | 0.0 |
-| **Total** | **45** | **2** | **41** | **21** | **20** | **1.9** |
+| **Total** | **45** | **2** | **41** | **22** | **20** | **1.9** |
 
 Run on 2026-12-28. The two pages checked in the pilot are not repeated. 31 of the 45 pages had at least one finding.
 
@@ -1013,6 +1013,7 @@ The order table asks for the 2 appendix files with Fundamentals. That session mi
 | 2026-12-28 | *Single-Board Computers as Systems* | The PRU runs every instruction in one cycle, guaranteed | Reads take longer, and reads from outside the PRU subsystem vary with system load. Also on *Timing, Latency & Determinism* | [TI SPRACE8](https://www.ti.com/lit/an/sprace8a/sprace8a.pdf) | Wrong | Fixed |
 | 2026-12-28 | *Single-Board Computers as Systems* | The Pi 5 comes with 4–8 GB, and no Pi offers deterministic I/O | 1–16 GB. The Pi 5 has PIO state machines in its I/O chip | [Wikipedia, Raspberry Pi](https://en.wikipedia.org/wiki/Raspberry_Pi); [piolib](https://github.com/raspberrypi/utils/tree/master/piolib) | Imprecise | Fixed |
 | 2026-12-28 | *Timing, Latency & Determinism* | PREEMPT_RT is a patch set, mostly merged | It can be switched on in mainline from Linux 6.12, on arm64 among others | [Linux 6.12 arm64 Kconfig](https://github.com/torvalds/linux/blob/v6.12/arch/arm64/Kconfig), compared with 6.11 | Imprecise | Fixed |
+| 2026-12-28 | *Timing, Latency & Determinism* | Raspberry Pi 4 latency figures are given as measurements | Nobody measured them for this notebook, and they have no source | Confirmed by the owner | Misleading | Fixed |
 | 2026-12-28 | *Analog Peripherals* | Zero-crossing detection of AC for TRIAC timing, with no warning | Mains must never reach a comparator pin. It takes an isolated detector. A bare divider makes the whole board live | Reasoning | Unsafe | Fixed |
 | 2026-12-28 | *Analog Peripherals* | A buffered DAC output drives a few milliamps into capacitive loads | The STM32F4 needs at least 5 kΩ and at most 50 pF, well under 1 mA | [STM32F407 datasheet](https://www.st.com/resource/en/datasheet/stm32f407vg.pdf) | Wrong | Fixed |
 | 2026-12-28 | *Analog Peripherals* | The capacitor reaches 86% in one time constant | 63% in one. The example is two time constants long, and 12 bits needs about nine | Calculated | Wrong | Fixed |
@@ -1126,7 +1127,6 @@ Added by the Digital session:
 
 Added by the Embedded session:
 
-- **Latency figures on a Raspberry Pi 4** (*Timing, Latency & Determinism*) — 5–10 µs, spikes of 500 µs, and 80 µs with PREEMPT_RT are given as measurements, with no source. Are they real data?
 - **Core power figures** (*CPU Cores & SoC Architecture*) — 100–200 mW for an A55 and 2–4 W for an A76. No source found.
 - **NXP transceivers** (*CAN & LIN*) — the part numbers for partial networking come from search summaries. NXP's datasheets would not download.
 - **BLE supervision timeout** (*Bluetooth*) — the factor of two comes from the specification as quoted in a search result. The specification itself would not load.
