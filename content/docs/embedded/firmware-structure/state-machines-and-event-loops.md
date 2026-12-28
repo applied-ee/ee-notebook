@@ -2,10 +2,10 @@
 title: "State Machines & Event Loops"
 weight: 30
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # State Machines & Event Loops
@@ -46,6 +46,7 @@ void run_state_machine(void) {
         break;
     case STATE_PROCESSING:
         compute_result();
+        begin_transmit();
         state = STATE_TRANSMITTING;
         break;
     case STATE_TRANSMITTING:
@@ -99,7 +100,7 @@ while (1) {
 }
 ```
 
-The event queue is typically a ring buffer — ISRs push events, the main loop pops them. This gives ordered processing, decouples event sources from handlers, and makes the system testable (inject events in a harness without real hardware). The queue must be interrupt-safe: separate read and write indices, sized as a power of two for bitmask wrapping. If the ISR writes and the main loop reads, and indices are aligned 32-bit values on Cortex-M, no further locking is needed. See [Interrupts]({{< relref "interrupts" >}}) for more on shared data between ISR and main contexts.
+The event queue is typically a ring buffer — ISRs push events, the main loop pops them. This gives ordered processing, decouples event sources from handlers, and makes the system testable (inject events in a harness without real hardware). The queue must be interrupt-safe: separate read and write indices, sized as a power of two for bitmask wrapping. If the ISR writes and the main loop reads, and indices are aligned 32-bit values on Cortex-M, no further locking is needed, as long as only one ISR writes to the queue. If two ISRs at different priorities both push events, one can interrupt the other halfway and corrupt the write index, so the push itself needs protection. See [Interrupts]({{< relref "interrupts" >}}) for more on shared data between ISR and main contexts.
 
 ## The Superloop Pattern
 
@@ -129,7 +130,7 @@ void scheduler_run(void) {
 
 The cooperative model fails when any task cannot guarantee a short execution time. Examples:
 
-- **Flash writes** — Erasing or programming internal flash can take milliseconds, during which the CPU is stalled
+- **Flash writes** — Programming internal flash takes microseconds per word, but erasing takes milliseconds to seconds (a 128 KB sector on an STM32F4 typically takes 1-2 s). On single-bank parts the CPU stalls if it fetches from flash meanwhile
 - **Cryptographic operations** — Hashing or encryption on a resource-constrained MCU can take significant time
 - **Complex calculations** — Filtering, FFT, or control-loop math that exceeds the scheduling period
 
@@ -137,7 +138,7 @@ When one task overruns, every other task's timing slips. There is no recovery me
 
 ## Avoiding Spaghetti
 
-Without structure, firmware grows into nested if/else chains with hidden state in global flags. State machines and event queues are the antidote — they do not eliminate complexity, but they make it visible. States are named (grep for `STATE_ERROR` to find every reference). Transitions are explicit (the compiler warns about unhandled enum values with `-Wswitch`). Events flow through a single dispatch function, which is a natural place for logging, validation, and breakpoints.
+Without structure, firmware grows into nested if/else chains with hidden state in global flags. State machines and event queues are the antidote — they do not eliminate complexity, but they make it visible. States are named (grep for `STATE_ERROR` to find every reference). Transitions are explicit (the compiler warns about unhandled enum values with `-Wswitch`, or with `-Wswitch-enum` if the switch has a default case, since a default silences the plain one). Events flow through a single dispatch function, which is a natural place for logging, validation, and breakpoints.
 
 ## Debugging State Machines
 

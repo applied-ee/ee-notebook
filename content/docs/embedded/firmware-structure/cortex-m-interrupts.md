@@ -2,10 +2,10 @@
 title: "Cortex-M Interrupts and the NVIC"
 weight: 25
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Cortex-M Interrupts and the NVIC
@@ -34,9 +34,9 @@ If a second interrupt becomes pending while the CPU is finishing an ISR, the NVI
 
 ## Priority Levels and Grouping
 
-Cortex-M priority is encoded in a field that is typically 3-4 bits wide (8 or 16 levels), though the exact number depends on the implementation — many chips implement only the top 3 or 4 bits of the 8-bit priority field, making the effective range 0-7 or 0-15.
+Cortex-M priority is encoded in a field that is typically 3-4 bits wide (8 or 16 levels), though the exact number depends on the implementation — many chips implement only the top 3 or 4 bits of the 8-bit priority field, making the effective range 0-7 or 0-15. Cortex-M0 and M0+ have only 2 bits (4 levels).
 
-Priority grouping divides this field into two parts:
+On Cortex-M3 and above, priority grouping divides this field into two parts (M0 and M0+ have no grouping, so every level can preempt the ones below it):
 
 - **Preemption priority** — Determines whether one interrupt can preempt another. Only a numerically lower preemption priority can preempt.
 - **Sub-priority** — Breaks ties when two interrupts with the same preemption priority are pending simultaneously. The one with the lower sub-priority runs first, but it will not preempt the other.
@@ -47,13 +47,13 @@ I am still building intuition for how to assign priorities in practice. The gene
 
 ## Interrupt Latency on Cortex-M
 
-Interrupt latency is the time from the hardware event (e.g., pin edge) to the first instruction of the ISR executing. On Cortex-M3/M4, this is deterministic: 12 clock cycles in the best case. That includes the exception entry sequence (stacking, vector fetch, pipeline refill).
+Interrupt latency is the time from the hardware event (e.g., pin edge) to the first instruction of the ISR executing. On Cortex-M3/M4, this is deterministic: 12 clock cycles in the best case. That includes the exception entry sequence (stacking, vector fetch, pipeline refill). Cortex-M0 takes 16 cycles and M0+ takes 15.
 
 In practice, latency is longer than 12 cycles because of:
 
 - **Higher-priority ISR already running** — The pending interrupt waits until the higher-priority handler finishes
 - **Disabled-interrupt regions** — Code that disables interrupts (via `__disable_irq()` or `PRIMASK`) adds the disabled window duration directly to the latency
-- **Multi-cycle instructions** — The CPU must finish the current instruction before taking the exception. Most Cortex-M instructions are 1 cycle, but load/store multiples and divides can take many cycles
+- **Multi-cycle instructions** — This matters less than it might seem. On Cortex-M3/M4, load/store multiples are interrupted and later continued, and divides are abandoned and restarted, precisely to keep latency low. A single load or store that is waiting on slow memory still has to finish
 - **Flash wait states** — Vector fetch goes through the flash interface; additional wait states add cycles
 - **Bus contention** — DMA and other bus masters competing for the same bus as the vector fetch
 

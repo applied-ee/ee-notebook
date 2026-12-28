@@ -2,10 +2,10 @@
 title: "Startup & Initialization"
 weight: 10
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Startup & Initialization
@@ -16,8 +16,8 @@ There is a surprising amount of code that runs before `main()`. On a desktop sys
 
 The very first thing the Cortex-M CPU reads after power-on or reset is the vector table — a block of 32-bit values at the start of flash (address 0x00000000 by default, though it can be relocated). The vector table is not code. It is an array of addresses: function pointers and one stack pointer value.
 
-- **Entry 0** — The initial value of the Main Stack Pointer (MSP). The CPU loads this into SP before executing any instructions. If this value is wrong (points to invalid SRAM, misaligned), the system faults immediately with no useful diagnostic.
-- **Entry 1** — The address of the reset handler. The CPU sets the PC to this address and begins execution. This is the true entry point of the firmware.
+- **Entry 0** — The initial value of the Main Stack Pointer (MSP). The CPU loads this into SP before executing any instructions. If this value points outside valid SRAM, the first push onto the stack faults, and with no usable stack the fault handler cannot run either, so there is no useful diagnostic.
+- **Entry 1** — The address of the reset handler. The CPU sets the PC to this address and begins execution. Bit 0 must be 1 to mark Thumb code; the linker normally takes care of this, but a hand-written table or bootloader jump can get it wrong and fault at once. This is the true entry point of the firmware.
 - **Entries 2+** — Exception and interrupt handler addresses: NMI, HardFault, MemManage, BusFault, UsageFault, SVCall, PendSV, SysTick, and then vendor-specific peripheral interrupts.
 
 The vector table is typically defined in the startup file provided by the chip vendor or toolchain. It looks like an array of function pointers in C, or a block of `.word` directives in assembly. In normal operation, things usually work without inspecting it. But when they do not — when the system resets into a HardFault loop or hangs at power-on — the vector table is one of the first things to check.
@@ -33,7 +33,7 @@ The reset handler is the first code that actually executes. On most Cortex-M too
 5. **Call `__libc_init_array()` or equivalent** — Runs global constructors and static initializers (mainly relevant for C++).
 6. **Call `main()`** — Finally, application code begins.
 
-In C++, static constructors run before `main()`. They execute in an unspecified order, which means one static object's constructor cannot safely depend on another. I have seen systems crash because a static object tried to use a peripheral that had not been initialized yet — the fix was to move the initialization into `main()`.
+In C++, static constructors run before `main()`. Within one source file they run in the order they are defined, but the order between files is unspecified, so a constructor cannot safely depend on an object from another file. I have seen systems crash because a static object tried to use a peripheral that had not been initialized yet — the fix was to move the initialization into `main()`.
 
 ## Clock Initialization
 
@@ -110,8 +110,8 @@ Strategies that help:
 
 - **Writing to a peripheral before enabling its clock does nothing** — On STM32 and similar parts, peripheral register writes are silently ignored if the peripheral clock is off in the RCC. No fault, no error flag. The peripheral just does not respond. This is the single most common embedded initialization bug
 - **Flash wait states must be set before increasing the clock** — Raising the system clock without adding flash wait states first causes the CPU to outrun flash and fetch corrupted instructions. The resulting hard faults appear random and are extremely difficult to correlate with the root cause
-- **The initial stack pointer must be 8-byte aligned and point to the top of SRAM** — An invalid or misaligned initial SP in the vector table causes an immediate fault at reset. The system never reaches the reset handler, and most debuggers do not show a useful state because no code has executed
-- **Static constructors in C++ run before main() in unspecified order** — If a static object's constructor touches a peripheral or depends on another static object, the result is undefined. Performing all hardware initialization explicitly in `main()` avoids this problem
+- **The initial stack pointer must be 8-byte aligned and point into valid SRAM** — The top of SRAM is the usual choice, not a requirement. With an invalid address, the reset handler starts but the first push faults, and the CPU ends in lockup because it cannot stack the fault either. The ARM calling convention requires the 8-byte alignment; breaking it causes subtler bugs, not an immediate fault
+- **Static constructors in C++ run before main(), in unspecified order between files** — If a static object's constructor touches a peripheral or depends on a static object in another file, the result is undefined. Performing all hardware initialization explicitly in `main()` avoids this problem
 - **SystemInit() varies wildly between vendors and chip families** — The function's behavior is not standardized beyond the name. Some implementations configure clocks, some only set flash wait states, some are nearly empty
 
 ## In Practice

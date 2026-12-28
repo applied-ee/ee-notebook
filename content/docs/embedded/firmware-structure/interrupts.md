@@ -2,10 +2,10 @@
 title: "Interrupts"
 weight: 20
 review:
-  status: unreviewed
-  method: []
-  notes: ""
-  date: ""
+  status: in-progress
+  method: [source-checked]
+  notes: "Model-led first pass."
+  date: "2026-12-28"
 ---
 
 # Interrupts
@@ -42,21 +42,22 @@ When an ISR sets a flag that the main loop checks, the variable must be declared
 volatile uint8_t data_ready = 0;
 
 void USART1_IRQHandler(void) {
-    rx_buffer[rx_head++] = USART1->DR;
+    rx_buffer[rx_head] = USART1->DR;
+    rx_head = (rx_head + 1) % RX_SIZE;   // never run past the end
     data_ready = 1;
 }
 
 int main(void) {
     while (1) {
         if (data_ready) {    // without volatile, compiler may hoist this check
-            process_data();
-            data_ready = 0;
+            data_ready = 0;      // clear first: a byte that arrives
+            process_data();      // during processing sets it again
         }
     }
 }
 ```
 
-But `volatile` only prevents compiler reordering and caching — it does not make multi-byte accesses atomic. Writing a `uint64_t` from an ISR and reading it in `main()` can produce a torn read (half old value, half new) even with `volatile`. For multi-byte shared data, disable interrupts briefly around the access or use a lock-free structure like a ring buffer. See the discussion of race conditions in [State Machines & Event Loops]({{< relref "state-machines-and-event-loops" >}}) for how event queues help with this.
+But `volatile` only forces every access to that variable to happen, in order with other `volatile` accesses. The compiler may still move ordinary reads and writes, such as filling a buffer, to the other side of a `volatile` flag. Where that order matters, put a barrier between them (`__DMB()` in CMSIS also stops the compiler). Nor does `volatile` make multi-byte accesses atomic. Writing a `uint64_t` from an ISR and reading it in `main()` can produce a torn read (half old value, half new) even with `volatile`. For multi-byte shared data, disable interrupts briefly around the access or use a lock-free structure like a ring buffer. See the discussion of race conditions in [State Machines & Event Loops]({{< relref "state-machines-and-event-loops" >}}) for how event queues help with this.
 
 ## Disabling Interrupts
 
@@ -68,6 +69,8 @@ __disable_irq();
 __enable_irq();
 ```
 
+The plain `__enable_irq()` has a trap: if the caller already had interrupts disabled, it turns them back on too early. Code that can be called from anywhere should save the old state with `__get_PRIMASK()` and put it back afterwards.
+
 This is a blunt instrument. While interrupts are disabled, every pending interrupt is delayed. The disabled window adds directly to worst-case interrupt latency for the entire system. Best practice is to keep critical sections as short as possible — ideally just a few instructions — and measure the actual disabled duration with a logic analyzer.
 
 Some architectures offer finer-grained masking — for example, Cortex-M3+ provides `BASEPRI` to mask only interrupts below a given priority. See [Cortex-M Interrupts and the NVIC]({{< relref "cortex-m-interrupts" >}}) for details.
@@ -75,7 +78,7 @@ Some architectures offer finer-grained masking — for example, Cortex-M3+ provi
 ## Tips
 
 - Keep ISRs as short as possible — set a flag, copy data to a buffer, clear the interrupt source, and return
-- Always clear the peripheral's interrupt flag before returning from the ISR to prevent interrupt storms
+- Always clear the peripheral's interrupt flag in the ISR, and do it early — if the clear is the last thing before returning, the write may arrive too late and the ISR runs a second time
 
 ## Caveats
 
