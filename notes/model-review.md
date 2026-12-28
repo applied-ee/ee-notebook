@@ -600,6 +600,17 @@ Every change, old text and new, with the reason and a box to tick:
 | 2026-12-28 | *Integrated Analog Devices* | A current mirror depends on equal beta | It depends on matched V_BE and on beta being high. At β = 50 the simple mirror is 4% off even with a perfect match | Calculated | Wrong | Logged |
 | 2026-12-28 | *Integrated Analog Devices* | An IC hot at light load is damaged or counterfeit | Oscillation, latch-up, a reversed supply, and a shorted output come first | Reasoning | Misleading | Logged |
 
+### Appendix Findings
+
+The order table asks for the 2 appendix files with Fundamentals. That session missed them, so they were checked with Analog. The index page had no findings.
+
+| Date | Page | Claim | What is wrong | Evidence | Severity | Status |
+|------|------|-------|---------------|----------|----------|--------|
+| 2026-12-28 | *Formula Reference* | 20 kHz audio at 16-bit quality needs under 1 ns of jitter | 1 ns gives 78 dB. For 96 dB it takes about 130 ps | Calculated | Wrong | Logged |
+| 2026-12-28 | *Formula Reference* | Dipole length 142.5/f is "for each arm" | That is the whole antenna. Each arm is half, 71.25/f. An antenna cut this way resonates at half the frequency | Calculated | Wrong | Logged |
+| 2026-12-28 | *Formula Reference* | Matching for maximum power is important in audio | Same as on *Thévenin & Norton* | *Thévenin & Norton* | Misleading | Logged |
+| 2026-12-28 | *Formula Reference* | Effective aperture is "larger than physical size at low frequencies, which is why" dishes must be larger | The two halves do not follow. For a fixed gain, aperture grows with wavelength squared, so the dish must | Reasoning | Imprecise | Logged |
+
 ### Outside the Pilot Pages
 
 Found while searching for repeats or settling a lead. Not counted in the pilot rate.
