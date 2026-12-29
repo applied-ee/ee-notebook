@@ -193,6 +193,8 @@ This matters a lot in practice. A high-Q inductor in a tank circuit might have Q
 - **Impedance matching networks** — L-networks, pi-networks, and T-networks use resonant or near-resonant structures to transform impedance at a specific frequency
 - **Tuned amplifiers** — RF amplifiers with tank circuit loads that amplify only near the resonant frequency
 
+Power electronics also uses it on purpose, for soft switching and wireless power. See [Resonant Energy Transfer]({{< relref "/docs/fundamentals/magnetics-in-practice/resonant-energy-transfer" >}}).
+
 ### Unintentional Resonance
 
 - **Parasitic ringing** — Stray inductance (trace, lead, wiring) resonating with stray or intentional capacitance. Shows up as damped oscillation after switching edges

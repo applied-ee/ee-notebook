@@ -20,11 +20,15 @@ The voltage across an inductor is proportional to the rate of change of current 
 
 This is why inductors create voltage spikes when current is switched off abruptly, and why flyback diodes are essential on inductive loads.
 
+Read the other way, voltage multiplied by time sets how far the current moves. In a converter running steadily, those volt-seconds must cancel over each cycle, and that is where duty cycle formulas come from. See [Volt-Second Balance]({{< relref "../magnetics-in-practice/volt-second-balance" >}}).
+
 ## Stored Energy
 
 E = ½LI²
 
 The energy is in the magnetic field. It's proportional to current squared, so doubling the current quadruples the stored energy. When the current path is interrupted, this energy has to go somewhere — typically into a voltage spike that can destroy semiconductors.
+
+In an inductor with a gapped core, most of that energy is in the air gap. See [Flux, Reluctance & the B-H Loop]({{< relref "../magnetics-in-practice/flux-and-the-bh-loop" >}}).
 
 ## Where Inductors Live
 
@@ -76,6 +80,36 @@ At AC, the core material dissipates power through:
 - **Eddy current loss** — Currents induced in the core material. Proportional to frequency squared
 
 Core losses add to DCR losses. At high switching frequencies, core losses can dominate. This is why inductor datasheets specify a maximum operating frequency or provide loss curves vs. frequency.
+
+## Coupled Inductors
+
+When two coils share flux, a changing current in one induces a voltage in the other. **Mutual inductance**, M, is the size of that effect:
+
+V₁ = L₁ × (dI₁/dt) + M × (dI₂/dt)
+
+V₂ = M × (dI₁/dt) + L₂ × (dI₂/dt)
+
+M = k × √(L₁ × L₂)
+
+The coupling coefficient k runs from 0 (no shared flux) to 1 (all of it shared). The + signs assume that both currents enter at the dotted ends. If one enters at the undotted end, the M terms become negative.
+
+Two coils connected in series show the effect clearly:
+
+- **Aiding** (flux adds): L = L₁ + L₂ + 2M
+- **Opposing** (flux cancels): L = L₁ + L₂ − 2M
+
+For two 100 µH windings with k = 0.98, M is 98 µH. In series they give 396 µH one way round and 4 µH the other. This is also a way to measure coupling with an LCR meter: M = (L_aiding − L_opposing) / 4.
+
+A transformer follows the same equations. The difference is the job. A transformer passes energy straight through, and ideally stores none. A coupled inductor is meant to store energy, so it usually has a gapped or powdered core.
+
+| Where | What the coupling does |
+|---|---|
+| Flyback converter | Energy goes in through one winding and comes out of the other |
+| SEPIC converter | One core replaces two, with less ripple current |
+| Common-mode choke | Load current's flux cancels. Only common-mode noise sees the inductance |
+| Multiphase buck | Phases share flux, which cuts ripple without slowing the response |
+
+The part of the flux that isn't shared is [leakage inductance]({{< relref "../magnetics-in-practice/leakage-and-ringing" >}}).
 
 ## Tips
 

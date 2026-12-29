@@ -19,7 +19,7 @@ Magnetic components can draw enormous currents at the moment power is applied �
 When AC is applied to a transformer, the core flux must start from wherever it was when power was last removed. In the worst case:
 
 1. The core has residual magnetization from the previous power-down (remanence). In silicon steel, remanence can be 60–80% of B_sat
-2. Power is reapplied at a voltage zero-crossing — this means the voltage integral (which determines flux) drives the core through a full half-cycle swing from the residual point. That swing is twice the normal peak, because in steady state it runs from −B_normal to +B_normal
+2. Power is reapplied at a voltage zero-crossing — this means the voltage integral (the [volt-seconds]({{< relref "volt-second-balance" >}}), which determine flux) drives the core through a full half-cycle swing from the residual point. That swing is twice the normal peak, because in steady state it runs from −B_normal to +B_normal
 3. The flux would have to reach B_remanent + 2 × B_normal — up to about 2.6× to 2.8× the normal peak flux
 4. Since this exceeds B_sat, the core saturates
 5. During saturation, the magnetizing inductance drops to near-zero

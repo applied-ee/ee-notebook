@@ -219,6 +219,36 @@ External loading always reduces Q. A high-Q inductor in a tank circuit can drop 
 
 ## Magnetics
 
+**Volt-seconds and flux**
+
+$$\int V\,dt = L\,\Delta I = N A_e\,\Delta B$$
+
+Voltage times time sets the change in current and flux. Over one steady-state cycle, it adds up to zero for an ideal inductor.
+
+**Transformer peak flux density (sine wave)**
+
+$$B_{peak} = \frac{V_{rms}}{4.44\,f\,N\,A_e}$$
+
+Load current does not appear. Too much voltage or too low a frequency saturates the core.
+
+**Reluctance and inductance**
+
+$$\mathcal{R} = \frac{l}{\mu_0 \mu_r A} \qquad L = \frac{N^2}{\mathcal{R}}$$
+
+Reluctances in series add, so a short air gap can dominate a long core.
+
+**Mutual inductance**
+
+$$M = k\sqrt{L_1 L_2}$$
+
+Two coupled coils in series measure \(L_1 + L_2 \pm 2M\).
+
+**Resonant tank characteristic impedance**
+
+$$Z_0 = \sqrt{\frac{L}{C}}$$
+
+Peak voltage divided by peak current when energy swaps between \(L\) and \(C\).
+
 **Copper loss (DC)**
 
 $$P_{copper} = I^2 \times DCR$$

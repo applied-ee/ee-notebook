@@ -376,6 +376,9 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 <a id="bga"></a>
 **BGA (Ball Grid Array)** — IC package with solder balls on the bottom surface instead of pins on the perimeter. High pin density but impossible to hand-solder and susceptible to thermal cycling fatigue.
 
+<a id="b-h-loop"></a>
+**B-H loop** — A plot of flux density against field strength in a magnetic material. Its flat top is saturation, and its area is the energy lost in each cycle. See [Flux, Reluctance & the B-H Loop]({{< relref "/docs/fundamentals/magnetics-in-practice/flux-and-the-bh-loop" >}}).
+
 <a id="bilinear-transform"></a>
 **Bilinear transform** — Method for converting an analog filter design to a digital IIR filter, preserving magnitude response but warping the frequency axis.
 
@@ -647,6 +650,9 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 <a id="coefficient-quantization"></a>
 **Coefficient quantization** — Rounding of digital filter coefficients to fixed-point representation; can shift poles and zeros, degrading IIR filters.
 
+<a id="coercivity"></a>
+**Coercivity** — The reverse magnetic field needed to bring the flux in a magnetized material back to zero. See [Flux, Reluctance & the B-H Loop]({{< relref "/docs/fundamentals/magnetics-in-practice/flux-and-the-bh-loop" >}}).
+
 <a id="coherent-sampling"></a>
 **Coherent sampling** — Setting a test signal frequency to fall exactly on an FFT bin center to eliminate spectral leakage without windowing.
 
@@ -746,6 +752,9 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 <a id="copper-clad-board"></a>
 **Copper-clad board** — FR4 laminate with a copper layer bonded to one or both sides, used as substrate for PCBs and prototyping ground planes.
 
+<a id="core-reset"></a>
+**Core reset** — Returning a transformer core to its starting flux before the next pulse, so that flux does not build up. See [Volt-Second Balance]({{< relref "/docs/fundamentals/magnetics-in-practice/volt-second-balance" >}}).
+
 <a id="corner-frequency-noise"></a>
 **Corner frequency (noise)** — The frequency below which flicker noise exceeds white noise in a device's noise spectrum. See [Noise Sources]({{< relref "/docs/analog/noise-stability-reality/noise-sources" >}}).
 
@@ -760,6 +769,9 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 
 <a id="counterpoise"></a>
 **Counterpoise** — A set of conductors beneath or around an antenna serving as a ground reference, typically radial wires.
+
+<a id="coupled-inductor"></a>
+**Coupled inductor** — Two or more windings that share flux and are meant to store energy. A flyback transformer is one. See [Inductors]({{< relref "/docs/fundamentals/passive-components/inductors" >}}).
 
 <a id="coupling-capacitor"></a>
 **Coupling capacitor** — Capacitor in series with a signal path that passes AC while blocking DC. Sets the low-frequency cutoff of the coupled path.
@@ -1391,8 +1403,14 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 <a id="floating"></a>
 **Floating** — A node or pin with no defined connection to a voltage source, ground, or driven signal. Floating inputs are susceptible to noise pickup and undefined logic states. Unused IC inputs should be tied to a defined level per the datasheet.
 
+<a id="flux-density"></a>
+**Flux density** — Magnetic flux per unit area, measured in tesla. Core materials saturate at a certain flux density. See [Flux, Reluctance & the B-H Loop]({{< relref "/docs/fundamentals/magnetics-in-practice/flux-and-the-bh-loop" >}}).
+
 <a id="flux-residue"></a>
 **Flux residue** — Corrosive or conductive residue left on a PCB after soldering that can cause leakage currents, corrosion, and unreliable measurements if not cleaned.
+
+<a id="flux-walking"></a>
+**Flux walking** — A drift of core flux toward saturation, caused by slightly unequal volt-seconds in the two halves of a push-pull or bridge converter. See [Volt-Second Balance]({{< relref "/docs/fundamentals/magnetics-in-practice/volt-second-balance" >}}).
 
 <a id="flyback"></a>
 **Flyback** — The voltage spike produced when current through an inductor is suddenly interrupted. The inductor's stored energy must go somewhere — without a defined path (flyback diode, snubber), it creates destructive voltage spikes.
@@ -1838,6 +1856,12 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 
 ## L
 
+<a id="leakage-inductance"></a>
+**Leakage inductance** — Inductance from flux that does not link both windings of a transformer. It causes voltage spikes and ringing when current is interrupted. See [Leakage, Stray Capacitance & Ringing]({{< relref "/docs/fundamentals/magnetics-in-practice/leakage-and-ringing" >}}).
+
+<a id="llc-converter"></a>
+**LLC converter** — A resonant converter that uses two inductances and a capacitor to switch its transistors at almost zero voltage. Frequency controls the output. See [Resonant Energy Transfer]({{< relref "/docs/fundamentals/magnetics-in-practice/resonant-energy-transfer" >}}).
+
 <a id="l-network"></a>
 **L-network** — Two-element impedance matching network using one series and one shunt reactive component.
 
@@ -2009,6 +2033,9 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 
 <a id="magnetic-field"></a>
 **Magnetic field** — The energy storage medium in inductors and transformers. Created by current flow through a conductor and concentrated by magnetic core materials.
+
+<a id="magnetizing-inductance"></a>
+**Magnetizing inductance** — The inductance of a transformer winding with no load connected. Its current creates the core flux. See [Transformers]({{< relref "/docs/fundamentals/passive-components/transformers" >}}).
 
 <a id="magnetostriction"></a>
 **Magnetostriction** — Physical deformation of a magnetic core material caused by the changing magnetic field. Produces audible buzzing or humming in inductors and transformers, especially at power-line frequencies.
@@ -2789,6 +2816,12 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 <a id="relay-logic"></a>
 **Relay logic** — Control system built from electromechanical relays wired to implement AND, OR, latching, and timing functions; precursor to PLCs.
 
+<a id="reluctance"></a>
+**Reluctance** — Opposition to magnetic flux along a path. An air gap has far more than the same length of core. See [Flux, Reluctance & the B-H Loop]({{< relref "/docs/fundamentals/magnetics-in-practice/flux-and-the-bh-loop" >}}).
+
+<a id="remanence"></a>
+**Remanence** — The flux density left in a magnetic material when the current returns to zero. See [Flux, Reluctance & the B-H Loop]({{< relref "/docs/fundamentals/magnetics-in-practice/flux-and-the-bh-loop" >}}).
+
 <a id="reset-vector"></a>
 **Reset vector** — Address in the vector table where the CPU begins execution after reset.
 
@@ -3435,6 +3468,9 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 
 ## V
 
+<a id="volt-second-balance"></a>
+**Volt-second balance** — The rule that an ideal inductor has zero average voltage in steady state. It gives the duty cycle of a switching converter. See [Volt-Second Balance]({{< relref "/docs/fundamentals/magnetics-in-practice/volt-second-balance" >}}).
+
 <a id="v-score"></a>
 **V-score** — V-shaped groove partially cut through a PCB panel, allowing individual boards to be snapped apart after assembly.
 
@@ -3642,3 +3678,6 @@ A working reference of terms, abbreviations, and phrases used throughout this no
 
 <a id="zero-padding"></a>
 **Zero-padding** — Appending zeros to a signal block before FFT to interpolate the spectrum; improves display smoothness but not true resolution.
+
+<a id="zero-voltage-switching"></a>
+**Zero-voltage switching** — Turning a transistor on when there is almost no voltage across it, so that little energy is lost. See [Resonant Energy Transfer]({{< relref "/docs/fundamentals/magnetics-in-practice/resonant-energy-transfer" >}}).

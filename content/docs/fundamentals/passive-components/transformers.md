@@ -50,7 +50,17 @@ The primary winding is still an inductor. Even with no load on the secondary, th
 
 - Appears in parallel with the ideal transformer model
 - Limits low-frequency performance — at low frequencies, the magnetizing impedance drops, and the primary draws excessive current even unloaded
-- Determines the minimum operating frequency. Below it, the core saturates on each cycle
+- Rises as turns squared, and falls if the core has a gap: L_m = μ₀ × μ_r × N² × A_e / l_e
+
+A calculated example is a 120 V, 60 Hz primary of 300 turns, on a core with a 10 cm² cross-section, a 25 cm path, and an effective permeability of 4,000:
+
+- L_m ≈ 1.8 H
+- Magnetizing current ≈ 120 V / (2π × 60 Hz × 1.8 H) ≈ 0.18 A RMS
+- That is about 21 VA with no load connected, but very little of it is real power, because the current lags the voltage by nearly 90°
+
+In a real transformer the current is not a sine wave. It has sharp peaks, where the core approaches saturation at the top of each flux swing.
+
+**Magnetizing current sets the core flux, and load current does not.** Load current in the secondary is matched by extra current in the primary, and their flux cancels. So an overloaded transformer overheats, but doesn't saturate. Its flux limit comes from voltage, frequency, turns, and core area, which also set the minimum operating frequency. See [Volt-Second Balance]({{< relref "../magnetics-in-practice/volt-second-balance" >}}).
 
 ### Leakage Inductance
 

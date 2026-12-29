@@ -524,6 +524,15 @@
     ]
   },
   {
+    "term": "B-H loop",
+    "definition": "A plot of flux density against field strength in a magnetic material. Its flat top is saturation, and its area is the energy lost in each cycle.",
+    "anchor": "b-h-loop",
+    "aliases": [
+      "B-H curve",
+      "Hysteresis loop"
+    ]
+  },
+  {
     "term": "big.LITTLE",
     "definition": "ARM heterogeneous multi-core architecture pairing high-performance cores (e.g., Cortex-A76) with power-efficient cores (e.g., Cortex-A55) on one SoC.",
     "anchor": "big-little",
@@ -1098,6 +1107,11 @@
     "anchor": "coefficient-quantization"
   },
   {
+    "term": "Coercivity",
+    "definition": "The reverse magnetic field needed to bring the flux in a magnetized material back to zero.",
+    "anchor": "coercivity"
+  },
+  {
     "term": "Coherent sampling",
     "definition": "Setting a test signal frequency to fall exactly on an FFT bin center to eliminate spectral leakage without windowing.",
     "anchor": "coherent-sampling"
@@ -1295,6 +1309,11 @@
     "anchor": "copper-clad-board"
   },
   {
+    "term": "Core reset",
+    "definition": "Returning a transformer core to its starting flux before the next pulse, so that flux does not build up.",
+    "anchor": "core-reset"
+  },
+  {
     "term": "Corner frequency (noise)",
     "definition": "The frequency below which flicker noise exceeds white noise in a device's noise spectrum.",
     "anchor": "corner-frequency-noise"
@@ -1326,6 +1345,14 @@
     "term": "Counterpoise",
     "definition": "A set of conductors beneath or around an antenna serving as a ground reference, typically radial wires.",
     "anchor": "counterpoise"
+  },
+  {
+    "term": "Coupled inductor",
+    "definition": "Two or more windings that share flux and are meant to store energy. A flyback transformer is one.",
+    "anchor": "coupled-inductor",
+    "aliases": [
+      "Coupled inductors"
+    ]
   },
   {
     "term": "Coupling capacitor",
@@ -2601,9 +2628,19 @@
     "anchor": "floating-ground"
   },
   {
+    "term": "Flux density",
+    "definition": "Magnetic flux per unit area, measured in tesla. Core materials saturate at a certain flux density.",
+    "anchor": "flux-density"
+  },
+  {
     "term": "Flux residue",
     "definition": "Corrosive or conductive residue left on a PCB after soldering that can cause leakage currents, corrosion, and unreliable measurements if not cleaned.",
     "anchor": "flux-residue"
+  },
+  {
+    "term": "Flux walking",
+    "definition": "A drift of core flux toward saturation, caused by slightly unequal volt-seconds in the two halves of a push-pull or bridge converter.",
+    "anchor": "flux-walking"
   },
   {
     "term": "Flyback",
@@ -3479,6 +3516,16 @@
     ]
   },
   {
+    "term": "Leakage inductance",
+    "definition": "Inductance from flux that does not link both windings of a transformer. It causes voltage spikes and ringing when current is interrupted.",
+    "anchor": "leakage-inductance"
+  },
+  {
+    "term": "LLC converter",
+    "definition": "A resonant converter that uses two inductances and a capacitor to switch its transistors at almost zero voltage. Frequency controls the output.",
+    "anchor": "llc-converter"
+  },
+  {
     "term": "L-network",
     "definition": "Two-element impedance matching network using one series and one shunt reactive component.",
     "anchor": "l-network"
@@ -3818,6 +3865,14 @@
     "term": "Magnetic field",
     "definition": "The energy storage medium in inductors and transformers.",
     "anchor": "magnetic-field"
+  },
+  {
+    "term": "Magnetizing inductance",
+    "definition": "The inductance of a transformer winding with no load connected. Its current creates the core flux.",
+    "anchor": "magnetizing-inductance",
+    "aliases": [
+      "Magnetizing current"
+    ]
   },
   {
     "term": "Magnetostriction",
@@ -5419,6 +5474,19 @@
     "anchor": "relay-logic"
   },
   {
+    "term": "Reluctance",
+    "definition": "Opposition to magnetic flux along a path. An air gap has far more than the same length of core.",
+    "anchor": "reluctance"
+  },
+  {
+    "term": "Remanence",
+    "definition": "The flux density left in a magnetic material when the current returns to zero.",
+    "anchor": "remanence",
+    "aliases": [
+      "Residual magnetization"
+    ]
+  },
+  {
     "term": "Reset vector",
     "definition": "Address in the vector table where the CPU begins execution after reset.",
     "anchor": "reset-vector"
@@ -6979,6 +7047,11 @@
     "anchor": "user-space"
   },
   {
+    "term": "Volt-second balance",
+    "definition": "The rule that an ideal inductor has zero average voltage in steady state. It gives the duty cycle of a switching converter.",
+    "anchor": "volt-second-balance"
+  },
+  {
     "term": "V-score",
     "definition": "V-shaped groove partially cut through a PCB panel, allowing individual boards to be snapped apart after assembly.",
     "anchor": "v-score",
@@ -7355,7 +7428,11 @@
   {
     "term": "Zero",
     "definition": "A frequency in a transfer function that contributes +20 dB/decade gain and up to +90° of phase advance.",
-    "anchor": "zero"
+    "anchor": "zero",
+    "skipPatterns": [
+      "\\b(is|to|from|at|reach|reaches|reached|of|almost|not quite|near|than|has|with) zero\\b",
+      "\\bzero[- ](volt|current|average|crossing)"
+    ]
   },
   {
     "term": "Zero-IF receiver",
@@ -7377,5 +7454,14 @@
     "term": "Zero-padding",
     "definition": "Appending zeros to a signal block before FFT to interpolate the spectrum; improves display smoothness but not true resolution.",
     "anchor": "zero-padding"
+  },
+  {
+    "term": "Zero-voltage switching",
+    "definition": "Turning a transistor on when there is almost no voltage across it, so that little energy is lost.",
+    "anchor": "zero-voltage-switching",
+    "aliases": [
+      "ZVS",
+      "Soft switching"
+    ]
   }
 ]

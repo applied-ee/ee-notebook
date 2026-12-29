@@ -14,15 +14,17 @@ Saturation is the most important non-ideal behavior of any magnetic component wi
 
 ## What Saturation Actually Is
 
-A magnetic core stores energy by aligning magnetic domains in the core material. As current through the winding increases, more domains align with the applied field. When most of the domains are aligned, the core can't store more flux — it's saturated.
+A magnetic core carries flux by aligning magnetic domains in the core material. As the applied field increases, more domains align with it. When most of the domains are aligned, more field adds almost no more flux — the core is saturated. The [B-H loop]({{< relref "flux-and-the-bh-loop" >}}) shows this as a flat top. (In a gapped core, most of the *energy* is stored in the gap, not in the core.)
 
 At that point, the permeability of the core drops toward the permeability of air. Since inductance is proportional to permeability, the inductance drops dramatically. For a ferrite core, this can be a 90%+ drop over a narrow current range.
 
-The key relationship is B = (L × I) / (N × A_e), where B is flux density, N is turns count, and A_e is the effective core cross-section. Saturation occurs when B reaches the material's B_sat — typically 300–500 mT for ferrites about 1.0–1.5 T for powdered iron, and 1.6–2.2 T for laminated transformer steel.
+The key relationship is B = (L × I) / (N × A_e), where B is flux density, N is turns count, and A_e is the effective core cross-section. Saturation occurs when B reaches the material's B_sat — typically 300–500 mT for ferrites, about 1.0–1.5 T for powdered iron, and 1.6–2.2 T for laminated transformer steel.
 
 ## Why It's Current-Dependent
 
-Saturation depends on flux density, which depends on current. This makes inductor behavior nonlinear in a way that resistors and capacitors aren't:
+This applies to inductors, including flyback transformers, where the circuit sets the current. An ordinary transformer is different: applied voltage and time set its flux, and load current does not saturate it. See [Volt-Second Balance]({{< relref "volt-second-balance" >}}).
+
+In an inductor, saturation depends on flux density, which depends on current. This makes inductor behavior nonlinear in a way that resistors and capacitors aren't:
 
 - At low current, the inductor behaves close to its rated value
 - As current increases, the core approaches saturation and inductance begins to drop
@@ -88,7 +90,7 @@ Datasheets for power inductors often include an "inductance vs. DC bias" curve s
 
 - Saturation current is not the same as rated current — Some datasheets specify a "thermal" current rating (current before overheating due to I²R losses) and a "saturation" current rating (current before inductance drops by 20–30%). The design limit is the lower of the two, but they're not always both listed
 - Peak current matters, not average — In a switching converter, the inductor sees DC plus a triangular ripple. The peak current (DC + half the ripple) determines whether saturation occurs, not the average current. At heavy load or during transients, the peak can far exceed the average
-- Saturation is per-cycle in AC applications — A transformer core can saturate on one half-cycle if the drive waveform is asymmetric (DC offset, duty cycle imbalance in a push-pull converter). The flux walks up the B-H curve cycle by cycle until it hits B_sat. This is called "flux walking" and is a common failure mode in full-bridge and push-pull converters
+- Saturation is per-cycle in AC applications — A transformer core can saturate on one half-cycle if the drive waveform is asymmetric (DC offset, duty cycle imbalance in a push-pull converter). The flux walks up the B-H curve cycle by cycle until it hits B_sat. This is called ["flux walking"]({{< relref "volt-second-balance" >}}) and is a common failure mode in full-bridge and push-pull converters
 - Saturation can't be seen with a DMM — Saturation is a dynamic, current-dependent phenomenon. A resistance measurement tells nothing. An inductance measurement at low test current (as most LCR meters do) shows the small-signal inductance, not the inductance at operating current. A scope and a current waveform are needed to see saturation
 
 ## In Practice

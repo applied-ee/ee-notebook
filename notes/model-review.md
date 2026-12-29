@@ -634,6 +634,8 @@ Every change, old text and new, with the reason and a box to tick:
 | 2026-12-28 | *Leakage & Ringing* | k = 0.99 on 1 mH gives 10 µH of leakage | Per winding. Measured with the secondary shorted, which is what the switch sees, it is about 20 µH | Calculation | Imprecise | Fixed |
 | 2026-12-28 | *Leakage & Ringing* | Leakage inductance varies with DC bias | It is mostly in air, so bias barely changes it | Reasoning | Imprecise | Fixed |
 | 2026-12-28 | *Saturation* | Laminated steel saturates at 1.0–1.5 T | 1.6–2.2 T for transformer steel | [Wikipedia, saturation](https://en.wikipedia.org/wiki/Saturation_(magnetic)) | Wrong | Fixed |
+| 2026-12-29 | *Saturation* | A core stores energy by aligning its domains | In a gapped core, most of the energy is in the gap, as *Selection Guide* says | Calculation: 93% in a 0.5 mm gap | Misleading | Fixed |
+| 2026-12-29 | *Saturation* | Saturation depends on current | True for inductors. Volts and time set a transformer's flux, and load current does not | Transformer EMF equation, as on *Transformers* | Misleading | Fixed |
 | 2026-12-28 | *Selection Guide* | Worst case is maximum input for a boost, minimum input for a buck | Backwards. At 5 V out, a buck's ripple grows from 0.6 A at 8 V to 1.1 A at 16 V. A boost's inductor current is highest at minimum input | Calculation | Wrong | Fixed |
 | 2026-12-28 | *Selection Guide* | A common-mode choke can saturate from the DC load current | The two windings cancel it. Only imbalance and common-mode current magnetize the core. *Common-Mode vs Differential-Mode* has it right | Reasoning | Wrong | Fixed |
 | 2026-12-28 | *Selection Guide* | "20 Hz into 8 Ω reflected" needs several henries | 8 Ω needs 64 mH. A 5 kΩ tube load needs about 40 H | Calculation | Wrong | Fixed |
@@ -1482,6 +1484,13 @@ Added by the Architecture session:
 
 - **Lead inductance of about 1 µH** (*"Works Alone" vs "Works Integrated"*, *Why Bench-Stable Designs Fail in Systems*) — added in this session as a rule-of-thumb figure for bench leads, without a source.
 - **CMOS delay against temperature** (*Why Bench-Stable Designs Fail in Systems*) — the reversal in low-voltage processes is stated from general knowledge. No source opened.
+
+## Gaps Filled
+
+On 2026-12-29, at the owner's request. New pages: *Flux, Reluctance & the B-H Loop*, *Volt-Second Balance*, and *Resonant Energy Transfer*. New sections: coupled inductors on *Inductors*, and a worked magnetizing current on *Transformers*. Also 13 glossary terms and 5 formulas.
+
+- [ ] The new pages were checked only by the model that wrote them, so they need an independent read
+- [ ] An engineer must approve the warnings on *Volt-Second Balance* and *Resonant Energy Transfer*
 
 ## Starting a Session
 

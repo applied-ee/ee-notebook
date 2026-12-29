@@ -18,6 +18,8 @@ The tradeoff: switching regulators are electrically noisy, more complex to desig
 
 ## Core Topologies
 
+The duty cycle formulas below all come from one rule: in steady state, the inductor's average voltage is zero. [Volt-Second Balance]({{< relref "/docs/fundamentals/magnetics-in-practice/volt-second-balance" >}}) derives them. They assume that the inductor current never falls to zero.
+
 ### Buck (Step-Down)
 
 Converts a higher input voltage to a lower output voltage. The most common switching regulator topology.
@@ -47,6 +49,7 @@ Converts a lower input voltage to a higher output voltage.
 
 - **Buck-boost:** Output can be higher or lower than input (but inverted polarity in basic topology)
 - **SEPIC:** Non-inverting buck-boost. Output can be above or below input with the same polarity. More complex (two inductors or coupled inductor + extra cap) but very useful when the input voltage range spans the desired output voltage
+- **Resonant (LLC):** Shapes the current with an LC tank so that the transistors switch with almost no voltage across them. Common in efficient mains supplies. See [Resonant Energy Transfer]({{< relref "/docs/fundamentals/magnetics-in-practice/resonant-energy-transfer" >}})
 - **Charge pump:** Uses capacitors instead of inductors for voltage conversion. Limited current capability, but simple and inductor-free. Common for small loads (LCD bias, LED drivers)
 
 ## Efficiency vs. Noise

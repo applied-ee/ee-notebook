@@ -17,9 +17,12 @@ Real magnetic components are lossy, nonlinear, and frequency-dependent. Their be
 
 ## What This Section Covers
 
+- **[Flux, Reluctance & the B-H Loop]({{< relref "flux-and-the-bh-loop" >}})** — What flux is, why an air gap stores energy, and what the B-H loop says about a core.
+- **[Volt-Second Balance]({{< relref "volt-second-balance" >}})** — How voltage and time set the flux, where converter duty cycles come from, core reset, and flux walking.
 - **[Saturation in Practice]({{< relref "saturation" >}})** — What happens when a core runs out of magnetic headroom, why it depends on current and temperature, and how to see it on the scope.
 - **[Winding and Core Losses]({{< relref "winding-and-core-losses" >}})** — DCR, copper loss, hysteresis, eddy currents, and why an inductor gets hot even when "nothing is wrong."
 - **[Leakage, Stray Capacitance & Ringing]({{< relref "leakage-and-ringing" >}})** — The parasitics that turn clean switching waveforms into ringing messes, and where they come from.
+- **[Resonant Energy Transfer]({{< relref "resonant-energy-transfer" >}})** — Swapping energy between L and C on purpose: soft switching, LLC converters, and wireless power.
 - **[Audible Noise: Whine, Hum & Buzz]({{< relref "audible-noise" >}})** — Magnetostriction, loose windings, and why power supplies and transformers make audible noise.
 - **[Inrush Current & Startup Stress]({{< relref "inrush-current" >}})** — Why magnetics create current spikes at power-on that blow fuses, trip breakers, and stress components.
 - **[Selecting Magnetics by Application]({{< relref "selection-guide" >}})** — What specs matter for a buck converter inductor vs. an audio transformer vs. an isolation barrier — and how to read a magnetics datasheet without drowning.
